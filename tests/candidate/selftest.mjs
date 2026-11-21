@@ -1,0 +1,94 @@
+// Self-test for the static candidate checks (SL16, SL20, SL21) on small synthetic packages.
+// It never touches a real candidate. For each static AP5-MT row in scope it builds a fresh copy
+// of a clean synthetic package, applies exactly one mutation, and expects that row's reason code.
+// Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { check as sl16 } from './sl16-fake-io-absence.mjs';
+import { check as sl20 } from './sl20-legacy-time-absence.mjs';
+import { check as sl21 } from './sl21-payload-boundary.mjs';
+
+const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
+  'release-time-owner', 'release-time-handoff'];
+const SESSION_JS = `import { createCanonicalReviewBudget } from './review-canonical-budget.js';
+export class BoundedReadSession {
+  #compositionRevoke;
+  constructor() { this.startedAt = 'x'; }
+  static prepareNewReviewComposition() { return { state: 'constructor_bound' }; }
+  stop(code) { this.#compositionRevoke?.(); return code; }
+  #rollbackConstruction() {}
+  #close() { this.#rollbackConstruction(); }
+}
+`;
+const map = sources => JSON.stringify({ version: 3, sources, sourcesContent: sources.map(() => 'export {}'), mappings: '' });
+
+function clean() {
+  const root = mkdtempSync(join(tmpdir(), 'candidate-selftest-'));
+  const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
+  put('package.json', JSON.stringify({ name: 'synthetic', dependencies: { acorn: '1' } }));
+  put('dist/servicenow/bounded-read.js', SESSION_JS);
+  put('dist/servicenow/bounded-read.d.ts', 'export declare class BoundedReadSession { stop(code: string): string }\n');
+  put('dist/servicenow/bounded-read.js.map', map(['../../src/servicenow/bounded-read.ts']));
+  put('dist/servicenow/bounded-read.d.ts.map', map(['../../src/servicenow/bounded-read.ts']));
+  put('dist/servicenow/review-canonical-budget.js', 'export const createCanonicalReviewBudget = () => 1;\n');
+  for (const k of KERNEL) for (const s of ['.js', '.d.ts', '.js.map', '.d.ts.map'])
+    put(`dist/servicenow/review-kernel/${k}${s}`, s.endsWith('.map') ? map([`../../../src/x/${k}.ts`]) : 'export {};\n');
+  put('dist/review/review-worker.js', "import { parentPort } from 'node:worker_threads';\nimport * as a from 'acorn';\nexport { parentPort, a };\n");
+  put('dist/servicenow/review-evidence-lifecycle.js', 'export function registerReviewEvidenceSession() {}\n');
+  return { root, put };
+}
+
+const append = (root, rel, text) => writeFileSync(join(root, rel), readFileSync(join(root, rel), 'utf8') + text);
+const SJS = 'dist/servicenow/bounded-read.js';
+const cases = [
+  ['SL16', 'MT01', 'fake_js_present', (r, put) => put('dist/servicenow/review-composition-fake-io.js', 'export {};\n')],
+  ['SL16', 'MT02', 'fake_declaration_present', (r, put) => put('dist/servicenow/review-composition-fake-io.d.ts', 'export {};\n')],
+  ['SL16', 'MT03', 'fake_js_map_present', (r, put) => put('dist/servicenow/review-composition-fake-io.js.map', map(['a.ts']))],
+  ['SL16', 'MT04', 'fake_declaration_map_present', (r, put) => put('dist/servicenow/review-composition-fake-io.d.ts.map', map(['a.ts']))],
+  ['SL16', 'MT05', 'fake_static_edge', r => append(r, SJS, "import { pin } from './review-composition-fake-io.js';\n")],
+  ['SL16', 'MT06', 'fake_aliased_edge', r => append(r, SJS, "const m = './review-composition-' + 'fake-io.js';\nexport const load = () => import(m);\n")],
+  ['SL16', 'MT07', 'fake_reexport_edge', r => append(r, SJS, "export { pin } from './review-composition-fake-io.js';\n")],
+  ['SL16', 'MT08', 'fake_dynamic_edge', r => append(r, SJS, "export const load2 = () => import('./review-composition-fake-io.js');\n")],
+  ['SL16', 'MT08u', 'unresolved_dynamic_edge', r => append(r, SJS, 'export const load3 = n => import(n);\n')],
+  ['SL16', 'MT09', 'fake_type_edge', r => append(r, 'dist/servicenow/bounded-read.d.ts', "export type F = import('./review-composition-fake-io.js').X;\n")],
+  ['SL16', 'MT10', 'fake_map_source_edge', r => writeFileSync(join(r, `${SJS}.map`), map(['../../src/servicenow/review-composition-fake-io.ts']))],
+  ['SL20', 'MT33', 'legacy_observation_constructor_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace("this.startedAt = 'x';", "this.startedAt = 'x'; this.#releaseInputOrigin = 1;").replace('#compositionRevoke;', '#compositionRevoke; #releaseInputOrigin;'))],
+  ['SL20', 'MT34', 'legacy_time_stop_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('stop(code) {', 'stop(code) { this.clearReleaseComparison?.();'))],
+  ['SL20', 'MT35', 'legacy_time_rollback_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('#rollbackConstruction() {}', '#rollbackConstruction() { this.releaseObservation?.close(); }'))],
+  ['SL20', 'MT36', 'legacy_time_prepare_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace("static prepareNewReviewComposition() {", "static prepareNewReviewComposition() { createReleaseTimeHandoff();"))],
+  ['SL20', 'MT37', 'legacy_time_aliased_edge', (r, put) => { put('package.json', JSON.stringify({ name: 'synthetic', dependencies: { acorn: '1' }, imports: { '#obs': './dist/servicenow/review-kernel/release-observation.js' } })); append(r, SJS, "import * as o from '#obs';\nexport { o };\n"); }],
+  ['SL20', 'MT38', 'legacy_time_reexport_edge', r => append(r, SJS, "export * from './review-kernel/release-time-handoff.js';\n")],
+  ['SL20', 'MT39', 'legacy_time_dynamic_edge', r => append(r, SJS, "export const h = () => import('./review-kernel/release-time-handoff.js');\n")],
+  ['SL20', 'MT40', 'legacy_time_runner_retained', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('#close() {', 'async #prepareCompositionIO() {}\n  #close() {'))],
+  ['SL20', 'MT41', 'legacy_time_declaration_present', r => append(r, 'dist/servicenow/bounded-read.d.ts', 'type ReleaseInputProjection = { a: 1 };\n')],
+  ['SL20', 'MT42', 'legacy_time_js_map_present', r => writeFileSync(join(r, `${SJS}.map`), JSON.stringify({ version: 3, sources: ['a.ts'], sourcesContent: ['createReleaseTimeHandoff()'], mappings: '' }))],
+  ['SL20', 'MT43', 'legacy_time_declaration_map_present', r => writeFileSync(join(r, 'dist/servicenow/bounded-read.d.ts.map'), JSON.stringify({ version: 3, sources: ['a.ts'], sourcesContent: ['type ReleaseInputProjection = 1'], mappings: '' }))],
+  ['SL21', 'MT52', 'dev_loader_boundary_violation', r => append(r, 'dist/review/review-worker.js', "import 'tsx/esm';\n")],
+  ['SL21', 'MT53', 'foreign_dist_boundary_violation', r => append(r, 'dist/review/review-worker.js', "import '../../../other/dist/review/payload-review.js';\n")],
+  ['SL21', 'MT54', 'dev_output_in_payload', (r, put) => put('tests/review/stale.js', 'export {};\n')],
+  ['SL21', 'MT55', 'dev_bootstrap_in_payload', (r, put) => put('dist/review/dev-worker-bootstrap.mjs', 'export {};\n')],
+  ['SL21', 'MT56', 'fixture_authority_retained', r => append(r, 'dist/servicenow/review-evidence-lifecycle.js', 'export function registerPreparedFixtureSource() {}\n')],
+];
+const checks = { SL16: sl16, SL20: sl20, SL21: sl21 };
+let failed = 0;
+const base = clean();
+for (const slot of Object.keys(checks)) {
+  const out = checks[slot](base.root);
+  const ok = out.verdict === 'pass';
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${slot} clean -> ${out.verdict} ${out.reasons.join(',')}`);
+}
+for (const [slot, row, code, mutate] of cases) {
+  const c = clean();
+  try {
+    mutate(c.root, c.put);
+    const out = checks[slot](c.root);
+    const ok = out.verdict === 'fail' && out.reasons.includes(code);
+    if (!ok) failed++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${slot} ${row} expect ${code} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(c.root, { recursive: true, force: true }); }
+}
+rmSync(base.root, { recursive: true, force: true });
+console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3} cases ok`);
+process.exitCode = failed ? 1 : 0;
