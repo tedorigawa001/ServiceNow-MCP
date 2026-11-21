@@ -1,7 +1,9 @@
 # AP05：候補入場条件・必要証拠・起動0の停止条件
 
-Version: release-ap05-candidate-admission-draft-0.5 / Date: 2026-11-19。
-Status: **設計のみ。候補の指定は段階Aの`7ea1102`（G03、2026-11-21承認）、digestは未確定。観測と保全の方式はG04で承認済み（旧試験のH02〜H05の拡張、保全先はHDD）、数値は未承認。候補検証の実行は未承認。G01〜G04はいずれも未充足。** 静的照合基準は `aac5c47`。これは文書の基準であり、製品候補ではない。
+Version: release-ap05-candidate-admission-draft-0.6 / Date: 2026-11-19。
+Status: **設計のみ。候補の指定は段階Aの`7ea1102`（G03、2026-11-21承認）、digestは未確定。観測と保全の方式はG04で承認済み（旧試験のH02〜H05の拡張、保全先はHDD）。G03・G04の段階Aの値も承認済み（G03§5、G04§6）。候補検証の実行は未承認。G01〜G04はいずれも未充足。** 静的照合基準は `aac5c47`。これは文書の基準であり、製品候補ではない。
+
+draft-0.6の決裁記録：記録時のHEADは`7ec1475`。2026-11-21にG03・G04の段階Aの値が承認されたことをStatusに記録した。各gateの条件・slot表は変更していない。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`843ec93`（修正時のHEADは`843ec93`）。G01〜G04をまとめる本書のStatusが「候補revision・digestは未確定」「観測手段・保全方式・保全先は未承認」のままで、2026-11-21に記録したG03の候補の指定（段階Aの`7ea1102`）とG04の方式の承認を反映していなかったため、Statusを改めた。各gateの条件・slot表は変更していない。
 
@@ -26,7 +28,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`7ad19c9`（�
 
 系列前の審査は入力指定と承認記録の照合まで。候補実体の読取・hash、先行保全の登録、領域確保は、許可された準備slot（SL01）の費用に含める。これらを無料の先行作業にせず、必要な先行保持と絶対時間枠を確保できなければSL01も起動0。未生成の成果物のdigestを先に要求する代わりに、その生成・照合手順と停止条件を事前に固定する。
 
-AP5-G01は[ED01〜07の候補仕様根拠・到達辺照合 draft-0.6](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、AP5-G02は[旧assertion・未代替保証・回復条件 draft-0.6](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)で行ごとに整理した。AP5-G03は[同一候補の固定項目と段階別pin draft-0.5](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、AP5-G04は[候補検証の隔離・起動条件・終了と保全 draft-0.4](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)で具体化した。いずれも未充足で、SL01は起動0のまま。
+AP5-G01は[ED01〜07の候補仕様根拠・到達辺照合 draft-0.7](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、AP5-G02は[旧assertion・未代替保証・回復条件 draft-0.6](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)で行ごとに整理した。AP5-G03は[同一候補の固定項目と段階別pin draft-0.6](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、AP5-G04は[候補検証の隔離・起動条件・終了と保全 draft-0.5](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)で具体化した。いずれも未充足で、SL01は起動0のまま。
 
 ## 2 段階別pin：その時点で揃えるもの
 

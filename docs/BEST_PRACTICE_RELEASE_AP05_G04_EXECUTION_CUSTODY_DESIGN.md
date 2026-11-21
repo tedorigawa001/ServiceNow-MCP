@@ -1,7 +1,9 @@
 # AP05 G04：候補検証の隔離・起動条件・終了と保全
 
-Version: release-ap05-g04-execution-custody-draft-0.4 / Date: 2026-11-20。
-Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：時間枠は[費目・上界設計](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_COST_UPPER_BOUND_DESIGN.md)の形で旧試験の実測を根拠に示す。隔離と観測は旧試験のH02〜H05の方式（Docker、network none、専用のPID名前空間と外側のobserver）をSL01〜SL22に広げる。保全はHDDで、責任の持ち主はユーザー。数値（`B_obs`・各`W_i`・`R_cleanup`）と各slotの手順は未承認。G04は未充足、SL01は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。** 静的照合基準 `17c0521` は文書の読取りに限り、製品候補ではない。候補検証・停止／保全操作の実行は未承認。
+Version: release-ap05-g04-execution-custody-draft-0.5 / Date: 2026-11-20。
+Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：時間枠は[費目・上界設計](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_COST_UPPER_BOUND_DESIGN.md)の形で旧試験の実測を根拠に示す。隔離と観測は旧試験のH02〜H05の方式（Docker、network none、専用のPID名前空間と外側のobserver）をSL01〜SL22に広げる。保全はHDDで、責任の持ち主はユーザー。数値（`B_obs`・各`W_i`・`R_cleanup`）と観測・保全の値も2026-11-21に承認（§6）。G04は未充足、SL01は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。** 静的照合基準 `17c0521` は文書の読取りに限り、製品候補ではない。候補検証・停止／保全操作の実行は未承認。
+
+draft-0.5の決裁記録：記録時のHEADは`7ec1475`。2026-11-21、ユーザーが段階Aの時間枠・cleanupの予約・観測と保全の値を承認した。§6に加え、Statusと、§4の「有限保持・照会・終了の方法は未承認」を更新した（照会の方法は未承認のまま）。§1〜§5のその他の条件は変更していない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`564454d`（修正時のHEADは`564454d`）。§4に「方式・実保全先は選ばない」が残り、Statusの方式と保全先（HDD）の承認と食い違って読めたため、本書の設計の範囲の記述であることと、2026-11-21の承認を書き添えた。§1〜§5の条件は変更していない。
 
@@ -63,10 +65,26 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`a191bfd`（�
 | 削除claim後の途絶・部分処理 | 上位の現在ownerが、退出・所有・借用退役・保全済みの根拠、claim／実操作／独立空確認を分けて保持。後任は許可された同対象の読み取りを引き継ぐ（U03、KS07〜09、FP09） | claimを戻さず再削除0。後から不在を確認しても元操作の成功とはしない。次slot起動0 |
 | clock／監視喪失・記録不達、遅着 | 先行上位枠で最後の有効時刻・先行理由・四軸・未解決責務を保持。遅いexit／EOF／receiptは解放の追記だけ（U04、FP10／12） | 期限内終了や成功へ書き換えず、同系列を再開しない。確定記録がない場合も次slot起動0 |
 
-保全は参照ID・到達位置・固定理由・四軸状態・未解決責務・未採取／切詰め等の有限記録に限る。token・URL・payload・例外本文・環境の生値は保持しない。[操作site・失敗prefix](BEST_PRACTICE_RELEASE_AP05_OPERATION_SITE_FAILURE_PREFIX_DESIGN.md)と[証拠受入設計](BEST_PRACTICE_RELEASE_AP05_UNRESOLVED_EVIDENCE_ACCEPTANCE_DESIGN.md)に沿い、未確認を消して空欄にしない。有限保持・照会・終了の方法は未承認。
+保全は参照ID・到達位置・固定理由・四軸状態・未解決責務・未採取／切詰め等の有限記録に限る。token・URL・payload・例外本文・環境の生値は保持しない。[操作site・失敗prefix](BEST_PRACTICE_RELEASE_AP05_OPERATION_SITE_FAILURE_PREFIX_DESIGN.md)と[証拠受入設計](BEST_PRACTICE_RELEASE_AP05_UNRESOLVED_EVIDENCE_ACCEPTANCE_DESIGN.md)に沿い、未確認を消して空欄にしない。有限保持と終了の確認の方法は、段階Aについて2026-11-21に§6で承認した。別の担当による照会の方法は未承認。
 
 **現在はG04未充足・SL01起動0。** 隔離・順序の記述は実行許可ではなく、前slotの必要証拠・有限費目・上位保持と権限のいずれも設計記述だけでは充足しない。[限定対照の承認票案](BEST_PRACTICE_RELEASE_AP05_STATIC_GAP_LIMITED_CONTROL_APPROVAL_DESIGN.md)のQA03〜08は個別承認・取得証拠の範囲に限り、候補検証の許可や方式採用にしない。候補の入場・受入・旧試験切替・公開は別判断とし、各閉鎖条件を解除しない。
 
 ## 5 静的確認
 
 基準`17c0521`で、§1のSL01〜04・SL05〜15（P+）・SL16〜21（P0）・SL22の範囲がmanifestのSL行と、§2のT01〜04の名前が共通受入設計と、V01〜04が費目台帳のT01〜04対応行と一致すること、§3の `t_i < D_obs` と `t_i + W_i < D_obs` の両方を要求する入場条件・`L_k = D_obs + sum(R1…Rk)`・R1〜R7とAP5-C01〜07の割当てが外側時間枠設計と一致すること、§4のU01〜04・KS04〜09・FP02／04／05／07〜10／12と、限定対照承認票案のQA03〜08の参照先を静的に照合した。以下の数はdraft-0.2時点で、本書に新規IDはなく（SL／T／V／C／R／U／KS／FP／QAは他文書への参照キー）、表4・ローカル参照13（重複なし）・明示anchor0、参照先・表列数・末尾改行・差分空白を確認した。製品・試験・設定の差分はなく、実行・build／pack・process／保全操作は行っていない。
+
+## 6 2026-11-21に承認した値（段階A、`7ea1102`）
+
+2026-11-21、ユーザーが次の値を承認した。根拠は旧試験の正式な実行し直しの実測（全体265秒、build 11.3秒、`npm ci` 約17秒、cleanup 0.3秒）。SL03とSL04は未測定のため、余裕を大きく取った。
+
+| 項目 | 承認した値 |
+|---|---|
+| `T0` | 外側の単調時計で、専用rootの作成より前（系列の最初の副作用の直前）に一度だけ取る |
+| 各slotの `W_i` | SL01（専用rootの作成、依存の準備、pin）5分、SL02（空build）2分、SL03（pack）3分、SL04（隔離展開と依存の準備）5分 |
+| `B_obs`（通常枠） | 15分 |
+| `R_cleanup` | 5分。R1（停止の初動）20秒、R2（runner・子・workerの退出）60秒、R3（stdioの終端）20秒、R4（post-pinと棚卸し）60秒、R5（上位の受理）20秒、R6（固定discardと独立の空確認）60秒、R7（最終判定の封印）60秒 |
+| 隔離と観測 | 旧試験と同じ方式。Docker、本番はnetwork none、読取り専用のroot、`node` ユーザー、capability全削除、tmpfs。`--init` の専用PID名前空間で、runnerが段階ごとに終了・両EOF・残存processを確かめ、外側のobserverが50ms間隔で `/proc` を記録 |
+| stdioの保持 | stream 1本あたり16MiB。超えたら切り詰め、切り詰めたことを記録する |
+| 保全 | HDDの `/Volumes/HD/ServiceNow-MCP-ed06-ap02/candidate-7ea1102/<run>/` にSHA256SUMS付きで置き、要約を `docs/` にも記録する。責任の持ち主はユーザー、削除はユーザーの指示があるときだけ |
+
+各起動の直前に `t_i < D_obs` と `t_i + W_i < D_obs` を確かめ、満たさなければ起動しない。`D_obs` に達した場合や、終了を確かめられない場合は、新しい起動をせず、`R_cleanup` の中で後始末と保全だけを行う。これらの値は段階Aの候補に限る。

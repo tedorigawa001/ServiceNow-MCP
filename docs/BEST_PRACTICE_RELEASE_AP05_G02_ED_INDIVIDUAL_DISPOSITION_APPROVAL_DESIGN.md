@@ -14,7 +14,7 @@ draft-0.3の決裁記録：記録時のHEADは`7a0cfc4`。2026-11-21、ユーザ
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（修正時のHEADは`32a24ae`）。本書の後に追加された横断審査表とED01〜07の回復先行案へ、本書から到達できなかったため、§3の記入欄の後に横断審査表への参照を加えた（各回復先行案へは同表の§2から参照する）。各票の処遇・承認欄と審査順は変更していない。
 
-[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)の7行を、[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02／P01〜10に結び、処遇の比較と一件ずつ採否を決めるための欄を設ける。[G01照合表 draft-0.6](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)の採用方針は入力・型／import境界の根拠に限り、切る／残す辺の未確認、旧保証の未代替、実行許可を埋めない。旧caseの正規分類は7件とも未対応のまま。
+[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)の7行を、[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02／P01〜10に結び、処遇の比較と一件ずつ採否を決めるための欄を設ける。[G01照合表 draft-0.7](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)の採用方針は入力・型／import境界の根拠に限り、切る／残す辺の未確認、旧保証の未代替、実行許可を埋めない。旧caseの正規分類は7件とも未対応のまま。
 
 通常経路・旧試験と期待値・故障位置・既存fixtureを維持する。通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回は本MDのみ。実装・実測・試験実行・build／梱包／展開・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
 
