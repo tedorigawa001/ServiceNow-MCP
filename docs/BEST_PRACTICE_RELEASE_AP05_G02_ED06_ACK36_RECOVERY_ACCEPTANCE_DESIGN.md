@@ -1,8 +1,10 @@
 # AP05 G02：ED06／ACK-36の回復先行案・受入条件
 
-Version: release-ap05-g02-ed06-ack36-recovery-acceptance-draft-0.5 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-recovery-acceptance-draft-0.6 / Date: 2026-11-20。
 
-Status: **設計のみ。ED06の処遇は未選択・未承認。回復は未確認、G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `99066f7` は文書・現行source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED06の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `99066f7` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.6の決裁記録：記録時のHEADは`7a0cfc4`。2026-11-21、ユーザーがED06の処遇を本書の回復先行案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。Statusと§4末尾の停止条件の表現を更新した。3対照・固定境界・受渡し欄と、再審査の条件は変更していない。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`a4e680a`（修正時のHEADは`a4e680a`）。`a4e680a`で追加されたED06の後続17本は主に前段の文書を参照し、コミット済みの文書からの入口がなかった。§4の末尾に、個別処遇の着手レビューと旧PK01の隔離再現・実行前承認票案への参照を加え、17本すべてをたどれるようにした。3対照・固定境界・受渡し欄・停止条件は変更していない。
 
@@ -46,7 +48,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`41c897a`（�
 | 同一性・観測・終了 | [G03の同候補pin](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)に結んだ各artifact／entry／依存／固定入力、故障位置と単独差分、前後照合、結合・一次理由・取得／dispatch・停止・終了の別記録。候補ID・digest、観測の方法と数値、保全方式・保全先は記入しない |
 | 責務先と承認 | session／source／Permit／port・登録ready ownerは通常Kと欠失時停止、AP05旧fixture担当はHの故障条件・期待値、AP04側は結果差、AP01側は個別処遇の再審査。人の担当・期限は未割当。ED06個別処遇、AP02実装、候補検証、旧試験切替は別の承認記録 |
 
-3対照の必要証拠が揃って初めて回復先行案を再審査できる。Hの保持はPで旧synthetic返却を提供する意味ではなく、Pの両対照だけでもHの保証を代替しない。いずれかが欠ける、通常K・共有責務が不明、または候補での実施方法が未承認なら、旧試験と通常経路を保持し、**ED06は未選択・未承認、G02は未充足、SL01は起動0**のままとする。
+3対照の必要証拠が揃って初めて回復先行案を再審査できる。Hの保持はPで旧synthetic返却を提供する意味ではなく、Pの両対照だけでもHの保証を代替しない。いずれかが欠ける、通常K・共有責務が不明、または候補での実施方法が未承認なら、旧試験と通常経路を保持し、**ED06の回復は未確認（回復先行案の承認のみ）、G02は未充足、SL01は起動0**のままとする。
 
 本書の後の検討は、[未変更候補の実bind・登録結合欠失の観測契約](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_UNCHANGED_CANDIDATE_BIND_OBSERVATION_DESIGN.md)→[登録結合欠失の既存境界・観測非介在の静的照合](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_BIND_BOUNDARY_STATIC_REVIEW_DESIGN.md)→[欠失対照が見つからない場合の処遇審査条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)→[非提供審査前の経路分離・旧Promise影響の静的照合](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NON_PROVISION_BOUNDARY_REVIEW_DESIGN.md)→[旧Promise利用影響の確認範囲・外部説明案](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_PROMISE_IMPACT_NOTICE_DESIGN.md)→[外部利用影響の限定確認・個別承認票案](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_LIMITED_REVIEW_APPROVAL_DESIGN.md)→[資料候補・閲覧前確認条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_MATERIAL_PRECHECK_DESIGN.md)→[閲覧承認前の不足証拠・確認順序](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_PREAPPROVAL_EVIDENCE_CHECKLIST.md)の順に続き、段階1〜4の様式は最後の手順案から参照する。いずれも設計・様式案で、ED06の処遇の選択、回復の認定、閲覧・外部利用の承認ではなく、本節の停止条件を変更しない。
 
