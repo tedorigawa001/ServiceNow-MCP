@@ -1,7 +1,9 @@
 # AP05 G03：同一候補の固定項目と段階別pin
 
-Version: release-ap05-g03-candidate-pin-draft-0.4 / Date: 2026-11-20。
+Version: release-ap05-g03-candidate-pin-draft-0.5 / Date: 2026-11-20。
 Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：候補の範囲は段階A（ED06の撤去単位）、候補の指定はcommit `7ea1102e1177ca1231cf06f5ed12b75391cc57d8`／tree `de86a758cc26067329a7215070440f89c6e506f9`、Nodeは旧試験と同じ `node:24.18.0-slim`（digest `sha256:af01d58b…` で固定）、依存は同commitのlock、検査器は2段（先にSL01〜SL04を固定し、続いて候補側の検査を別承認で実装）。比較単位・上界などの値は未承認。G03は未充足、SL01は起動0。tarballのdigestは未確定。数値は未承認（観測と保全の方式はG04で承認済み、値は未承認）。** 静的照合基準 `3aaaf52` は本文の参照元で、候補revisionではない。実体のpin・候補の生成・採取は未実施。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`564454d`（修正時のHEADは`564454d`）。§3に「保全方式／保全先は確定していない」が残り、G04で保全の方式と保全先（HDD）を承認したStatusと食い違っていたため、その部分だけを承認済みと書き添えた。検査器の版・依存の実供給・読み取り上界が未確定であることは変更していない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`3ee5d1e`（修正時のHEADは`3ee5d1e`）。Statusの末尾に「観測手段・保全方式・保全先は未承認」が残り、G04で観測と保全の方式を承認したことと食い違っていたため、数値だけが未承認であることに改めた。固定項目と段階別pinの条件は変更していない。
 
@@ -50,7 +52,7 @@ pack側の一覧と展開側のmanifestを照合するとき、archive内の位�
 
 - **起動前の不足は次段起動0。** すでに必要なpinの欠落・不一致、承認範囲外の参照、前slotの終了未確認は後段で補完しない。将来の候補変更・検査器の変更・作り直しは別系列として再審査し、旧結果を持ち越さない。未生成の後段pinだけを理由に先行段を拒否することもしない。
 - **起動後に判明した差は、新規起動を閉じる。** 実解決／loadや出力のdrift、部分生成、照合不能時は最初の理由・最後に照合できたpin・消費済み／未到達／未確認と残存責務を分けて保持する。[操作site・失敗prefix](BEST_PRACTICE_RELEASE_AP05_OPERATION_SITE_FAILURE_PREFIX_DESIGN.md)のFP01／02／07／11／12と[外側時間枠・cleanup予約](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_OUTER_BUDGET_CUSTODY_DESIGN.md)に従う。[費目・上界](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_COST_UPPER_BOUND_DESIGN.md)の通常pin・引継ぎ費で消費済みの操作をRで再計上せず、停止後に別途必要なR4棚卸し等は事前予約に計上する。後始末は同系列に事前承認された予約・権限の範囲のみ。安全に照合できないものを不在や空とみなさず、未終端・借用未退役・保全未受理の対象を削除しない。
-- **候補・数値・方法を埋めない。** 独立検査器の版・固定entry・依存の実供給・実解決／loadの観測手段・読み取り上界・保全方式／保全先は確定していない。[限定対照の承認票案](BEST_PRACTICE_RELEASE_AP05_STATIC_GAP_LIMITED_CONTROL_APPROVAL_DESIGN.md)のQA01／02が後日承認されても、実候補のpinや候補検証の承認とは別。G01／G02／G04を代替せず、現時点はSL01から起動0とする。
+- **候補・数値・方法を埋めない。** 独立検査器の版・固定entry・依存の実供給・実解決／loadの観測手段・読み取り上界は確定していない（保全の方式と保全先は2026-11-21にG04で承認済み。Status参照）。[限定対照の承認票案](BEST_PRACTICE_RELEASE_AP05_STATIC_GAP_LIMITED_CONTROL_APPROVAL_DESIGN.md)のQA01／02が後日承認されても、実候補のpinや候補検証の承認とは別。G01／G02／G04を代替せず、現時点はSL01から起動0とする。
 
 ## 4 静的確認
 
