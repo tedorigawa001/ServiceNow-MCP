@@ -106,23 +106,28 @@ export async function sl12(root) {
   if (afterStop === 'resolved' || served !== 2) reasons.push('normal_stop_revoke_missing');
   // A request in flight when the session stops: its signal must abort and the read must not succeed.
   // (Signals of requests that already finished are detached by design and are not checked.)
-  let inflight;
+  let inflight, called = false;
   const hanging = (request, init) => new Promise((resolve, reject) => {
+    called = true;
     inflight = init?.signal;
     inflight?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
   });
   const second = client.createBoundedReadSession({ fetch: hanging });
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const outcome = await second.run(async () => {
+  // The whole run is bounded too: if the session waits for the in-flight request on its way out and
+  // that request never aborts, the check reports it instead of hanging until the slot window ends.
+  const outcome = await Promise.race([second.run(async () => {
     const reader = new BoundedUpdateSetSource(second, parseBoundedSourceInput({ update_set_sys_id: updateSet }));
     const pending = reader.readParent().then(() => 'resolved', e => e?.code ?? String(e));
-    for (let i = 0; i < 200 && !inflight; i++) await wait(10);
-    if (!inflight) return 'request_not_started';
+    for (let i = 0; i < 200 && !called; i++) await wait(10);
+    if (!called) return 'request_not_started';
+    if (!inflight) return 'request_without_signal';
     second.stop('cancelled');
     return Promise.race([pending, wait(3000).then(() => 'hung')]);
-  }).catch(e => `run:${e?.code ?? String(e)}`);
-  checks.inflight_stop = { outcome, aborted: !!inflight?.aborted };
-  if (!inflight?.aborted || outcome === 'hung' || outcome === 'request_not_started') reasons.push('normal_stop_signal_missing');
+  }).catch(e => `run:${e?.code ?? String(e)}`), wait(5000).then(() => 'run_hung')]);
+  checks.inflight_stop = { outcome, called, aborted: !!inflight?.aborted };
+  if (!inflight?.aborted || ['hung', 'run_hung', 'request_not_started', 'request_without_signal'].includes(outcome))
+    reasons.push('normal_stop_signal_missing');
   if (outcome === 'resolved') reasons.push('normal_stop_revoke_missing');
   await probe(reasons, checks, 'status_after_stop', 'normal_stop_revoke_missing', () => {
     assert.throws(() => source.reviewReleaseStatus(permit));
