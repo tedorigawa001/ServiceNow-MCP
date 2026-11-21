@@ -1,8 +1,10 @@
 # AP02／AP05 G02：ED06／ACK-36 差分審査への受渡し
 
-Version: release-ap05-g02-ed06-ack36-ap02-patch-review-handoff-draft-0.4 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-ap02-patch-review-handoff-draft-0.5 / Date: 2026-11-20。
 
 Status: **差分準備の承認を受け、製品側の差分と開発用fixtureを分離。旧試験を当時の版と依存を固定した独立経路で動かすことは承認済み（2026-11-21）。`32a24ae`・`npm ci`・Node 24.18.0で同日に実行し、対象の旧試験はすべて成功。影響を受ける旧保証・旧compiled検査を下記に留保し、候補は未指定・SL01起動0。** 本体適用・旧試験の切替・配布内容の受入は未承認。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`50bda5f`（修正時のHEADは`50bda5f`）。§2の表の旧PK03／FX06の行に「時刻／取消の旧保証の保持先と候補側の未代替範囲を別決裁する」が残り、保持先を独立経路として承認・実行済みとした§2末尾・§3と食い違っていたため、保持先は承認・実行済みとし、候補側の未代替範囲だけを別決裁とした。他の行・差分・停止点は変更していない。
 
 draft-0.4の決裁記録：記録時のHEADは`ac19159`。2026-11-21、ユーザーが独立経路の4項目（`32a24ae`、`npm ci`、Node 24.18.0、別worktree、AP02の承認前に実行）を承認し、同日に実行した。Status、§2末尾、§3に結果と停止点を記録した。§3の「今回の試験再実行・build／梱包はゼロ」は差分準備の時点の記録であることを明記した。差分2件・切る辺・§2の表は変更していない。
 
@@ -34,7 +36,7 @@ draft-0.2の決裁記録：記録時のHEADは`7a997f3`。2026-11-21、ユーザ
 | [ACK-36](../tests/review/private-composition-ack.test.ts#L92) | 基準版の旧syntheticで元のbind no-opと後段Promiseの `internal_review_error` を維持。候補入口の同期拒否、同owner合成対照や旧専用辺の不在で置き換えない |
 | [旧receipt](../tests/review/release-comparison-receipt-session.test.ts)・[時刻引渡し](../tests/review/release-time-handoff-session.test.ts)・[観測UTC](../tests/review/release-observation-session.test.ts)・[pin済み投影](../tests/review/release-session-projection.test.ts) | 元の同bytes・時刻・取消・診断・解放を、元ファイル／注入位置／期待値のまま保持。隔離試作の実績は旧ACK／receiptの基準版42件と試作側で確認した旧receipt 4件の非同等まで。他の旧群を今回実行済み、または42件で代替済みとは扱わない |
 | [旧PK01／FX05](../tests/review/package-canonical-budget.mjs#L10) | 旧fake I/Oの同梱期待と旧compiled ACKの起動をそのまま残す。候補の不在検査と旧の同梱期待は同一成果物に混ぜない。既存梱包検査の期待値を反転しない |
-| [旧PK03／FX06](../tests/review/package-http-classification.mjs#L298) | 共通stopから `#clearReleaseComparison` を直接呼ぶassertionと、[旧compiled time handoff](../tests/review/fixtures/compiled-release-time-handoff.mjs#L14)を維持。製品差分はこの呼出しと旧専用入口を取り除くため、現行の旧検査と同じ成果物では両立しない。時刻／取消の旧保証の保持先と候補側の未代替範囲を別決裁する |
+| [旧PK03／FX06](../tests/review/package-http-classification.mjs#L298) | 共通stopから `#clearReleaseComparison` を直接呼ぶassertionと、[旧compiled time handoff](../tests/review/fixtures/compiled-release-time-handoff.mjs#L14)を維持。製品差分はこの呼出しと旧専用入口を取り除くため、現行の旧検査と同じ成果物では両立しない。時刻／取消の旧保証の保持先は独立経路として承認・実行済み（2026-11-21、§3）。候補側の未代替範囲は別決裁する |
 
 開発側の旧試験は、固定した旧版と当時の依存を使う独立経路に置く。この経路で動かすことは2026-11-21にユーザーが承認した（固定する旧版は`32a24ae`（tree `60cfcda`）、依存は同revisionの`package-lock.json`を`npm ci`で再現、Nodeは24.18.0、場所はこのMacの別worktree、時期はAP02の承認前とすることを2026-11-21にユーザーが承認し、同日に実行した。旧試験の中身・期待値は変えず、削除・skip・反転しない。AP02実装、AP05候補検証、AP05旧試験切替、旧保証を候補で提供しない判断（保証低下の受容）、公開の承認ではない）。個々の実行結果、元case、固定入力を候補側の結果と混ぜない。差分準備の承認には、旧compiledに必要なbuild・梱包や恒久の試験分離、旧保証を候補で提供しない判断を含めない。独立経路での旧compiledのbuild・梱包を含む実行は、2026-11-21に行った（結果は§3）。
 
