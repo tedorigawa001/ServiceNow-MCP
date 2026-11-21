@@ -1,8 +1,10 @@
 # AP05 G02：限定リリースへの静的照合と最初の実施承認
 
-Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.14 / Date: 2026-11-20。
+Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.15 / Date: 2026-11-20。
 
-Status: **静的照合・承認の経過記録。ED02は非提供案、他の6件は回復先行案で承認済み（2026-11-21、回復とED02の分離は未確認）。候補revision・digest・観測手段は未確定。ED06の外部資料は段階1で未指定、外部利用はUnknown、閲覧0。G02未充足、SL01は起動0、公開不可。**
+Status: **静的照合・承認の経過記録。ED02は非提供案、他の6件は回復先行案で承認済み（2026-11-21、回復とED02の分離は未確認）。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み、G03・G04の段階Aの値は承認済み。ED06の外部資料は段階1で未指定、外部利用はUnknown、閲覧0。G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0、公開不可。**
+
+draft-0.15の決裁記録：記録時のHEADは`4d7ba89`。2026-11-21のSL01〜SL04の実行結果を§3の経過記録に加えた。SL01の入口条件のうちG01・G02は未充足のままで、ユーザーがこの実行を段階Aの事前固定として承認した（AP05の候補検証の入場ではない）ため、今の状態を書いた箇所の「SL01は起動0」も改めた。§1の論点・§2の停止点は変更していない。
 
 draft-0.14の決裁記録：記録時のHEADは`7ec1475`。2026-11-21のG03・G04の段階Aの値の承認を§3の経過記録に加えた。§1の論点・§2の停止点は変更していない。
 
@@ -67,6 +69,7 @@ draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（�
 - 2026-11-21、製品側の差分（`ED06-AP02-product-review.patch`）だけを、mainの`d70b4c6`から作った候補用branch `candidate/ed06-ap02-stage-a`に入れた（`7ea1102`）。当て先の2ファイルは`32a24ae`から変わっておらず、空白の検査を含めて当てられることを確かめた。当てた後のステージの差分は、元の差分ファイルとバイト単位で同じ（SHA-256 `068632231d52…`）。開発用fixtureの差分は入れていない。build・試験は行っておらず、このbranchではACK-36、旧時刻／取消のsession試験、PK01・PK03などの旧試験は失敗する見込み（旧試験は変更せず、固定旧版の経路で保持）。mainは変更していない。候補の指定、AP05候補検証、旧試験切替、mainへのmerge、Pushは未承認・未実施。差分2件はHDDの `/Volumes/HD/ServiceNow-MCP-ed06-ap02/patches/` にも複製した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§1・§3）。
 - 2026-11-21、ユーザーが次を承認した。候補の範囲は段階A（`7ea1102`）。G01はsourceの静的照合で先に行う。G03は候補の指定（commit・tree）、旧試験と同じNodeイメージと同commitのlock、検査器は2段（先にSL01〜SL04、続いて候補側の検査を別承認で実装）。G04は費目・上界設計の形で時間枠を示し、旧試験のH02〜H05の方式を広げ、保全はHDD。候補用branch（`7ea1102e1177ca1231cf06f5ed12b75391cc57d8`／tree `de86a758cc26067329a7215070440f89c6e506f9`）で、2026-11-21に型検査とlintを実行した。依存は同commitのlock（`32a24ae`と同一）から `npm ci --offline` で入れた。`npm run type-check`（`tsc --noEmit`、対象は `src`）はエラー0。`npm run lint`（`eslint src tests`）はエラー0・警告374件で、`32a24ae` の同じlintと警告の内容が一致し、増減はなかった。build（`dist` の生成）と試験は行っていない。記録は`/Volumes/HD/ServiceNow-MCP-ed06-ap02/static-checks-7ea1102/`にある。G01のED06の行のsourceでの照合結果は[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5。G03・G04の値は未承認で、G01・G03・G04はいずれも未充足、SL01は起動0。
 - 2026-11-21、ユーザーがG03・G04の段階Aの値を承認した（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6）。比較単位は種別・byte長・SHA-256・実行属性・linkの参照先を含むJSON Lines、上限は実測の約3倍、`B_obs` 15分、`R_cleanup` 5分（R1〜R7に配分）、`T0` は専用rootの作成より前。SL01〜SL04の実行と、候補側の検査の実装は未実施。
+- 2026-11-21、ユーザーの指示でSL01〜SL04を実行した。2系列が停止し（r1：SL01の入口でイメージの照会が失敗、r2：SL03でDockerの共有フォルダの権限の見え方によるEACCES）、3系列目（r3）が全体24秒で成功した。tarballは437エントリ・621,113 byte、SHA-256 `505f4009b161…`。G01の配布層でも、旧fake I/Oの成果物と消した名前はなかった（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§6、[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）。tarballの名前と版は公開済みの1.16.2と同じだが中身は違い、公開しない。G03§2のSL01の入口条件（G01・G02の審査と許可）のうちG01・G02は未充足のままで、ユーザーがこの実行を段階Aの事前固定として承認した（AP05の候補検証の入場ではない）。候補側の検査と候補検証は未実施。
 - ED06の外部影響確認の段階1の再開条件は、許可された匿名メタ情報により、利用側の抜粋と旧版の実解決記録を同じ呼出し箇所・利用時点に結べること。外部照会・取得・本文閲覧を追加で許可したことにはならない。候補側の欠失対照・非介在観測も別に未充足のまま。
 
 今回の更新は本MDの経過記録のみ。通常経路・旧試験／期待値、正式発行口・C実行入口／body起動閉鎖、全体受付無効、調査保留・閲覧0・起動0を維持する。この更新にあたり外部照会・閲覧、実装・故障注入・試験実行・梱包、設定変更・コミット・公開・Pushは行わない。

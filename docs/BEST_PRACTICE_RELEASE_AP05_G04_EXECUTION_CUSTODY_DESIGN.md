@@ -1,7 +1,9 @@
 # AP05 G04：候補検証の隔離・起動条件・終了と保全
 
-Version: release-ap05-g04-execution-custody-draft-0.5 / Date: 2026-11-20。
-Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：時間枠は[費目・上界設計](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_COST_UPPER_BOUND_DESIGN.md)の形で旧試験の実測を根拠に示す。隔離と観測は旧試験のH02〜H05の方式（Docker、network none、専用のPID名前空間と外側のobserver）をSL01〜SL22に広げる。保全はHDDで、責任の持ち主はユーザー。数値（`B_obs`・各`W_i`・`R_cleanup`）と観測・保全の値も2026-11-21に承認（§6）。G04は未充足、SL01は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。** 静的照合基準 `17c0521` は文書の読取りに限り、製品候補ではない。候補検証・停止／保全操作の実行は未承認。
+Version: release-ap05-g04-execution-custody-draft-0.6 / Date: 2026-11-20。
+Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：時間枠は[費目・上界設計](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_COST_UPPER_BOUND_DESIGN.md)の形で旧試験の実測を根拠に示す。隔離と観測は旧試験のH02〜H05の方式（Docker、network none、専用のPID名前空間と外側のobserver）をSL01〜SL22に広げる。保全はHDDで、責任の持ち主はユーザー。数値（`B_obs`・各`W_i`・`R_cleanup`）と観測・保全の値も2026-11-21に承認（§6）。SL01〜SL04は2026-11-21にこの値で実行した（§7）。候補検証の段（P+／P0／PΔ・SL22）は未実施で、G04は未充足。候補の指定は`7ea1102`（G03）、tarballのdigestは固定済み。** 静的照合基準 `17c0521` は文書の読取りに限り、製品候補ではない。候補検証・停止／保全操作の実行は未承認。
+
+draft-0.6の決裁記録：記録時のHEADは`4d7ba89`。2026-11-21にSL01〜SL04を§6の値で実行した結果を§7に記録し、Statusを更新した。SL01の入口条件のうちG01・G02は未充足のままで、ユーザーがこの実行を段階Aの事前固定として承認した（AP05の候補検証の入場ではない）ため、今の状態を書いた箇所の「SL01は起動0」も改めた。§1〜§6は変更していない。
 
 draft-0.5の決裁記録：記録時のHEADは`7ec1475`。2026-11-21、ユーザーが段階Aの時間枠・cleanupの予約・観測と保全の値を承認した。§6に加え、Statusと、§4の「有限保持・照会・終了の方法は未承認」を更新した（照会の方法は未承認のまま）。§1〜§5のその他の条件は変更していない。
 
@@ -67,7 +69,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`a191bfd`（�
 
 保全は参照ID・到達位置・固定理由・四軸状態・未解決責務・未採取／切詰め等の有限記録に限る。token・URL・payload・例外本文・環境の生値は保持しない。[操作site・失敗prefix](BEST_PRACTICE_RELEASE_AP05_OPERATION_SITE_FAILURE_PREFIX_DESIGN.md)と[証拠受入設計](BEST_PRACTICE_RELEASE_AP05_UNRESOLVED_EVIDENCE_ACCEPTANCE_DESIGN.md)に沿い、未確認を消して空欄にしない。有限保持と終了の確認の方法は、段階Aについて2026-11-21に§6で承認した。別の担当による照会の方法は未承認。
 
-**現在はG04未充足・SL01起動0。** 隔離・順序の記述は実行許可ではなく、前slotの必要証拠・有限費目・上位保持と権限のいずれも設計記述だけでは充足しない。[限定対照の承認票案](BEST_PRACTICE_RELEASE_AP05_STATIC_GAP_LIMITED_CONTROL_APPROVAL_DESIGN.md)のQA03〜08は個別承認・取得証拠の範囲に限り、候補検証の許可や方式採用にしない。候補の入場・受入・旧試験切替・公開は別判断とし、各閉鎖条件を解除しない。
+**現在はG04未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。** 隔離・順序の記述は実行許可ではなく、前slotの必要証拠・有限費目・上位保持と権限のいずれも設計記述だけでは充足しない。[限定対照の承認票案](BEST_PRACTICE_RELEASE_AP05_STATIC_GAP_LIMITED_CONTROL_APPROVAL_DESIGN.md)のQA03〜08は個別承認・取得証拠の範囲に限り、候補検証の許可や方式採用にしない。候補の入場・受入・旧試験切替・公開は別判断とし、各閉鎖条件を解除しない。
 
 ## 5 静的確認
 
@@ -88,3 +90,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`a191bfd`（�
 | 保全 | HDDの `/Volumes/HD/ServiceNow-MCP-ed06-ap02/candidate-7ea1102/<run>/` にSHA256SUMS付きで置き、要約を `docs/` にも記録する。責任の持ち主はユーザー、削除はユーザーの指示があるときだけ |
 
 各起動の直前に `t_i < D_obs` と `t_i + W_i < D_obs` を確かめ、満たさなければ起動しない。`D_obs` に達した場合や、終了を確かめられない場合は、新しい起動をせず、`R_cleanup` の中で後始末と保全だけを行う。これらの値は段階Aの候補に限る。
+
+## 7 段階AのSL01〜SL04での実行結果（2026-11-21）
+
+§6の値で実行した。成功した系列r3では、`T0` を作業用ディレクトリの作成より前に取り、各slotの起動前に `t_i < D_obs` と `t_i + W_i < D_obs` を確かめた。SL01 14.2秒、SL02 6.7秒、SL03 1.4秒、SL04 1.5秒で、いずれも上限の中で終わった。各slotで、runnerの終了・両EOF・残存process 0と、observerの記録を確認した。cleanupは0.2秒（`R_cleanup` 5分の中）で、コンテナの残りは0。停止した2系列（r1：SL01の入口、r2：SL03）は、いずれも停止の時点で新しいslotを起動せず、cleanupだけを行った。詳細は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§6。
