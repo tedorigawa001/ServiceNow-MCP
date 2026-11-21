@@ -1,8 +1,10 @@
 # AP05 G02：ED02／SA-26の回復先行案・受入条件
 
-Version: release-ap05-g02-ed02-sa26-recovery-acceptance-draft-0.1 / Date: 2026-11-20。
+Version: release-ap05-g02-ed02-sa26-recovery-acceptance-draft-0.2 / Date: 2026-11-20。
 
-Status: **設計のみ。ED02の処遇は未選択・未承認。回復は未確認、G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a869830` は文書・現行source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED02の処遇は非提供案で承認済み（2026-11-21）で、本書の回復先行案は選択されていない。通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入で、処遇の確定は個別再審査まで行わない。回復は未確認、G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a869830` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザーがED02の処遇を非提供案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。本書の回復先行案は選択されていない。Statusと§4末尾の現状の表現を更新した。本書の条件は、非提供案の分離確認と将来の回復条件の参照として残し、変更していない。
 
 [ED01〜07個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED02だけを対象とする。[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)と[AP01残差台帳 A1-X02](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)の元保証を保持し、[G01のED02](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、[AP02範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／06・通常K01／04と[PK02／FX04の試験分離](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)に結ぶ。`53eff59` の[C06採用記録](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)は型・import面の仕様根拠で、撤去・個別処遇・実行の許可ではない。正規旧case分類は未対応のまま。
 
@@ -45,4 +47,4 @@ P+とP0は、同じ候補の空buildから得た単一tarball由来の未変更�
 
 - **H・P+・P0・PΔを別判定にする。** Hは旧class own名不在と同slot再取得の同期拒否、P+は通常moduleと通常owner／会計の存続、P0はSAの取得口・登録・到達辺の不在、PΔは検査器の感度。Pで旧取得名が解決しないことは、同旧slotに対する二度目の同期throwの回復ではない。Hを保持したまま残差と責務を個別票へ記し、同位置の回復が必要なら回復先が示されるまで保留する。Dの別brandでの一度限り消費・失効でも代用しない。
 - **同一性・終了・責務を固定する。** HとPの由来を分離し、Pのcommit／tree・digest・検査器／入力・実解決先は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)に、slot／attempt別の終了四軸・未確認時の保全責務は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)に結ぶ。SA slot／wrapper ownerがHと旧境界、session／lifecycle ownerが通常K、配布審査側がS01／06の到達辺とC06を担う。人の担当・期限は未割当。記録は判定ID・相対位置・理由・残存責務に限り、friend参照や認証情報を出さない。観測のための新friend・shimは作らない。
-- **不明を合格にしない。** 通常経路とSA専用辺の分離、同候補のpin、必要なH／Pの証拠、前slotの終了、cleanup予約または各承認が不足すれば、Unknownを保持して起動0。試行後の未確認は新規slotを止め、最初の理由と未確認責務を承認済みの保持枠へ渡す設計に限る。ED02の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点はED02未選択・未承認、G02未充足、SL01から起動0。**
+- **不明を合格にしない。** 通常経路とSA専用辺の分離、同候補のpin、必要なH／Pの証拠、前slotの終了、cleanup予約または各承認が不足すれば、Unknownを保持して起動0。試行後の未確認は新規slotを止め、最初の理由と未確認責務を承認済みの保持枠へ渡す設計に限る。ED02の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点はED02が非提供案で承認済み（分離は未確認、保証低下の受容は未承認）、G02未充足、SL01から起動0。**

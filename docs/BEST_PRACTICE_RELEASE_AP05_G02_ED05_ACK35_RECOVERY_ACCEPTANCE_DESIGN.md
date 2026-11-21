@@ -1,8 +1,10 @@
 # AP05 G02：ED05／ACK-35の回復先行案・受入条件
 
-Version: release-ap05-g02-ed05-ack35-recovery-acceptance-draft-0.1 / Date: 2026-11-20。
+Version: release-ap05-g02-ed05-ack35-recovery-acceptance-draft-0.2 / Date: 2026-11-20。
 
-Status: **設計のみ。ED05の処遇は未選択・未承認。回復は未確認、G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `8c1d7ca` は文書・現行source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED05の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `8c1d7ca` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザーがED05の処遇を本書の回復先行案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。Statusと§4末尾の停止条件の表現を更新した。受入条件・固定境界・受渡し欄と、再審査の条件は変更していない。
 
 [ED01〜07個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED05／ACK-35だけを対象とする。[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)と[NS02 N2-X08](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)の元保証を保持し、[G01のED05](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP02範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS02・通常K02／04に結ぶ。`53eff59` の[C07-B採用記録](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C06採用記録](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)は入口仕様の根拠で、撤去・個別処遇・実行の許可ではない。正規旧case分類は未対応のまま。
 
@@ -32,4 +34,4 @@ Status: **設計のみ。ED05の処遇は未選択・未承認。回復は未確
 
 - **証拠を3区分で保持する。** Hの注入位置と同期拒否／capture、Pの同owner初期結合／通常Permitの正対照、Pの旧入口不在／構造対照を別記録にする。各artifact・entry・依存と期間を[G03の段階別pin](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)へ、停止・post-pin・終了四軸と未確認責務を[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)へ結ぶ。保証回復はPの不在やDの結果で代用しない。
 - **責務先と許可を分ける。** source／session・登録ownerは通常Kと外部成功値の非採用、配布審査側はS02／C06の出力と再露出検査、AP05旧試験担当は元注入と期待値の保持。人の担当・期限は未割当。ED05の個別処遇、AP02実装、候補検証、旧試験切替は別の承認記録とし、候補revision・digest、観測手段／数値／保全方式・保全先をここでは決めない。
-- 3区分のいずれかが欠ける、通常Kと共有責務が分離できない、または実施方法が未承認なら、元保証を回復済みにせず審査保留。**ED05の処遇は未選択・未承認、G02は未充足、SL01は起動0**のままとする。
+- 3区分のいずれかが欠ける、通常Kと共有責務が分離できない、または実施方法が未承認なら、元保証を回復済みにせず審査保留。**ED05の回復は未確認（回復先行案の承認のみ）、G02は未充足、SL01は起動0**のままとする。

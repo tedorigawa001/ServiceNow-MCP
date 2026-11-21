@@ -1,8 +1,10 @@
 # AP05 G02：ED07／CR04の回復先行案・受入条件
 
-Version: release-ap05-g02-ed07-cr04-recovery-acceptance-draft-0.1 / Date: 2026-11-20。
+Version: release-ap05-g02-ed07-cr04-recovery-acceptance-draft-0.2 / Date: 2026-11-20。
 
-Status: **設計のみ。ED07の処遇は未選択・未承認。回復は未確認、G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `06dd76a` は現行文書・source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED07の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `06dd76a` は現行文書・source／旧testの読取り用で、製品候補ではない。
+
+draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザーがED07の処遇を本書の回復先行案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。Statusと§4末尾の停止条件の表現を更新した。受入条件・固定境界・受渡し欄と、再審査の条件は変更していない。
 
 [ED01〜07個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED07だけを対象とする。[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)、[NS05のN5-C04](BEST_PRACTICE_RELEASE_AP01_NS05_OBSERVATION_COMPARISON_GUARANTEE_REVIEW.md)、[G01のED07](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)を、[AP02範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS02／04／07・通常K02／03と[PK03／FX06の試験分離](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)に結ぶ。`53eff59` の[C07-B採用記録](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C06採用記録](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)は入口・型／import面の仕様根拠で、撤去・個別処遇・実行の許可ではない。正規旧case分類は未対応のまま。
 
@@ -49,4 +51,4 @@ P+とP0は同じ候補の空build・単一tarball由来の、未変更の隔離�
 
 - Hの元拒否位置と3 spy、P0の候補拒否と旧到達辺、P+の通常観測・通常Permit・停止、PΔの指定理由を別記録にする。候補で旧入口がなくても元のkey照合位置が回復したことにはならない。Hを保持し、同位置の保証が要る場合は回復先を示すまで保留する。NS05の同時刻／receiptおよび旧handoffの未代替保証も埋めない。
 - 同source／sessionの観測・receipt ownerは元の拒否と通常観測の境界、session／lifecycle ownerは同Permit・通常停止／回収、配布審査側は旧辺と出力層、旧試験担当はHの証拠を引き受ける。人の担当・期限は未割当。由来・実解決先・段階別pinは[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、slot／attempt別の終了四軸・未確認時の保全は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)へ結ぶ。記録は判定ID・到達位置・理由・責務参照に限り、clock／Permit／receiptの実体、認証情報や本文は出さない。
-- 通常観測と旧hook、共有writer／解放責務が分離できない、候補pin・前slot終端・cleanup予約・承認が欠ける場合はUnknownとして起動0。試行後の未確認は新規slotを止め、一次理由と未解決責務を承認済みの上位枠へ渡す設計に限る。ED07の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点ではED07未選択・未承認、G02未充足、SL01から起動0。**
+- 通常観測と旧hook、共有writer／解放責務が分離できない、候補pin・前slot終端・cleanup予約・承認が欠ける場合はUnknownとして起動0。試行後の未確認は新規slotを止め、一次理由と未解決責務を承認済みの上位枠へ渡す設計に限る。ED07の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点ではED07の回復は未確認（回復先行案の承認のみ）、G02未充足、SL01から起動0。**
