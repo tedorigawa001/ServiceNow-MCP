@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07 回復先行案の横断審査表
 
-Version: release-ap05-g02-ed-recovery-cross-review-draft-0.1 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-recovery-cross-review-draft-0.2 / Date: 2026-11-20。
 
-Status: **静的審査案のみ。7件とも処遇は未選択・未承認、元保証の回復は未確認、G02未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `dd36197` は既存文書と旧testの読取り用であり、製品候補ではない。
+Status: **静的審査案のみ。ED06は回復先行案で承認済み（2026-11-21、回復は未確認）、他の6件は未選択・未承認。元保証の回復は7件とも未確認、G02未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `dd36197` は既存文書と旧testの読取り用であり、製品候補ではない。
+
+draft-0.2のレビュー修正：レビュー修正の基準HEADは`7eadf37`（修正時のHEADは`7eadf37`）。`7eadf37`でED06の処遇を回復先行案として承認した記録に合わせ、Statusの「7件とも処遇は未選択・未承認」を現状に改めた。共通正対照・各行の不足・審査順は変更していない。
 
 [個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)の7票へ、7本の回復先行案を横断した共通正対照、各行で残る保証、不足証拠を渡す。[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)の分類は変えない。[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)の採用根拠・到達辺は参照し、仕様採用を実装・分離済みの証拠にはしない。
 

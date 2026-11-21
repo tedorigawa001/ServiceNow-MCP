@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.3 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.4 / Date: 2026-11-20。
 
 Status: **審査案のみ。ED06は回復先行案を選択・承認（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。他の6件は個別処遇が未選択、個別承認が未承認。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（修正時のHEADは`7eadf37`）。draft-0.3でED06の承認を記録した際、§2のED06行の審査順の欄に「処遇は未選択」が残り、Status・§3と食い違っていたため、承認済みの記載に改めた。他の行・各案の条件は変更していない。
 
 draft-0.3の決裁記録：記録時のHEADは`7a0cfc4`。2026-11-21、ユーザーがチャットでED06／ACK-36の処遇を**回復先行案**とすることを承認した。§3のED06票と本書のStatus・§4の現状を更新した。他の6票、審査順、§1・§2の各案の条件は変更していない。
 
@@ -27,7 +29,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 | ED03／ND-30・A1-X03 | ND wrapperの先行import後のclass own名不在とND固有slotの再取得時の同期throw。HのFX03の正規表現検査はSAのcode検査へ揃えない | ND固有のslot・import順・元2点を保持。Pでは通常loadを正対照に、ND driver／登録／runnerと旧名・専用wrapperを独立確認。Dのnative連続やSAの証拠は流用しない | 旧ND friend取得から専用driverへの経路と再取得拒否保証に限定。通常lifecycle、共有診断・resource所有／無bridge、B-03／UN62を非提供に含めない | ND slot／driver／wrapper owner・配布審査、B-03の共有責務、AP05 FX03／PK02。共有診断・回収の境界を先に確認し、非提供案は条件成立後に別審査 |
 | ED04／ACK-34・N2-X07 | creation内keyのobject／undefined／nullでclaim=false・同期 `invalid_input`、capture未呼出し、拒否後の同sessionの `chargePayload('x')` 後にpayload=1 | 3入力・元拒否位置・同sessionの後続計上を一組で判別し、PでJSの直接new／転送・第3値そのものが明示undefinedの場合を別対照。payload=1を全状態不変としない | 非提供候補は旧creation／私有claimとその元位置での拒否のみ。同sessionの通常会計・正規source／Permit・拒否後の既存session利用は対象外。判別できなければ受容不可 | source／session・canonical accounting owner、AP02 S02、AP03 C07／C06、AP05旧ACK。通常会計を守る確認を先行 |
 | ED05／ACK-35・N2-X08 | テストが成功を返すstatic verifierを設置しても旧creationが同期 `invalid_input`、capture未呼出し。設置名を現行APIとせず、設置関数の呼出し数は追加しない | 同注入位置・拒否・captureを保持し、Pの通常初期source／ownerが実参照で結合すること、外部の成功値で代替できないこと、旧採用口の再露出・別名不在を独立に確認 | 元の外部verifier注入を使った旧creation境界の保証に限る。通常の実照合を弱めたり、公開verifierや新friendで代用したりする案は受容不可 | 固定rootのsource／session owner、AP02 S02、AP03 C06／C07。ED06とは注入位置・未代替保証を分け、通常照合の根拠を先に審査 |
-| ED06／ACK-36・N2-R11 | `bindReviewReleaseSource` をno-opにしたsynthetic runのPromiseが `code: internal_review_error` で拒否。cleanup完了・副作用数・内部停止理由は元assertionに追加しない | 後段の同faultとPromise拒否をHで保持し、Pの通常matched経路で同source／Permit／port／登録owner・readyの実結合と、結合欠失時は進まないことを独立に確認。案Pの同期 `invalid_input`、Dのunknown／withheld、他FX05の成功は非同等 | 旧synthetic後段の返却・故障検出だけを非提供候補にする。通常bindの実結合や停止／rollback／closeに影響がないこと、旧Promise利用者への結果差の扱いが示せなければ受容不可 | session／source／Permit／port／登録ready owner、AP02 S03／05／07、AP04、AP05旧fault。最優先で回復先行案を審査する（処遇は未選択）。候補の入口拒否で後段保証を処理済みにしない |
+| ED06／ACK-36・N2-R11 | `bindReviewReleaseSource` をno-opにしたsynthetic runのPromiseが `code: internal_review_error` で拒否。cleanup完了・副作用数・内部停止理由は元assertionに追加しない | 後段の同faultとPromise拒否をHで保持し、Pの通常matched経路で同source／Permit／port／登録owner・readyの実結合と、結合欠失時は進まないことを独立に確認。案Pの同期 `invalid_input`、Dのunknown／withheld、他FX05の成功は非同等 | 旧synthetic後段の返却・故障検出だけを非提供候補にする。通常bindの実結合や停止／rollback／closeに影響がないこと、旧Promise利用者への結果差の扱いが示せなければ受容不可 | session／source／Permit／port／登録ready owner、AP02 S03／05／07、AP04、AP05旧fault。最優先で回復先行案を審査する（2026-11-21に回復先行案で承認済み、回復は未確認）。候補の入口拒否で後段保証を処理済みにしない |
 | ED07／CR04・N5-C04 | 実sourceの推測key付きconstructorが同期 `invalid_input`、capture／`observeReleaseUtc`／`acceptReleaseObservation` がすべて未呼出し | 元位置で3 callback非実行と拒否を判別し、Pで外部観測hook非採用と通常の実観測日時・pin済みpolicy・legacy判定・停止を別確認。固定OやDのschema拒否を同時刻位置の代替にしない | 旧外部観測receiverとその元位置での検査に限定。通常観測・時計／policy・共有stop／解放を切らない。候補で分離不明なら回復先行または停止 | 同source／sessionの観測・receipt owner、AP02 S02／04／07、AP03 C07／C06、NS05／AP05。共有writer・解放の境界確認を先行 |
 
 審査順は実行順でも処遇の選択でもない。先にED06の後段実結合、ED04／05／01の既存session・通常初期結合、ED07の通常観測への影響を確認し、ED02／03は独立した専用閉包の分離可否を別々に検討する。出力・時刻・会計・診断・終了の観測を別軸で扱い、通常KがUnknownなら非提供案を先に確定しない。
