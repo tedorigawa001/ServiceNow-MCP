@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.8 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.9 / Date: 2026-11-20。
 
-Status: **審査案のみ。7件とも個別処遇を選択・承認済み（2026-11-21）：ED02は非提供案、ED01・03・04・05・06・07は回復先行案。回復とED02の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.9の決裁記録：記録時のHEADは`0b584df`。2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。Status、§2のED06行の審査順の欄、§3のED06票（処遇・承認日・除外）、記入欄のA1-P07〜08の行、§4の現状を更新した。他の票と各案の条件は変更していない。
 
 draft-0.8のレビュー修正：レビュー修正の基準HEADは`64e72b0`（修正時のHEADは`64e72b0`）。draft-0.7の決裁記録は「SL01は起動0」を改めたことだけを書いていたが、実際にはStatusの「候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認」も、候補の指定（段階Aの`7ea1102`）・tarballのSHA-256の固定・G03・G04の段階Aの値の承認に合わせて改めていたため、そのことをここに記録する。本文は変更していない。
 
@@ -18,7 +20,7 @@ draft-0.3の決裁記録：記録時のHEADは`7a0cfc4`。2026-11-21、ユーザ
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（修正時のHEADは`32a24ae`）。本書の後に追加された横断審査表とED01〜07の回復先行案へ、本書から到達できなかったため、§3の記入欄の後に横断審査表への参照を加えた（各回復先行案へは同表の§2から参照する）。各票の処遇・承認欄と審査順は変更していない。
 
-[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)の7行を、[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02／P01〜10に結び、処遇の比較と一件ずつ採否を決めるための欄を設ける。[G01照合表 draft-0.8](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)の採用方針は入力・型／import境界の根拠に限り、切る／残す辺の未確認、旧保証の未代替、実行許可を埋めない。旧caseの正規分類は7件とも未対応のまま。
+[G02旧assertion・回復条件](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)の7行を、[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02／P01〜10に結び、処遇の比較と一件ずつ採否を決めるための欄を設ける。[G01照合表 draft-0.9](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)の採用方針は入力・型／import境界の根拠に限り、切る／残す辺の未確認、旧保証の未代替、実行許可を埋めない。旧caseの正規分類は7件とも未対応のまま。
 
 通常経路・旧試験と期待値・故障位置・既存fixtureを維持する。通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回は本MDのみ。実装・実測・試験実行・build／梱包／展開・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
 
@@ -37,7 +39,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 | ED03／ND-30・A1-X03 | ND wrapperの先行import後のclass own名不在とND固有slotの再取得時の同期throw。HのFX03の正規表現検査はSAのcode検査へ揃えない | ND固有のslot・import順・元2点を保持。Pでは通常loadを正対照に、ND driver／登録／runnerと旧名・専用wrapperを独立確認。Dのnative連続やSAの証拠は流用しない | 旧ND friend取得から専用driverへの経路と再取得拒否保証に限定。通常lifecycle、共有診断・resource所有／無bridge、B-03／UN62を非提供に含めない | ND slot／driver／wrapper owner・配布審査、B-03の共有責務、AP05 FX03／PK02。共有診断・回収の境界を先に確認し、非提供案は条件成立後に別審査。2026-11-21に回復先行案で承認済み（回復は未確認） |
 | ED04／ACK-34・N2-X07 | creation内keyのobject／undefined／nullでclaim=false・同期 `invalid_input`、capture未呼出し、拒否後の同sessionの `chargePayload('x')` 後にpayload=1 | 3入力・元拒否位置・同sessionの後続計上を一組で判別し、PでJSの直接new／転送・第3値そのものが明示undefinedの場合を別対照。payload=1を全状態不変としない | 非提供候補は旧creation／私有claimとその元位置での拒否のみ。同sessionの通常会計・正規source／Permit・拒否後の既存session利用は対象外。判別できなければ受容不可 | source／session・canonical accounting owner、AP02 S02、AP03 C07／C06、AP05旧ACK。通常会計を守る確認を先行。2026-11-21に回復先行案で承認済み（回復は未確認） |
 | ED05／ACK-35・N2-X08 | テストが成功を返すstatic verifierを設置しても旧creationが同期 `invalid_input`、capture未呼出し。設置名を現行APIとせず、設置関数の呼出し数は追加しない | 同注入位置・拒否・captureを保持し、Pの通常初期source／ownerが実参照で結合すること、外部の成功値で代替できないこと、旧採用口の再露出・別名不在を独立に確認 | 元の外部verifier注入を使った旧creation境界の保証に限る。通常の実照合を弱めたり、公開verifierや新friendで代用したりする案は受容不可 | 固定rootのsource／session owner、AP02 S02、AP03 C06／C07。ED06とは注入位置・未代替保証を分け、通常照合の根拠を先に審査。2026-11-21に回復先行案で承認済み（回復は未確認） |
-| ED06／ACK-36・N2-R11 | `bindReviewReleaseSource` をno-opにしたsynthetic runのPromiseが `code: internal_review_error` で拒否。cleanup完了・副作用数・内部停止理由は元assertionに追加しない | 後段の同faultとPromise拒否をHで保持し、Pの通常matched経路で同source／Permit／port／登録owner・readyの実結合と、結合欠失時は進まないことを独立に確認。案Pの同期 `invalid_input`、Dのunknown／withheld、他FX05の成功は非同等 | 旧synthetic後段の返却・故障検出だけを非提供候補にする。通常bindの実結合や停止／rollback／closeに影響がないこと、旧Promise利用者への結果差の扱いが示せなければ受容不可 | session／source／Permit／port／登録ready owner、AP02 S03／05／07、AP04、AP05旧fault。最優先で回復先行案を審査する（2026-11-21に回復先行案で承認済み、回復は未確認）。候補の入口拒否で後段保証を処理済みにしない |
+| ED06／ACK-36・N2-R11 | `bindReviewReleaseSource` をno-opにしたsynthetic runのPromiseが `code: internal_review_error` で拒否。cleanup完了・副作用数・内部停止理由は元assertionに追加しない | 後段の同faultとPromise拒否をHで保持し、Pの通常matched経路で同source／Permit／port／登録owner・readyの実結合と、結合欠失時は進まないことを独立に確認。案Pの同期 `invalid_input`、Dのunknown／withheld、他FX05の成功は非同等 | 旧synthetic後段の返却・故障検出だけを非提供候補にする。通常bindの実結合や停止／rollback／closeに影響がないこと、旧Promise利用者への結果差の扱いが示せなければ受容不可 | session／source／Permit／port／登録ready owner、AP02 S03／05／07、AP04、AP05旧fault。最優先で回復先行案を審査する（2026-11-21に回復先行案で承認したが、候補で負対照を作る方式が見つからず、2026-11-22に非提供案へ変更。分離は未確認）。候補の入口拒否で後段保証を処理済みにしない |
 | ED07／CR04・N5-C04 | 実sourceの推測key付きconstructorが同期 `invalid_input`、capture／`observeReleaseUtc`／`acceptReleaseObservation` がすべて未呼出し | 元位置で3 callback非実行と拒否を判別し、Pで外部観測hook非採用と通常の実観測日時・pin済みpolicy・legacy判定・停止を別確認。固定OやDのschema拒否を同時刻位置の代替にしない | 旧外部観測receiverとその元位置での検査に限定。通常観測・時計／policy・共有stop／解放を切らない。候補で分離不明なら回復先行または停止 | 同source／sessionの観測・receipt owner、AP02 S02／04／07、AP03 C07／C06、NS05／AP05。共有writer・解放の境界確認を先行。2026-11-21に回復先行案で承認済み（回復は未確認） |
 
 審査順は実行順でも処遇の選択でもない。先にED06の後段実結合、ED04／05／01の既存session・通常初期結合、ED07の通常観測への影響を確認し、ED02／03は独立した専用閉包の分離可否を別々に検討する。出力・時刻・会計・診断・終了の観測を別軸で扱い、通常KがUnknownなら非提供案を先に確定しない。
@@ -53,7 +55,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 | ED03／ND-30 | ND再取得拒否＋class非露出。FX03／ND固有の不在・共有責務 | **回復先行案**。根拠は§1・§2のED03行と[ED03回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED03_ND30_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ND-30](../tests/review/native-session-composition.test.ts#L113)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED04／ACK-34 | 3 key variant・同session後続会計。creation内keyと第3値の差 | **回復先行案**。根拠は§1・§2のED04行と[ED04回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED04_ACK34_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ACK-34](../tests/review/private-composition-ack.test.ts#L77)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED05／ACK-35 | 成功風static非採用・元capture未呼出しと通常の同owner実照合 | **回復先行案**。根拠は§1・§2のED05行と[ED05回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED05_ACK35_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ACK-35](../tests/review/private-composition-ack.test.ts#L86)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
-| ED06／ACK-36 | no-op bind後の旧Promise拒否と通常の実bind／欠失対照。AP04結果差 | **回復先行案**。根拠は§1・§2のED06行と[ED06回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_RECOVERY_ACCEPTANCE_DESIGN.md)の3対照。旧保証は未代替のまま保持し、処遇の確定は3対照が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ACK-36](../tests/review/private-composition-ack.test.ts#L92)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、AP04結果差の受容、外部資料の指定・閲覧、G03／G04の数値・観測手段・保全、AP06公開は含まない |
+| ED06／ACK-36 | no-op bind後の旧Promise拒否と通常の実bind／欠失対照。AP04結果差 | **非提供案**（2026-11-22に回復先行案から変更）。対象は、旧synthetic経路の後段で、登録結合のないrunの返すPromiseが `internal_review_error` で拒否される保証に限る。候補では結合が `resolveRelease` の中で同期的に行われ、失敗するとその場で例外になるため、結合のないPermitが通常の入口からmetadataの取得に届かない（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）。負対照を作る適格な方式は見つからなかった（[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③）。通常K02〜04の維持の根拠、AP04の結果差、外部説明、責務先、将来の回復条件（A1-P08）は未記入で、揃った後の個別再審査で確定する。説明できなければ受容不可・停止とし、別案へ自動移行しない。旧試験（H）は独立経路で保持する | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21（回復先行案）、2026-11-22（非提供案へ変更）。対象assertion：[旧ACK-36](../tests/review/private-composition-ack.test.ts#L92)。対象の候補revision・digestは未確定。除外：保証回復の認定、通常経路との分離の認定、保証低下の受容（A1-P08）、外部説明の確定・公開、G02充足、AP02実装、AP05候補検証・旧試験切替、AP04結果差の受容、外部資料の指定・閲覧、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED07／CR04 | 元constructorで3 hook非実行と、通常観測／legacy判断の維持 | **回復先行案**。根拠は§1・§2のED07行と[ED07回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED07_CR04_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧CR04](../tests/review/release-comparison-receipt-session.test.ts#L25)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 
 各票を審査に渡す際の記入欄：
@@ -62,7 +64,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 |---|---|
 | A1-P01〜04：識別・維持・喪失・残差 | 旧revision／元case・入力variant・注入／停止位置・直接assertion・元artifact、通常Kと影響しない根拠、候補の対象範囲、代替根拠との差。候補の対象revision／digest・実行証拠は未記入 |
 | A1-P05〜06：所有・回復 | §2の役割を基に引受担当、診断／停止／失効／未確認cleanupの保持先、同位置・同一性・正負対照・compiled／配布物・終了確認、再レビュー条件。人の担当・期限、観測や保全の方式・保全先・数値は未承認／未確定 |
-| A1-P07〜08：処遇と受容条件 | 維持／回復先行／非提供の個別審査／受容不可・停止のいずれか。非提供案を選ぶ場合は外部説明案・未代替保証・通常Kと許容しない影響・将来回復条件を明示。選択と根拠の参照は7票とも記入済み。ED02の外部説明案・未代替保証・許容しない影響・将来回復条件と、保証低下の受容はいずれも未記入 |
+| A1-P07〜08：処遇と受容条件 | 維持／回復先行／非提供の個別審査／受容不可・停止のいずれか。非提供案を選ぶ場合は外部説明案・未代替保証・通常Kと許容しない影響・将来回復条件を明示。選択と根拠の参照は7票とも記入済み。ED02・ED06の外部説明案・未代替保証・許容しない影響・将来回復条件と、保証低下の受容はいずれも未記入 |
 | A1-P09〜10：決裁・他の承認 | 承認者・承認日・採否と根拠・対象revision／assertion・除外条件・他の許可への参照。個別処遇の選択は7票とも承認済みで、処遇の確定は個別再審査で行う。AP02実装、AP05候補検証、AP05旧試験切替、AP04の結果差、AP06公開は別判断 |
 
 7票へ渡す共通正対照・各票固有の不足は[ED01〜07回復先行案の横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)で整理し、各EDの回復先行案は同表§2から参照する。同表は処遇の選択・承認ではなく、上の欄を埋めない。
@@ -71,4 +73,4 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 - [候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)へ渡すのは各票の処遇、旧試験を残した検証範囲、通常経路を維持する根拠、未代替項目と引受先、当該段階の承認。必要な欄や許可が欠ける、共有owner・通常K・回復条件にUnknownが残る場合は、行を保留し候補Pを起動しない。
 - **AP02実装・AP05候補検証・旧試験切替は別の承認記録。** 旧試験切替を承認しなくても、旧試験を維持する別の候補検証を将来審査できるが、個別処遇・候補検証の許可やG01／G03／G04は省略しない。Pの不在、Dの成功や[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)を根拠に、旧assertionを削除・skip・弱化しない。
-- 現状は**7票とも処遇を承認済み（ED02は非提供案、他の6票は回復先行案）。回復とED02の分離は未確認、G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0**。候補の入場、受入、保証回復、旧試験切替、公開は互いに代替しない。文書案によって閉鎖条件・Unknown・調査保留を解除しない。
+- 現状は**7票とも処遇を承認済み（ED02・ED06は非提供案、他の5票は回復先行案）。回復と、ED02・ED06の分離は未確認、G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0**。候補の入場、受入、保証回復、旧試験切替、公開は互いに代替しない。文書案によって閉鎖条件・Unknown・調査保留を解除しない。

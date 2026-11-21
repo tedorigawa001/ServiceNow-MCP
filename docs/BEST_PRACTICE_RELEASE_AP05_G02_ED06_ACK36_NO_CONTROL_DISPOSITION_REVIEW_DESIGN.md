@@ -1,8 +1,10 @@
 # AP05 G02：ED06／ACK-36 欠失対照が見つからない場合の処遇審査条件
 
-Version: release-ap05-g02-ed06-ack36-no-control-disposition-review-draft-0.1 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-no-control-disposition-review-draft-0.2 / Date: 2026-11-20。
 
-Status: **審査案のみ。ED06の処遇は未選択・未承認。旧保証の回復は未確認、候補での欠失対照の可否はUnknown、G02は未充足、SL01は起動0。候補revision・digest・観測手段・欠失を作る手段は未確定。数値・保全方式・保全先は未承認。** 静的照合基準 `a0982e6` は文書と現行source／旧試験の参照で、製品候補ではない。
+Status: **審査案のみ。2026-11-22、ユーザーが本書の案③（個別の非提供）を承認した（ED06の処遇は回復先行案から変更）。対照がないと判断した根拠は、既存境界の静的照合と、候補で結合が `resolveRelease` の中で同期的に行われ、失敗するとその場で例外になること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）。§3の審査欄は未記入。旧保証の回復は未確認、候補での欠失対照の可否はUnknown、G02は未充足、SL01は起動0。候補revision・digest・観測手段・欠失を作る手段は未確定。数値・保全方式・保全先は未承認。** 静的照合基準 `a0982e6` は文書と現行source／旧試験の参照で、製品候補ではない。
+
+draft-0.2の決裁記録：記録時のHEADは`0b584df`。2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。Statusを更新した。§1〜§4の審査条件は変更していない。
 
 [ED06の静的照合](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_BIND_BOUNDARY_STATIC_REVIEW_DESIGN.md)を受け、[未変更候補の観測契約](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_UNCHANGED_CANDIDATE_BIND_OBSERVATION_DESIGN.md)と[回復先行案](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_RECOVERY_ACCEPTANCE_DESIGN.md)の条件を前提に、[個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED06／N2-R11だけを審査する。票・正規旧case分類・[横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)は更新しない。通常経路・旧試験／fixture・期待値・注入位置を維持し、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回は本MDのみ。実装・実測・試験実行・build／梱包／展開・故障注入・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
 

@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.8 / Date: 2026-11-20。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.9 / Date: 2026-11-20。
 Status: **静的整理のみ。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。
+
+draft-0.9の決裁記録：記録時のHEADは`0b584df`。2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。冒頭の段落と§2の処遇の記載を更新した。各EDの旧assertion・未代替保証・回復条件は変更していない。
 
 draft-0.8のレビュー修正：レビュー修正の基準HEADは`64e72b0`（修正時のHEADは`64e72b0`）。draft-0.7の決裁記録は「SL01は起動0」を改めたことだけを書いていたが、実際にはStatusの「候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認」も、候補の指定（段階Aの`7ea1102`）・tarballのSHA-256の固定・G03・G04の段階Aの値の承認に合わせて改めていたため、そのことをここに記録する。本文は変更していない。
 
@@ -17,7 +19,7 @@ draft-0.3のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`7162f0c`（修正時のHEADは`7162f0c`）。AP01残差台帳への参照がA1-P01〜09で、§2の承認分離に対応する「A1-P10 他AP」（AP02撤去・AP03互換・AP04結果差・AP05旧試験・AP06公開への影響は別承認）を落としていたため、A1-P01〜10とした。§4に静的確認を追加し、候補入場設計draft-0.3から本書への参照を加えた。各ED行・判定は変更していない。
 
-[AP05候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)のAP5-G02を、[G01の仕様根拠・到達辺照合](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02、A1-X01〜03、A1-R02／05、A1-P01〜10に結ぶ。ED01〜07は既存の入口7件。正規分類は全件未対応。個別処遇はED02が非提供案、他の6件が回復先行案で承認済み（2026-11-21、回復とED02の分離は未確認）。保証低下の受容は未承認。現行の旧試験・期待値・故障位置の維持は既定の扱いであって、将来の処遇やfriend撤去の承認ではない。
+[AP05候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)のAP5-G02を、[G01の仕様根拠・到達辺照合](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02、A1-X01〜03、A1-R02／05、A1-P01〜10に結ぶ。ED01〜07は既存の入口7件。正規分類は全件未対応。個別処遇はED02・ED06が非提供案、他の5件が回復先行案で承認済み（ED06は2026-11-22に回復先行案から変更。回復と、ED02・ED06の分離は未確認）。保証低下の受容は未承認。現行の旧試験・期待値・故障位置の維持は既定の扱いであって、将来の処遇やfriend撤去の承認ではない。
 
 `53eff59` でコミットされた先行AP03の採用記録（本書では変更しない）、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回は本MDのみ。実装・実測・試験実行・build／梱包／展開・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
 
@@ -39,7 +41,7 @@ ACK行の専用根拠は[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARA
 
 ## 2 個別の処遇記録と、3つの承認を分ける
 
-AP01の個別票には、元ID・revision／入力・直接assertion・失われ得る条件、通常維持条件、未代替項目、停止／失効／未確認の保持先、将来回復の判定、承認者・日付・除外条件を記録する。対象ごとの維持／回復先行／保証低下受容の審査／受容不可・停止は、ED02が非提供、他の6件が回復先行で承認済み。個別承認のない残差を非提供済み・代替済みとせず、通常K条件は受容で弱めない。[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)も別判断で、旧rejectとDのunknown／withheldは非同等。
+AP01の個別票には、元ID・revision／入力・直接assertion・失われ得る条件、通常維持条件、未代替項目、停止／失効／未確認の保持先、将来回復の判定、承認者・日付・除外条件を記録する。対象ごとの維持／回復先行／保証低下受容の審査／受容不可・停止は、ED02・ED06が非提供、他の5件が回復先行で承認済み（ED06は2026-11-22に変更）。個別承認のない残差を非提供済み・代替済みとせず、通常K条件は受容で弱めない。[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)も別判断で、旧rejectとDのunknown／withheldは非同等。
 
 | 別承認 | 申請時に必要な範囲・証拠 | 承認しても含まないこと／欠落時 |
 |---|---|---|
@@ -47,7 +49,7 @@ AP01の個別票には、元ID・revision／入力・直接assertion・失われ
 | AP05候補検証 | 旧Hを維持した別のPの対象・許可操作・entry／対照・禁止範囲。G01仕様、G02処遇／許可、G03段階別pin、G04終了四軸・通常枠／cleanup予約・残存責務の根拠 | 限定対照の個別承認や候補patchの許可は候補検証を代替しない。旧試験切替の承認は検証前に要求しないが、旧試験の維持と影響行の検証時の扱いは固定する。必要証拠・承認が欠ければ起動0 |
 | AP05旧試験切替 | 旧ID・故障位置・assertion単位でHと移行先を対応付け、承認済み版の独立正負対照・compiled等の成果物・確認済み終了、新旧の残差／個別処遇／回復条件を提示。切替対象となる試験・fixture・期待値を限定 | Pの不在・Dの成功・候補検証許可だけで旧Hを削除／skip／改変しない。未代替はAP01の個別判断を別に要し、処遇・証拠が不足なら旧試験を維持。公開・AP06は別承認 |
 
-ED01〜07の個別票は[個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)に、7件の回復先行案の横断照合は[横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)にまとめている。処遇はED02が非提供案、他の6件が回復先行案で承認済み（2026-11-21、回復とED02の分離は未確認）で、いずれも本節の3つの承認を代替しない。
+ED01〜07の個別票は[個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)に、7件の回復先行案の横断照合は[横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)にまとめている。処遇はED02・ED06が非提供案、他の5件が回復先行案で承認済み（ED06は2026-11-22に回復先行案から変更。回復と、ED02・ED06の分離は未確認）で、いずれも本節の3つの承認を代替しない。
 
 ## 3 回復判定と現時点の停止
 

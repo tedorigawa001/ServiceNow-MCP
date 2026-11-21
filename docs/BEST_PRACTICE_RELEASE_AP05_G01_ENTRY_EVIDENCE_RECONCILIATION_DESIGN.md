@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.8 / Date: 2026-11-20。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.9 / Date: 2026-11-20。
 Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。ED01〜05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.9の決裁記録：記録時のHEADは`0b584df`。2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。§5の末尾に、候補で結合が `resolveRelease` の中で同期的に行われることの静的な照合を追記した。§1〜§4と§5のそれまでの内容は変更していない。
 
 draft-0.8の決裁記録：記録時のHEADは`4d7ba89`。2026-11-21のSL01〜SL04の結果から、ED06の行の配布層（tarballと展開した `dist`）の確認を§5に加え、Statusと§5末尾の残る項目を更新した。SL01の入口条件のうちG01・G02は未充足のままで、ユーザーがこの実行を段階Aの事前固定として承認した（AP05の候補検証の入場ではない）ため、今の状態を書いた箇所の「SL01は起動0」も改めた。§1〜§4は変更していない。
 
@@ -83,3 +85,5 @@ ED06の行の「未確認の到達辺」のうち、sourceで読める範囲は�
 2026-11-21のSL01〜SL04（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§6）で、配布層も確かめた。tarball（SHA-256 `505f4009b161…`、437エントリ）に `review-composition-fake-io` のJS・宣言・mapは含まれず（旧版の441エントリから4つ減った）、展開した `dist` のどのファイルにも、消した名前（`PreparedSummary`、`prepareCompositionIO`、`clearReleaseComparison`、`ReleaseInputProjection`、`pinCompositionFakeIO`、`synthetic_io`、`review-composition-fake-io`）は現れなかった。
 
 外部のPromise利用者への影響（Unknown）、元faultの残差とAP04の判断は、この照合では確かめていない。G01は未充足のまま（ED01〜05・07の行が残る。ED06の行の配布層は上記のとおり確認済み）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。
+
+2026-11-22の追記：候補 `7ea1102` では、`resolveRelease` が `matched` でPermitとportを作った直後に、同期的に `session.bindReviewReleaseSource` → `owner.bindSource` を呼ぶ。portが得られない場合や結合に失敗した場合は、その場で例外になる（`src/review/bounded-source.ts`、`src/servicenow/bounded-read.ts`）。このため、通常の入口では、結合のないPermitがmetadataの取得に届かない。ED06の負対照（`matched` のまま登録結合だけが欠けた状態）は、実行経路を差し替えない限り作れない。この照合を根拠の一つとして、ED06の処遇は2026-11-22に非提供案へ変更された。
