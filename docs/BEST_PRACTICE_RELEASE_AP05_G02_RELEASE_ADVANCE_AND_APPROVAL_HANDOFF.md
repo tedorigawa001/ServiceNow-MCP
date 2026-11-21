@@ -1,8 +1,10 @@
 # AP05 G02：限定リリースへの静的照合と最初の実施承認
 
-Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.10 / Date: 2026-11-20。
+Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.11 / Date: 2026-11-20。
 
 Status: **静的照合・承認の経過記録。ED02は非提供案、他の6件は回復先行案で承認済み（2026-11-21、回復とED02の分離は未確認）。候補revision・digest・観測手段は未確定。ED06の外部資料は段階1で未指定、外部利用はUnknown、閲覧0。G02未充足、SL01は起動0、公開不可。**
+
+draft-0.11の決裁記録：記録時のHEADは`7e266d7`。2026-11-21のH02〜H05の承認と、同日の正式な再実行の結果を§3の経過記録に加えた。§1の論点・§2の停止点は変更していない。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`5f1ec6f`（修正時のHEADは`5f1ec6f`）。§3の承認の記録で、③に「候補用branchへの適用は②の再実行の後」と書いていたが、再実行は①、②は候補用branchであるため「①の再実行の後」に改めた。承認の内容は変更していない。
 
@@ -55,6 +57,7 @@ draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（�
 - 2026-11-21、ユーザーがED01・ED03・ED04・ED05・ED07の処遇を回復先行案、ED02の処遇を非提供案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。回復先行の5件は各受入条件の証拠が揃った後、ED02は通常経路との分離の説明・責務先・外部説明・将来の回復条件が揃った後の個別再審査で確定する。いずれも保証回復や保証低下の受容の認定、G02充足、AP02実装、候補検証、旧試験切替、公開の承認ではない。
 - 2026-11-21、ユーザーが、旧試験（旧PK01／03・FX05／06、旧時刻／取消の検査、ACK-36などAP02の撤去で候補と同じ成果物では両立しない旧assertion）を、当時の版と依存を固定した独立の経路で動かすことを承認した（[ED06のAP02差分の受渡し](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§2・[AP02撤去範囲の基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§3）。固定する旧版は`32a24ae`（tree `60cfcda`）、依存は同revisionの`package-lock.json`を`npm ci`で再現、Nodeは24.18.0、場所はこのMacの別worktree、時期はAP02の承認前とすることを2026-11-21にユーザーが承認し、同日に実行した。結果は、build成功、対象の旧試験7ファイル145件がすべて成功（ACK-34／35／36を含むprivate-composition-ack 37件、SA-25／26を含むsource-status-binding 26件、ND-30を含むnative-session-composition 30件、CR04を含む旧receipt 5件、時刻引渡し6件、観測UTC 16件、pin済み投影25件）。旧PK01／FX05のpackage-canonical-budgetと、旧PK03／FX06を含むpackage-http-classificationもexit 0（offline pack 441ファイル）。旧試験・期待値・fixtureは変更していない。実行記録は`/Volumes/HD/ServiceNow-MCP-old-route/32a24ae-20261121/`（MANIFEST、各log、vitest.json）にある。ただしこの実行は[PK01承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)のH02〜H05（閉じた領域・終了観測・時間枠・保全）を定めずに行った**参考の記録**で、定めた後に再実行する。旧版での記録であり、候補の証拠や保証回復ではない。旧試験の中身・期待値は変えず、削除・skip・反転しない。AP02実装、AP05候補検証、AP05旧試験切替、旧保証を候補で提供しない判断（保証低下の受容）、公開の承認ではない。
 - 2026-11-21、ユーザーが次を承認した。①上記の実行を参考の記録とし、H02〜H05を定めて再実行する。②AP02の差分は候補用のbranch（worktree）に入れ、mainは変えない。③AP02の実装は段階に分け、まずED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）だけとする。候補用branchへの適用は①の再実行の後。④ED06の差分で候補から失われる旧時刻の引渡し・取消（U2：AP01のNS06）と旧fake I/Oの同梱（U3：PK01／FX05）を非提供案とする。U2・U3の処遇の確定には、通常経路との分離の説明・責務先・外部説明・将来の回復条件が要り、いずれも未記入。保証低下の受容、他の撤去単位、AP05候補検証、旧試験の切替、mainへのmerge、公開の承認ではない。
+- 2026-11-21、ユーザーがH02〜H05（Docker、専用のPID名前空間と外側のobserver、段階別の時間枠、HDDでの保全）と、イメージ・依存のダウンロード、共有cacheの削除を承認した。H02〜H05を定めた正式な再実行（2026-11-21、[PK01承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)§4）では、build成功、対象の旧試験7ファイル145件がすべて成功し、旧PK01（package-canonical-budget）と旧PK03を含むpackage-http-classificationもexit 0（offline pack 441ファイル）。各段階でstdout・stderrの終端と残存process 0を確認し、通常枠16分・cleanup予約5分の中で終わった。記録は`/Volumes/HD/ServiceNow-MCP-old-route/32a24ae-20261121-r2/`にある。旧版での記録であり、候補の証拠や保証回復ではない。これで①の再実行が済み、ED06の撤去単位を候補用branchに入れる前提が揃った。
 - ED06の外部影響確認の段階1の再開条件は、許可された匿名メタ情報により、利用側の抜粋と旧版の実解決記録を同じ呼出し箇所・利用時点に結べること。外部照会・取得・本文閲覧を追加で許可したことにはならない。候補側の欠失対照・非介在観測も別に未充足のまま。
 
 今回の更新は本MDの経過記録のみ。通常経路・旧試験／期待値、正式発行口・C実行入口／body起動閉鎖、全体受付無効、調査保留・閲覧0・起動0を維持する。この更新にあたり外部照会・閲覧、実装・故障注入・試験実行・梱包、設定変更・コミット・公開・Pushは行わない。

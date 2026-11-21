@@ -1,8 +1,10 @@
 # AP05 G02：ED06／ACK-36 旧compiled検査の保持方式
 
-Version: release-ap05-g02-ed06-ack36-legacy-compiled-retention-design-draft-0.3 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-legacy-compiled-retention-design-draft-0.4 / Date: 2026-11-20。
 
-Status: **固定旧版での再生成・旧検査の無変更維持を保持方式として採用。2026-11-21にユーザーが固定旧版（`32a24ae`、`npm ci`、Node 24.18.0、別worktree）での実行を承認し、同日に1回実行したが、§3の専用の一時領域・外側の時間枠・終了確認・保全を定めない参考の記録で、正式な実行・保全は未承認（H02〜H05を定めて再実行する）。候補未指定、G02未充足・SL01起動0。** [ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)の旧PK01／03・FX05／06に限定し、ED06の代替条件／起動承認を旧試験の切替や本体適用には拡張しない。
+Status: **固定旧版での再生成・旧検査の無変更維持を保持方式として採用。2026-11-21にユーザーが固定旧版（`32a24ae`、`npm ci`、Node 24.18.0、別worktree）での実行を承認し、同日に1回実行したが、§3の専用の一時領域・外側の時間枠・終了確認・保全を定めない参考の記録だった。その後H02〜H05を承認し、同日にDockerで正式に再実行して旧試験はすべて成功した（[PK01承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)§4）。候補未指定、G02未充足・SL01起動0。** [ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)の旧PK01／03・FX05／06に限定し、ED06の代替条件／起動承認を旧試験の切替や本体適用には拡張しない。
+
+draft-0.4の決裁記録：記録時のHEADは`7e266d7`。2026-11-21のH02〜H05の承認と、同日の正式な再実行の結果をStatusに記録した。保持方式・§1〜§4の条件は変更していない。
 
 draft-0.3の決裁記録：記録時のHEADは`bd176cd`。2026-11-21に固定旧版で旧試験を1回実行したこと、それが§3の条件を満たさない参考の記録であり、再実行の承認を受けたことをStatusに記録した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§3）。保持方式・§1〜§4の条件は変更していない。
 
