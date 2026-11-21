@@ -1,8 +1,10 @@
 # AP05 G02：限定リリースへの静的照合と最初の実施承認
 
-Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.12 / Date: 2026-11-20。
+Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.13 / Date: 2026-11-20。
 
 Status: **静的照合・承認の経過記録。ED02は非提供案、他の6件は回復先行案で承認済み（2026-11-21、回復とED02の分離は未確認）。候補revision・digest・観測手段は未確定。ED06の外部資料は段階1で未指定、外部利用はUnknown、閲覧0。G02未充足、SL01は起動0、公開不可。**
+
+draft-0.13の決裁記録：記録時のHEADは`6c68dbb`。2026-11-21のG01・G03・G04の方針の承認と、候補用branchでの型検査・lint、G01のED06の行の照合の結果を§3の経過記録に加えた。§1の論点・§2の停止点は変更していない。
 
 draft-0.12の決裁記録：記録時のHEADは`d70b4c6`。2026-11-21にED06の製品側の差分を候補用branch `candidate/ed06-ap02-stage-a`（`7ea1102`）に入れたことと、差分2件のHDDへの複製を§3の経過記録に加えた。§1の論点・§2の停止点は変更していない。
 
@@ -61,6 +63,7 @@ draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（�
 - 2026-11-21、ユーザーが次を承認した。①上記の実行を参考の記録とし、H02〜H05を定めて再実行する。②AP02の差分は候補用のbranch（worktree）に入れ、mainは変えない。③AP02の実装は段階に分け、まずED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）だけとする。候補用branchへの適用は①の再実行の後。④ED06の差分で候補から失われる旧時刻の引渡し・取消（U2：AP01のNS06）と旧fake I/Oの同梱（U3：PK01／FX05）を非提供案とする。U2・U3の処遇の確定には、通常経路との分離の説明・責務先・外部説明・将来の回復条件が要り、いずれも未記入。保証低下の受容、他の撤去単位、AP05候補検証、旧試験の切替、mainへのmerge、公開の承認ではない。
 - 2026-11-21、ユーザーがH02〜H05（Docker、専用のPID名前空間と外側のobserver、段階別の時間枠、HDDでの保全）と、イメージ・依存のダウンロード、共有cacheの削除を承認した。H02〜H05を定めた正式な再実行（2026-11-21、[PK01承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)§4）では、build成功、対象の旧試験7ファイル145件がすべて成功し、旧PK01（package-canonical-budget）と旧PK03を含むpackage-http-classificationもexit 0（offline pack 441ファイル）。各段階でstdout・stderrの終端と残存process 0を確認し、通常枠16分・cleanup予約5分の中で終わった。記録は`/Volumes/HD/ServiceNow-MCP-old-route/32a24ae-20261121-r2/`にある。旧版での記録であり、候補の証拠や保証回復ではない。これで①の再実行が済み、ED06の撤去単位を候補用branchに入れる前提が揃った。
 - 2026-11-21、製品側の差分（`ED06-AP02-product-review.patch`）だけを、mainの`d70b4c6`から作った候補用branch `candidate/ed06-ap02-stage-a`に入れた（`7ea1102`）。当て先の2ファイルは`32a24ae`から変わっておらず、空白の検査を含めて当てられることを確かめた。当てた後のステージの差分は、元の差分ファイルとバイト単位で同じ（SHA-256 `068632231d52…`）。開発用fixtureの差分は入れていない。build・試験は行っておらず、このbranchではACK-36、旧時刻／取消のsession試験、PK01・PK03などの旧試験は失敗する見込み（旧試験は変更せず、固定旧版の経路で保持）。mainは変更していない。候補の指定、AP05候補検証、旧試験切替、mainへのmerge、Pushは未承認・未実施。差分2件はHDDの `/Volumes/HD/ServiceNow-MCP-ed06-ap02/patches/` にも複製した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§1・§3）。
+- 2026-11-21、ユーザーが次を承認した。候補の範囲は段階A（`7ea1102`）。G01はsourceの静的照合で先に行う。G03は候補の指定（commit・tree）、旧試験と同じNodeイメージと同commitのlock、検査器は2段（先にSL01〜SL04、続いて候補側の検査を別承認で実装）。G04は費目・上界設計の形で時間枠を示し、旧試験のH02〜H05の方式を広げ、保全はHDD。候補用branch（`7ea1102e1177ca1231cf06f5ed12b75391cc57d8`／tree `de86a758cc26067329a7215070440f89c6e506f9`）で、2026-11-21に型検査とlintを実行した。依存は同commitのlock（`32a24ae`と同一）から `npm ci --offline` で入れた。`npm run type-check`（`tsc --noEmit`、対象は `src`）はエラー0。`npm run lint`（`eslint src tests`）はエラー0・警告374件で、`32a24ae` の同じlintと警告の内容が一致し、増減はなかった。build（`dist` の生成）と試験は行っていない。記録は`/Volumes/HD/ServiceNow-MCP-ed06-ap02/static-checks-7ea1102/`にある。G01のED06の行のsourceでの照合結果は[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5。G03・G04の値は未承認で、G01・G03・G04はいずれも未充足、SL01は起動0。
 - ED06の外部影響確認の段階1の再開条件は、許可された匿名メタ情報により、利用側の抜粋と旧版の実解決記録を同じ呼出し箇所・利用時点に結べること。外部照会・取得・本文閲覧を追加で許可したことにはならない。候補側の欠失対照・非介在観測も別に未充足のまま。
 
 今回の更新は本MDの経過記録のみ。通常経路・旧試験／期待値、正式発行口・C実行入口／body起動閉鎖、全体受付無効、調査保留・閲覧0・起動0を維持する。この更新にあたり外部照会・閲覧、実装・故障注入・試験実行・梱包、設定変更・コミット・公開・Pushは行わない。

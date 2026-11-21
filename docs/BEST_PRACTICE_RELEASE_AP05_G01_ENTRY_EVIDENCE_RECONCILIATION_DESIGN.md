@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.4 / Date: 2026-11-20。
-Status: **AP03の採用方針の文書根拠を `53eff59` に固定。候補での到達辺・通常経路の維持は未確認。G01は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.5 / Date: 2026-11-20。
+Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceを静的に照合済み（§5）。build後の配布層での確認と、ED01〜05・07の行は未確認。G01は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.5の決裁記録：記録時のHEADは`6c68dbb`。2026-11-21、ユーザーが候補の範囲を段階A、G01をsourceの静的照合で先に行うことを承認した。同日に照合し、§5に結果と、候補用branchでの型検査・lintの結果を加えた。§1〜§4は変更していない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`114da04`（修正時のHEADは`114da04`）。§2表の最終列で、draft-0.3で足した起動0の文が直前の文と句点なしでつながっていた7行に「。」を補った。§1末尾のAP02撤去範囲基準の記述に版の時点を添え、§4にdraft-0.4時点の数を記録した。採用内容・ED行の判定は変更していない。
 
@@ -52,3 +54,22 @@ source上の照合起点は[session](../src/servicenow/bounded-read.ts)、[sourc
 draft-0.3では `53eff59` の変更対象が採用記録2文書・参照元3文書だけであること、両主記録の採用節と限定範囲、参照ラベル4箇所がdraft-0.4で揃うことを照合した。ED01〜07の元assertion・撤去候補・維持Kはdraft-0.2と同じ。各行の未確認事項と起動0の対応、復帰したローカル参照、差分が本MDのみであることを静的に確認した。draft-0.4時点の数は、表2・ローカル参照21（重複を除き17）・明示anchor0で、下段のdraft-0.2時点の数は当時のもの。
 
 基準`16e7148`で、§1の各資料のHEAD版（入口引渡しdraft-0.2、AP02／03親設計draft-0.3とR01〜08／K01〜06、C07比較draft-0.1、AP02撤去範囲基準draft-0.2と採用記録が未コミットである旨）と作業中の版（入口引渡しdraft-0.6、C05／C07採用記録draft-0.4、C02〜04／06採用記録draft-0.2）、§2で挙げたsourceの識別子（`claimPrivateCompositionSource`、`sourceConstructionClaim`、`#runStatusAcceptanceProbe`、`pinStatusProbeFake`、`#runNativeStatusProbe`、`#probeStatusAcceptance`、`#observeRelease`、`bindReviewReleaseSource`、`PreparedSummary`、`claimStatusBinding`、take系2関数）の所在、`claimCompositionSource` がsrcになくテストが設置する名前であること、SA-25・SA-26・ND-30・ACK-34〜36・CR04の直接assertionを静的に照合した。以下の数はdraft-0.2時点で、本書に新規IDはなく（ED／S／K／C方針は他文書への参照キー）、表2・ローカル参照18（重複を除き14、未追跡2ファイルはリンクにしない）・明示anchor0、参照先・表列数・末尾改行・差分空白を確認した。製品・試験・設定の差分はなく、実行・build／pack・process操作は行っていない。
+
+## 5 段階A（`7ea1102`）のED06の行：sourceの静的照合（2026-11-21）
+
+2026-11-21、ユーザーが候補の範囲を段階A（ED06の撤去単位だけ）とし、G01をsourceの静的照合で先に行うことを承認した。対象は候補用branch `candidate/ed06-ap02-stage-a` の `7ea1102e1177ca1231cf06f5ed12b75391cc57d8`／tree `de86a758cc26067329a7215070440f89c6e506f9`。照合はファイルの読取りとgrepによる。build後のJS・宣言・mapでの確認は、G03のSL02〜SL04の後に行う。
+
+| 区分 | 照合した辺 | 結果 |
+|---|---|---|
+| 切る辺（S03） | `prepareNewReviewComposition` のsynthetic用の入口と戻り値の型 `PreparedSummary`、`#prepareCompositionIO`、`#finishCompositionTime` の定義・呼出し | `src` 全体で参照0。optionsで受け付けるのは `signal` と `limits` だけで、ownの `synthetic_io` とProxyは入口で同期の `invalid_input`。戻り値は同期の `ConstructorSummary` だけ |
+| 切る辺（S05） | `review-composition-fake-io` へのimport（静的・動的）、`pinCompositionFakeIO`・`CompositionFakeIO` | moduleは削除され、`src` 全体で参照0。`src` の動的importに該当するものはない |
+| 切る辺（S07の旧時刻継続） | `#releaseInput*`・`ReleaseInputOrigin`／`ReleaseInputProjection`、`#releaseObservation`・`#releaseComparison*`・`#releaseTimeDiagnostic`、`#captureReleaseInput`・`#consumeReleaseInput`・`#failReleaseInput`、`stop()` と `#close()` からの `#clearReleaseComparison` | `src` 全体で参照0。sessionから `createReleaseObservation`・`createReleaseTimeHandoff`・`createReviewBootstrapContract` へのimportもない。値moduleのファイル自体は残す（S04の初回撤去対象外） |
+| 残す辺（K04） | options省略時の `#prepareComposition` → `#openComposition` → transport claim → `bindInitialSource` → `claimStatusBinding` → 同coreの会計 | すべて残る。通常経路は `creation===undefined` のとき実際に2引数でsourceを作るようになった（AP02-K04の要求） |
+| 残す辺（K02） | sourceの `bindReviewReleaseSource`（session側の定義）、`releasePortFor`、`#requirePermit` | 定義と、`bounded-source.ts` からの通常の呼出しが残る |
+| 残す辺（K03・停止） | `stop()` からの `#compositionRevoke?.()`、`#close()` の `source_transport`・`registered_owner`・`core`・`abort_listener` の解放 | すべて残る |
+| 範囲外 | SA・NDのstatus probeの経路（`creation` を渡す `#openComposition` の呼出し、`fake_io:true` の結果の型） | 残っている。S01・S02・S06の段階で扱う |
+| 配布の範囲 | `package.json` の `files` | `dist/` 全体を含み、除外は評価・検索・R2・abort-scope-evidenceの4系統だけ。fake I/Oの成果物が出ないことは、空build（SL02）とpackの一覧（SL03）で確かめる |
+
+候補用branch（`7ea1102e1177ca1231cf06f5ed12b75391cc57d8`／tree `de86a758cc26067329a7215070440f89c6e506f9`）で、2026-11-21に型検査とlintを実行した。依存は同commitのlock（`32a24ae`と同一）から `npm ci --offline` で入れた。`npm run type-check`（`tsc --noEmit`、対象は `src`）はエラー0。`npm run lint`（`eslint src tests`）はエラー0・警告374件で、`32a24ae` の同じlintと警告の内容が一致し、増減はなかった。build（`dist` の生成）と試験は行っていない。記録は`/Volumes/HD/ServiceNow-MCP-ed06-ap02/static-checks-7ea1102/`にある。
+
+ED06の行の「未確認の到達辺」のうち、sourceで読める範囲は上のとおり説明できた。fake同梱のJS・宣言・mapの不在、外部のPromise利用者への影響（Unknown）、元faultの残差とAP04の判断は、この照合では確かめていない。G01は未充足のまま（ED01〜05・07の行と、配布層の確認が残る）、SL01は起動0。
