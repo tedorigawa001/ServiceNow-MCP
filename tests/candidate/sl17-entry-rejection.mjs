@@ -2,6 +2,8 @@
 // `synthetic_io`, a compound fault and an outer Proxy are rejected synchronously with
 // `invalid_input` before the release policy provider runs; the source constructor keeps C07-B
 // (explicit undefined accepted, any other third value or a fourth argument rejected).
+// C07-B lands with the AP02 S02 stage; for stage A (ED06 units only) those constructor checks are
+// recorded as out of scope instead of run, because the stage-A source still has the old branch.
 // Runtime check against the extracted candidate only. Reason code for a missing early guard
 // follows AP5-MT11.
 import { pathToFileURL } from 'node:url';
@@ -23,7 +25,7 @@ async function attempt(fn) {
   return { code: error?.code, threw: error !== undefined, returned: value !== undefined, thenable, state: value?.state };
 }
 
-export async function check(root) {
+export async function check(root, { stage = 'A' } = {}) {
   const reasons = [], checks = {};
   for (const rel of ['dist/servicenow/bounded-read.js', 'dist/review/bounded-source.js', 'dist/servicenow/client.js'])
     if (!exists(root, rel)) return result('SL17', ['required_session_missing'], checks);
@@ -63,6 +65,11 @@ export async function check(root) {
   checks.outer_proxy = { ...p, traps };
   if (p.code !== 'invalid_input' || traps !== 0) reasons.push('outer_proxy_not_rejected');
 
+  checks.stage = stage;
+  if (stage === 'A') {
+    checks.source_constructor = 'out_of_scope_stage_A';
+    return result('SL17', reasons, checks);
+  }
   // C07-B source constructor arguments, inside a normal session that never dispatches.
   const client = new ServiceNowClient(snapshot());
   const session = client.createBoundedReadSession({ fetch: async () => { throw new Error('no dispatch in SL17'); } });

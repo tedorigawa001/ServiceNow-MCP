@@ -32,7 +32,9 @@ export function check(root) {
     else if (e.kind === 'dynamic') reasons.push('legacy_time_dynamic_edge');
     else reasons.push('legacy_time_import_edge');
   }
-  // Member-level edges, attributed to the session method that holds them.
+  // Member-level edges, attributed to the session method that holds them. A legacy field used in a
+  // method is reported both as the method edge and as a retained runner member (see AP5-MT33);
+  // whether PΔ needs the expected reason alone is decided with PΔ.
   const classes = [];
   const walk = (n, fn) => {
     if (!n || typeof n.type !== 'string') return;

@@ -1,6 +1,6 @@
 // AP5-SL16 (P0, PK01): the legacy fake I/O module and every edge to it are absent from the
 // extracted candidate. Reason codes follow AP5-MT01..MT10. Static only; nothing is executed.
-import { listFiles, read, exists, resolveRelative, resolveSpecifier, moduleEdges, declarationEdges, mapContents, result } from './lib.mjs';
+import { listFiles, read, exists, resolveSpecifier, moduleEdges, declarationEdges, mapContents, result } from './lib.mjs';
 
 const FAKE = 'dist/servicenow/review-composition-fake-io';
 const NAME = 'review-composition-fake-io';
@@ -28,7 +28,7 @@ export function check(root) {
   // An unresolved dynamic edge cannot prove absence (AP5-MT08: unresolved alone never passes).
   if (unresolved.length) reasons.push('unresolved_dynamic_edge');
   for (const rel of files.filter(f => f.endsWith('.d.ts'))) {
-    if (declarationEdges(read(root, rel)).some(s => resolveRelative(rel, s)?.replace(/\.js$/, '') === FAKE)) reasons.push('fake_type_edge');
+    if (declarationEdges(read(root, rel)).some(s => resolveSpecifier(pkg, rel, s)?.path.replace(/\.js$/, '') === FAKE)) reasons.push('fake_type_edge');
   }
   for (const rel of files.filter(f => f.endsWith('.map'))) {
     const { sources, contents } = mapContents(read(root, rel));

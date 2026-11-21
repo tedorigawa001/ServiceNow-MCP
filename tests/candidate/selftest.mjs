@@ -52,6 +52,7 @@ const cases = [
   ['SL16', 'MT08', 'fake_dynamic_edge', r => append(r, SJS, "export const load2 = () => import('./review-composition-fake-io.js');\n")],
   ['SL16', 'MT08u', 'unresolved_dynamic_edge', r => append(r, SJS, 'export const load3 = n => import(n);\n')],
   ['SL16', 'MT09', 'fake_type_edge', r => append(r, 'dist/servicenow/bounded-read.d.ts', "export type F = import('./review-composition-fake-io.js').X;\n")],
+  ['SL16', 'MT09a', 'fake_type_edge', (r, put) => { put('package.json', JSON.stringify({ name: 'synthetic', dependencies: { acorn: '1' }, imports: { '#f': './dist/servicenow/review-composition-fake-io.js' } })); append(r, 'dist/servicenow/bounded-read.d.ts', "export type G = import('#f').X;\n"); }],
   ['SL16', 'MT10', 'fake_map_source_edge', r => writeFileSync(join(r, `${SJS}.map`), map(['../../src/servicenow/review-composition-fake-io.ts']))],
   ['SL20', 'MT33', 'legacy_observation_constructor_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace("this.startedAt = 'x';", "this.startedAt = 'x'; this.#releaseInputOrigin = 1;").replace('#compositionRevoke;', '#compositionRevoke; #releaseInputOrigin;'))],
   ['SL20', 'MT34', 'legacy_time_stop_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('stop(code) {', 'stop(code) { this.clearReleaseComparison?.();'))],
