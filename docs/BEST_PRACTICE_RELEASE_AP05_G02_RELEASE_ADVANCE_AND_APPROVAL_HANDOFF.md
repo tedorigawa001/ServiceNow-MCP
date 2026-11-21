@@ -1,8 +1,10 @@
 # AP05 G02：限定リリースへの静的照合と最初の実施承認
 
-Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.18 / Date: 2026-11-20。
+Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.19 / Date: 2026-11-20。
 
 Status: **静的照合・承認の経過記録。ED02・ED06は非提供案、他の5件は回復先行案で承認済み（ED06は2026-11-22に回復先行案から変更。回復と、ED02・ED06の分離は未確認）。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み、G03・G04の段階Aの値は承認済み。ED06の外部資料は段階1で未指定、外部利用はUnknown、閲覧0。G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0、公開不可。**
+
+draft-0.19のレビュー修正：レビュー修正の基準HEADは`c711859`（修正時のHEADは`c711859`）。§3の2026-11-22の箇条で、「失敗するとその場で例外になる」を、`resolveRelease` が非同期の関数であることに合わせて「失敗すると `resolveRelease` は拒否され、Permitは呼出し元に返らない」に改めた。経過記録の内容は変更していない。
 
 draft-0.18の決裁記録：記録時のHEADは`0b584df`。2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。Statusと§3の経過記録を更新した。§1の論点・§2の停止点は変更していない。
 
@@ -77,7 +79,7 @@ draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（�
 - 2026-11-21、ユーザーがG03・G04の段階Aの値を承認した（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6）。比較単位は種別・byte長・SHA-256・実行属性・linkの参照先を含むJSON Lines、上限は実測の約3倍、`B_obs` 15分、`R_cleanup` 5分（R1〜R7に配分）、`T0` は専用rootの作成より前。SL01〜SL04の実行と、候補側の検査の実装は未実施。
 - 2026-11-21、ユーザーの指示でSL01〜SL04を実行した。2系列が停止し（r1：SL01の入口でイメージの照会が失敗、r2：SL03でDockerの共有フォルダの権限の見え方によるEACCES）、3系列目（r3）が全体24秒で成功した。tarballは437エントリ・621,113 byte、SHA-256 `505f4009b161…`。G01の配布層でも、旧fake I/Oの成果物と消した名前はなかった（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§6、[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）。tarballの名前と版は公開済みの1.16.2と同じだが中身は違い、公開しない。G03§2のSL01の入口条件（G01・G02の審査と許可）のうちG01・G02は未充足のままで、ユーザーがこの実行を段階Aの事前固定として承認した（AP05の候補検証の入場ではない）。候補側の検査と候補検証は未実施。
 - 2026-11-21、ユーザーが候補側の検査の進め方を承認した。範囲は段階AのP+とP0（SL05〜SL17、SL20、SL21。SA・NDのSL18・SL19は除く）を先に、PΔは後で別に決める。ED06の負対照は、実装の前に方式の候補を静的に洗い出して比較表で決める。置き場所はmainの `tests/candidate/`（vitestの対象外、nodeで直接動かす）、依存はNodeの標準モジュールと `acorn`・`typescript`、実行はSL01〜SL04と同じDocker上の方式。最初の5slot（P0のSL16・SL17・SL20・SL21、P+のSL09）を実装した。静的なSL16・SL20・SL21は、合成パッケージを使った自己試験（`tests/candidate/selftest.mjs`）で、変異のない場合に合格し、変異manifestの27行（MT01〜MT10、MT33〜MT43、MT52〜MT56と、未解決の動的辺）でそれぞれ所定の理由で落ちることを確かめた。実行時のSL09・SL17は、候補に対してまだ実行していない。
-- 2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。非提供の対象は、旧synthetic経路の後段のPromise拒否の保証に限る。候補では結合が `resolveRelease` の中で同期的に行われ、失敗するとその場で例外になる（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）。確定には、ED02・U2・U3と同じ4項目（通常経路から切り離せることの説明、責任の持ち主、外部向けの説明、将来の回復条件）が要り、いずれも未記入。補助の証拠として、P+の正対照（SL09）、近い通常の対照（別sourceのPermit・close後・失効後に取得へ進まないこと。残りのP+で実装）、PΔのguard位置、Hの旧Promise拒否、開発側のprototypeのno-opを使う。
+- 2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。非提供の対象は、旧synthetic経路の後段のPromise拒否の保証に限る。候補では結合が `resolveRelease` の中で同期的に行われ、失敗すると `resolveRelease` は拒否され、Permitは呼出し元に返らない（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）。確定には、ED02・U2・U3と同じ4項目（通常経路から切り離せることの説明、責任の持ち主、外部向けの説明、将来の回復条件）が要り、いずれも未記入。補助の証拠として、P+の正対照（SL09）、近い通常の対照（別sourceのPermit・close後・失効後に取得へ進まないこと。残りのP+で実装）、PΔのguard位置、Hの旧Promise拒否、開発側のprototypeのno-opを使う。
 - ED06の外部影響確認の段階1の再開条件は、許可された匿名メタ情報により、利用側の抜粋と旧版の実解決記録を同じ呼出し箇所・利用時点に結べること。外部照会・取得・本文閲覧を追加で許可したことにはならない。候補側の欠失対照・非介在観測も別に未充足のまま。
 
 今回の更新は本MDの経過記録のみ。通常経路・旧試験／期待値、正式発行口・C実行入口／body起動閉鎖、全体受付無効、調査保留・閲覧0・起動0を維持する。この更新にあたり外部照会・閲覧、実装・故障注入・試験実行・梱包、設定変更・コミット・公開・Pushは行わない。
