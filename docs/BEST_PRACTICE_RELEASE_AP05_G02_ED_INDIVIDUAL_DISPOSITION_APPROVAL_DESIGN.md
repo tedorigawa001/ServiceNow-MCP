@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.10 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.11 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.11の決裁記録：記録時のHEADは`b88c104`。2026-11-22、ユーザーがED02・ED06・U2・U3の非提供案の4項目の方針を承認した。ED02・ED06について§5に記入し、記入欄のA1-P07〜08の行を更新した。公開済みのリリースのソースに、取り除く口が入っていないことも§5に記録した。各票の処遇・承認欄と各案の条件は変更していない。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`c711859`（修正時のHEADは`c711859`）。§2のED06行の審査順の欄が「最優先で回復先行案を審査する」で始まり、今の方針と読み違えるおそれがあったため、時系列が分かる書き方に改めた。あわせて、§3のED06票の「失敗するとその場で例外になる」を、`resolveRelease` が非同期の関数であることに合わせて「失敗すると `resolveRelease` は拒否され、Permitは呼出し元に返らない」に改めた。他の票と各案の条件は変更していない。
 
@@ -66,7 +68,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 |---|---|
 | A1-P01〜04：識別・維持・喪失・残差 | 旧revision／元case・入力variant・注入／停止位置・直接assertion・元artifact、通常Kと影響しない根拠、候補の対象範囲、代替根拠との差。候補の対象revision／digest・実行証拠は未記入 |
 | A1-P05〜06：所有・回復 | §2の役割を基に引受担当、診断／停止／失効／未確認cleanupの保持先、同位置・同一性・正負対照・compiled／配布物・終了確認、再レビュー条件。人の担当・期限、観測や保全の方式・保全先・数値は未承認／未確定 |
-| A1-P07〜08：処遇と受容条件 | 維持／回復先行／非提供の個別審査／受容不可・停止のいずれか。非提供案を選ぶ場合は外部説明案・未代替保証・通常Kと許容しない影響・将来回復条件を明示。選択と根拠の参照は7票とも記入済み。ED02・ED06の外部説明案・未代替保証・許容しない影響・将来回復条件と、保証低下の受容はいずれも未記入 |
+| A1-P07〜08：処遇と受容条件 | 維持／回復先行／非提供の個別審査／受容不可・停止のいずれか。非提供案を選ぶ場合は外部説明案・未代替保証・通常Kと許容しない影響・将来回復条件を明示。選択と根拠の参照は7票とも記入済み。ED02・ED06の責務先・外部説明・将来回復条件の方針は§5に記入済み（2026-11-22）。切り離しの説明（項目1）と保証低下の受容は未記入 |
 | A1-P09〜10：決裁・他の承認 | 承認者・承認日・採否と根拠・対象revision／assertion・除外条件・他の許可への参照。個別処遇の選択は7票とも承認済みで、処遇の確定は個別再審査で行う。AP02実装、AP05候補検証、AP05旧試験切替、AP04の結果差、AP06公開は別判断 |
 
 7票へ渡す共通正対照・各票固有の不足は[ED01〜07回復先行案の横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)で整理し、各EDの回復先行案は同表§2から参照する。同表は処遇の選択・承認ではなく、上の欄を埋めない。
@@ -76,3 +78,29 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 - [候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)へ渡すのは各票の処遇、旧試験を残した検証範囲、通常経路を維持する根拠、未代替項目と引受先、当該段階の承認。必要な欄や許可が欠ける、共有owner・通常K・回復条件にUnknownが残る場合は、行を保留し候補Pを起動しない。
 - **AP02実装・AP05候補検証・旧試験切替は別の承認記録。** 旧試験切替を承認しなくても、旧試験を維持する別の候補検証を将来審査できるが、個別処遇・候補検証の許可やG01／G03／G04は省略しない。Pの不在、Dの成功や[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)を根拠に、旧assertionを削除・skip・弱化しない。
 - 現状は**7票とも処遇を承認済み（ED02・ED06は非提供案、他の5票は回復先行案）。回復と、ED02・ED06の分離は未確認、G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0**。候補の入場、受入、保証回復、旧試験切替、公開は互いに代替しない。文書案によって閉鎖条件・Unknown・調査保留を解除しない。
+
+## 5 非提供案の4項目（ED02・ED06、2026-11-22）
+
+2026-11-22、ユーザーが、非提供案のED02・ED06・U2・U3の4項目の方針を承認した。U2は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8、U3は[PK01／FX05の試験分離](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)§6に記入した。処遇の確定は、項目1の証拠が揃った後の個別再審査で行う。
+
+| 項目 | ED02／SA-26 | ED06／ACK-36 |
+|---|---|---|
+| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（残りのP+で実装）、PΔのguardの位置 |
+| 2 責任の持ち主 | 役割：SAのslotとwrapperの持ち主、配布審査。人としての責任の持ち主はユーザー（担当はほかにいない）。 | 役割：session・source・Permit・port・登録readyの持ち主、AP04の結果差の担当、旧fixture（H）の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
+| 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く（下の文案）。版の番号は公開の判断（AP06）で決める | 同左。ED06の結果差（後段のPromise拒否から、入口の同期の `invalid_input` へ）を書く |
+| 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 | 同左 |
+
+外部向けの説明の前提：公開済みのリリースのソース（タグ v1.15.1、v1.16.0、v1.16.1、v1.16.2）には、SAの取得口 `takeStatusAcceptanceProbe`、`synthetic_io`、`review-composition-fake-io` のどれも入っていない。外部から触れた可能性があるのは、開発branchのファイルを誤って含み非推奨にした1.16.1のtarballだけで、それも `exports` の指定がないために内部のパスを直接importした場合に限る。外部利用の実態はUnknownのまま。
+
+外部向けの説明の文案（4件共通、未公開。CHANGELOGの記法に合わせて英語）：
+
+```text
+### Removed
+
+- **Development-only review internals are not shipped.** These were never part of a published release; apart from the deprecated 1.16.1 tarball, which accidentally contained development-branch files, no published version included them, and they were reachable only by importing internal paths.
+  - `BoundedReadSession.prepareNewReviewComposition` no longer accepts the `synthetic_io` option. An own `synthetic_io` (enumerable or not, including `undefined`) or a Proxy as the options object is rejected synchronously with `invalid_input`; development builds returned a Promise that later rejected with `internal_review_error`. (ED06)
+  - The fake I/O module `dist/servicenow/review-composition-fake-io.*` and the session's synthetic time continuation are removed; the release value modules under `dist/servicenow/review-kernel/` remain. (U3, U2)
+  - (With the AP02 S01/S06 stage) the status acceptance probe accessor `takeStatusAcceptanceProbe` is no longer exported. (ED02)
+```
+
+この文案は、公開の判断（AP06）のときに見直して使う。`package.json` に `exports` を足して内部のパスを閉じる案は、影響がこの4件より広いため、AP06で別に審査する。

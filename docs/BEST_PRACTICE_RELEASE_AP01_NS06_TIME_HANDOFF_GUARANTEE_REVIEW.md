@@ -1,7 +1,9 @@
 # AP01 NS06：同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビュー
 
-Version: release-ap01-ns06-time-handoff-guarantee-draft-0.3 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入で、処遇の確定は個別再審査まで行わない。NS06の保証低下の受容は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns06-time-handoff-guarantee-draft-0.4 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）で、処遇の確定は個別再審査まで行わない。NS06の保証低下の受容は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.4の決裁記録：記録時のHEADは`b88c104`。2026-11-22、ユーザーがU2の非提供案の4項目の方針を承認した。§8に記入し、Statusを更新した。旧TH対応・未代替残差・将来条件は変更していない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`5f1ec6f`（修正時のHEADは`5f1ec6f`）。draft-0.2でStatusに加えたU2の「非提供」と、§1の「非提供対象」（新しい本番経路）が同じ文書で別の意味に読めたため、U2は旧synthetic経路の保証であり§1の対象とは別であることをStatusに明記した。旧TH対応・未代替残差・将来条件は変更していない。
 
@@ -99,3 +101,16 @@ NS01〜05の同constructor・core・ready／同bytes・ack／一度消費・失�
 元TH試験・正規台帳、accepted消費／bridge／time scopeと元sessionの生成・handoff／finally／discard／stop／rollback、値単体・compiled2fixture、開発DAの該当本文、worker設計と実adapter／supervisor／worker・合成issuerの該当境界を静的に読んだ。THの直接assert、unitの保持保証、未確認の全解放sectionと未接続worker保証を分けた。今回の実装・試験再実行・製品moduleのimport／実行・build／pack・保証回復判定は行っていない。
 
 2026-11-19の静的確認：本書とAP01親文書の2MDについて表8・ローカルlink52・明示anchor12、N6設計ID21（E10／T6／W5）、TH01〜06の対応に重複・欠落がないことを確認した。旧分類は部分対応2／未対応4のままで、移行完了・最新成功数ではない。元variant／選択点と全位置sweep・queued予約、accepted先行消費／同Oの移動・guard切替、元stopの直接失効・診断copy、通常adapterの終了順とTB-B後段未接続を静的照合した。初回の文書checkerは本文参照N6-W01〜05も宣言IDへ加算して失敗したが、表の宣言5行と本文の範囲参照を切り分け、宣言行だけの照合へ訂正して再確認した。製品の不具合・試験失敗・保証回復結果には数えない。AP01〜06未承認欄、末尾改行・表列数・差分空白を確認し、tracked差分はAP01親MD1件、新規は本書1MD、stage0、製品・試験・設定の変更0だった。各閉鎖条件・Unknown・調査保留を維持し、保証低下受容・撤去・公開可の証拠は追加しない。
+
+## 8 非提供案の4項目（U2、2026-11-22）
+
+2026-11-22、ユーザーが非提供案のU2（ED06のAP02差分で候補から失われる、旧synthetic経路の時刻の引渡しと取消の保証）の4項目の方針を承認した。処遇の確定は、項目1の証拠が揃った後の個別再審査で行う。
+
+| 項目 | 内容 |
+|---|---|
+| 1 通常経路から切り離せることの説明 | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、[PK03／FX06の試験分離](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)のP01〜P04（値kernel、通常準備、通常の実行と停止、禁止入力）とN01〜N03（SL20） |
+| 2 責任の持ち主 | 役割：sessionの時刻と観測の持ち主、AP01のNS06の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
+| 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く。文案は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5（ED02・ED06・U2・U3の共通） |
+| 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 |
+
+前提：公開済みのリリースのソース（タグ v1.15.1、v1.16.0、v1.16.1、v1.16.2）には、SAの取得口 `takeStatusAcceptanceProbe`、`synthetic_io`、`review-composition-fake-io` のどれも入っていない。外部から触れた可能性があるのは、開発branchのファイルを誤って含み非推奨にした1.16.1のtarballだけで、それも `exports` の指定がないために内部のパスを直接importした場合に限る。外部利用の実態はUnknownのまま。

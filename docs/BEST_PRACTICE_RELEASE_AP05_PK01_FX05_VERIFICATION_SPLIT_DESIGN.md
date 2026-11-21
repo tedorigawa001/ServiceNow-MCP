@@ -1,7 +1,9 @@
 # AP05：PK01／FX05の旧試験・候補配布物の正対照／不在検査
 
-Version: release-ap05-pk01-fx05-verification-split-draft-0.4 / Date: 2026-11-19。
-Status: **試験分離の設計案。旧fake I/Oの同梱を前提とした旧保証（U3）は非提供案で承認（2026-11-21）、通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入。旧試験の移行・変更・撤去は未承認。** 静的基準HEADは`5f2a053`。[PK01の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX05](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS03／05、K01／04を接続する。先行AP03の採用記録・未コミット差分は保持し、候補検査の基準に採るrevisionは別途固定する。PK02／03・FX03／04／06と旧ND単体UN62は対象外。
+Version: release-ap05-pk01-fx05-verification-split-draft-0.5 / Date: 2026-11-19。
+Status: **試験分離の設計案。旧fake I/Oの同梱を前提とした旧保証（U3）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§6に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。旧試験の移行・変更・撤去は未承認。** 静的基準HEADは`5f2a053`。[PK01の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX05](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS03／05、K01／04を接続する。先行AP03の採用記録・未コミット差分は保持し、候補検査の基準に採るrevisionは別途固定する。PK02／03・FX03／04／06と旧ND単体UN62は対象外。
+
+draft-0.5の決裁記録：記録時のHEADは`b88c104`。2026-11-22、ユーザーがU3の非提供案の4項目の方針を承認した。§6に記入し、Statusを更新した。H・P・Nの各検査の設計は変更していない。
 
 draft-0.4の決裁記録：記録時のHEADは`bd176cd`。2026-11-21、ユーザーが旧fake I/Oの同梱を前提とした旧保証（U3）を非提供案とすることを承認した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§3）。Statusを更新した。H・P・Nの各検査の設計は変更していない。
 
@@ -51,3 +53,16 @@ Hは旧revisionのソース・build・旧fixtureの組を記録する区分。�
 ## 5 静的確認
 
 基準`06e8d34`で、PK01のpack dry-runによる3module×4種の同梱必須とtests／`dist/review/abort-scope-evidence*`の非同梱、リポジトリ`dist`の静的検査と明示timeoutのない4本のchild起動（H01／02）、FX05の各直接assertionとfetch呼出し回数の未検査（H03）、compiled canonical sessionのC/G/P=1／2／6と省略時summary（P02）、compiled typed dispatchのshape拒否C=0・throw／reject C=1・G=2（P03）、NC03〜05・EF3-N01〜07の参照先を静的に照合した。本書のID10行（H3／P3／N4）、表3・ローカル参照11・明示anchor0、参照先・表列数・末尾改行・差分空白を確認し、変更は本書1件のみ、stage0、製品・試験・設定の差分はない。製品module import・試験再実行・build／pack・実展開は行っていない。
+
+## 6 非提供案の4項目（U3、2026-11-22）
+
+2026-11-22、ユーザーが非提供案のU3（配布物に旧fake I/Oのmoduleが入っていることを前提にした旧保証）の4項目の方針を承認した。処遇の確定は、項目1の証拠が揃った後の個別再審査で行う。
+
+| 項目 | 内容 |
+|---|---|
+| 1 通常経路から切り離せることの説明 | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、本書のP01〜P03（canonicalの会計、session、typed dispatch）とN01〜N04（SL16など） |
+| 2 責任の持ち主 | 役割：canonical会計の持ち主、旧PK01の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
+| 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く。文案は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5（ED02・ED06・U2・U3の共通） |
+| 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 |
+
+前提：公開済みのリリースのソース（タグ v1.15.1、v1.16.0、v1.16.1、v1.16.2）には、SAの取得口 `takeStatusAcceptanceProbe`、`synthetic_io`、`review-composition-fake-io` のどれも入っていない。外部から触れた可能性があるのは、開発branchのファイルを誤って含み非推奨にした1.16.1のtarballだけで、それも `exports` の指定がないために内部のパスを直接importした場合に限る。外部利用の実態はUnknownのまま。
