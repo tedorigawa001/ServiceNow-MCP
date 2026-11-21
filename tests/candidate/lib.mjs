@@ -119,7 +119,8 @@ export async function probe(reasons, checks, key, code, fn) {
 /**
  * Run one of this repository's packaged-fixture scripts against the extracted candidate without
  * writing into the candidate: the fixture's `../../../dist/` imports are pointed at the candidate's
- * dist and the copy is run from a temporary directory with an empty environment.
+ * dist and the copy is run with the temporary directory as cwd (some fixtures set HOME to cwd) and an
+ * empty environment.
  */
 export function runAttachedFixture(root, fixtureName, expectedLine, timeout = 15000) {
   const src = readFileSync(new URL(`../review/fixtures/${fixtureName}`, import.meta.url), 'utf8');
@@ -129,7 +130,7 @@ export function runAttachedFixture(root, fixtureName, expectedLine, timeout = 15
   const file = join(dir, fixtureName);
   writeFileSync(file, text);
   try {
-    const r = spawnSync(process.execPath, [file], { cwd: root, env: {}, encoding: 'utf8', timeout });
+    const r = spawnSync(process.execPath, [file], { cwd: dir, env: {}, encoding: 'utf8', timeout });
     const last = (r.stdout ?? '').trim().split('\n').pop();
     return { status: r.status, signal: r.signal, last, ok: r.status === 0 && last === expectedLine,
       stderr: (r.stderr ?? '').slice(-500) };

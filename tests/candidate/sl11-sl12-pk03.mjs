@@ -73,17 +73,16 @@ export async function sl12(root) {
   const bytes = r => new TextEncoder().encode(JSON.stringify({ result: r }));
   const answers = [bytes({ sys_id: updateSet, state: 'in progress', application: 'global', sys_updated_on: '2026-11-20 00:00:00', sys_mod_count: '0' }),
     bytes([{ build_name: 'Australia' }])];
-  const signals = [];
   let served = 0;
-  const fetch = async (request, init) => {
-    signals.push(init?.signal);
+  const fetch = async () => {
     const body = answers[served++];
     if (!body) throw new Error('unexpected request in SL12');
     return new Response(body, { headers: { 'content-type': 'application/json' } });
   };
   const before = Date.now();
-  const session = new ServiceNowClient({ instanceUrl: origin, authMode: 'per-user', perUserBearerToken: 'CANDIDATE_CHECK_ONLY',
-    oauth: { clientId: 'unused', clientSecret: 'unused' } }).createBoundedReadSession({ fetch });
+  const client = new ServiceNowClient({ instanceUrl: origin, authMode: 'per-user', perUserBearerToken: 'CANDIDATE_CHECK_ONLY',
+    oauth: { clientId: 'unused', clientSecret: 'unused' } });
+  const session = client.createBoundedReadSession({ fetch });
   const started = session.startedAt, deadline = session.deadlineMs, policy = session.releasePolicy;
   checks.started_at = started; checks.deadline_ms = deadline;
   await probe(reasons, checks, 'normal_time', 'normal_time_origin_changed', () => {
@@ -105,8 +104,26 @@ export async function sl12(root) {
   }).catch(e => { checks.run_error = e?.code ?? String(e); });
   checks.after_stop = afterStop; checks.requests_served = served;
   if (afterStop === 'resolved' || served !== 2) reasons.push('normal_stop_revoke_missing');
-  checks.signals_aborted = signals.map(s => !!s?.aborted);
-  if (!signals.some(s => s?.aborted)) reasons.push('normal_stop_signal_missing');
+  // A request in flight when the session stops: its signal must abort and the read must not succeed.
+  // (Signals of requests that already finished are detached by design and are not checked.)
+  let inflight;
+  const hanging = (request, init) => new Promise((resolve, reject) => {
+    inflight = init?.signal;
+    inflight?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+  });
+  const second = client.createBoundedReadSession({ fetch: hanging });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const outcome = await second.run(async () => {
+    const reader = new BoundedUpdateSetSource(second, parseBoundedSourceInput({ update_set_sys_id: updateSet }));
+    const pending = reader.readParent().then(() => 'resolved', e => e?.code ?? String(e));
+    for (let i = 0; i < 200 && !inflight; i++) await wait(10);
+    if (!inflight) return 'request_not_started';
+    second.stop('cancelled');
+    return Promise.race([pending, wait(3000).then(() => 'hung')]);
+  }).catch(e => `run:${e?.code ?? String(e)}`);
+  checks.inflight_stop = { outcome, aborted: !!inflight?.aborted };
+  if (!inflight?.aborted || outcome === 'hung' || outcome === 'request_not_started') reasons.push('normal_stop_signal_missing');
+  if (outcome === 'resolved') reasons.push('normal_stop_revoke_missing');
   await probe(reasons, checks, 'status_after_stop', 'normal_stop_revoke_missing', () => {
     assert.throws(() => source.reviewReleaseStatus(permit));
   });

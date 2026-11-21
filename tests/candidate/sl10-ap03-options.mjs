@@ -1,7 +1,7 @@
 // AP5-SL10 (P+, AP03 cross): normal non-Proxy options are accepted, inherited getters are never
 // read, only own data values of the two allowed options are used, and (with the AP02 S02 stage)
 // the C07-B source constructor keeps the explicit-undefined third argument and declares two.
-import { exists, importFrom, read, probe, result } from './lib.mjs';
+import { exists, importFrom, read, probe, result, ts } from './lib.mjs';
 
 const input = { update_set_sys_id: 'a'.repeat(32) };
 const snapshot = () => ({ instanceUrl: 'https://candidate-sl10.invalid', authMode: 'per-user', perUserBearerToken: 'CANDIDATE_CHECK_ONLY',
@@ -41,10 +41,11 @@ export async function check(root, { stage } = {}) {
     await session.run(async () => { new BoundedUpdateSetSource(session, parseBoundedSourceInput(input), undefined); });
   });
   await probe(reasons, checks, 'c07b_declared_arity', 'source_declared_arity_mismatch', () => {
-    const decl = read(root, 'dist/review/bounded-source.d.ts');
-    const m = decl.match(/constructor\(([^)]*)\)/);
-    const params = m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : [];
-    if (params.length !== 2) throw new Error(`declared constructor parameters: ${params.length}`);
+    const file = ts.createSourceFile('bounded-source.d.ts', read(root, 'dist/review/bounded-source.d.ts'), ts.ScriptTarget.Latest, true);
+    const cls = file.statements.find(s => ts.isClassDeclaration(s) && s.name?.text === 'BoundedUpdateSetSource');
+    const ctors = cls ? cls.members.filter(ts.isConstructorDeclaration) : [];
+    const counts = ctors.map(c => c.parameters.length);
+    if (!ctors.length || counts.some(n => n !== 2)) throw new Error(`declared constructor parameters: ${JSON.stringify(counts)}`);
   });
   return result('SL10', reasons, checks);
 }
