@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.12 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.13 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）、P+以降は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.13のレビュー修正：レビュー修正の基準HEADは`e5ec210`（修正時のHEADは`e5ec210`）。§5のCHANGELOGの文案で、旧版のPromiseが「内部の故障のときだけ `internal_review_error` で拒否された」と書いていたが、旧版は `BoundedReadError` ならそのcode（`invalid_input`、`invalid_response` など）で拒否し、それ以外の例外だけを `internal_review_error` にしていたため、「拒否され得た。例えば結合が欠けたときは `internal_review_error`」に改めた。他の記載は変更していない。
 
 draft-0.12のレビュー修正：レビュー修正の基準HEADは`72bad35`（修正時のHEADは`72bad35`）。§5のCHANGELOGの文案で、旧版の挙動を「いつも後でPromiseが拒否された」ように書いていたため、`synthetic_io` を受け付けてprepared summaryのPromiseを返し、内部の故障のときだけ `internal_review_error` で拒否されたことに改めた。§3のED02・ED06の票に「責務先・外部説明・将来の回復条件は未記入」が残り§5と食い違っていたため、方針は§5に記入済みで項目1だけが候補検証の結果待ちであることに改めた。他の票と各案の条件は変更していない。
 
@@ -100,7 +102,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 ### Removed
 
 - **Development-only review internals are not shipped.** These were never part of a published release; apart from the deprecated 1.16.1 tarball, which accidentally contained development-branch files, no published version included them, and they were reachable only by importing internal paths.
-  - `BoundedReadSession.prepareNewReviewComposition` no longer accepts the `synthetic_io` option. An own `synthetic_io` (enumerable or not, including `undefined`) or a Proxy as the options object is rejected synchronously with `invalid_input`; development builds accepted it and returned a Promise of a prepared summary, which rejected with `internal_review_error` only on internal faults such as a missing release binding. (ED06)
+  - `BoundedReadSession.prepareNewReviewComposition` no longer accepts the `synthetic_io` option. An own `synthetic_io` (enumerable or not, including `undefined`) or a Proxy as the options object is rejected synchronously with `invalid_input`; development builds accepted it and returned a Promise of a prepared summary, which could reject — for example with `internal_review_error` when the release binding was missing. (ED06)
   - The fake I/O module `dist/servicenow/review-composition-fake-io.*` and the session's synthetic time continuation are removed; the release value modules under `dist/servicenow/review-kernel/` remain. (U3, U2)
   - (With the AP02 S01/S06 stage) the status acceptance probe accessor `takeStatusAcceptanceProbe` is no longer exported. (ED02)
 ```
