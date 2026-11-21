@@ -1,7 +1,9 @@
 # AP01 NS06：同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビュー
 
-Version: release-ap01-ns06-time-handoff-guarantee-draft-0.2 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入で、処遇の確定は個別再審査まで行わない。NS06の保証低下の受容は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns06-time-handoff-guarantee-draft-0.3 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入で、処遇の確定は個別再審査まで行わない。NS06の保証低下の受容は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.3のレビュー修正：レビュー修正の基準HEADは`5f1ec6f`（修正時のHEADは`5f1ec6f`）。draft-0.2でStatusに加えたU2の「非提供」と、§1の「非提供対象」（新しい本番経路）が同じ文書で別の意味に読めたため、U2は旧synthetic経路の保証であり§1の対象とは別であることをStatusに明記した。旧TH対応・未代替残差・将来条件は変更していない。
 
 draft-0.2の決裁記録：記録時のHEADは`bd176cd`。2026-11-21、ユーザーがED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）を非提供案とすることを承認した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§3）。Statusを更新した。旧TH対応・未代替残差・将来条件は変更していない。
 
