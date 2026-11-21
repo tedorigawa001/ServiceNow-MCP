@@ -3,14 +3,10 @@ import { createHash } from 'node:crypto';
 import { types } from 'node:util';
 import type { ServiceNowConfig } from './types.js';
 import { pinReviewReleaseConfig } from './review-release-config.js';
-import { registerReviewEvidenceSession, type ReviewRunBudgetLease, type ReviewSourceReleaseSnapshot } from './review-evidence-lifecycle.js';
+import { registerReviewEvidenceSession, type ReviewRunBudgetLease } from './review-evidence-lifecycle.js';
 import {BoundedUpdateSetSource,parseBoundedSourceInput,type CompositionSourceConstruction,type StatusAcceptanceDraft} from '../review/bounded-source.js';
 import {createCanonicalReviewBudget,CanonicalBudgetError} from './review-canonical-budget.js';
-import {createReviewBootstrapContract} from './review-bootstrap-contract.js';
-import {pinCompositionFakeIO,type CompositionFakeIO} from './review-composition-fake-io.js';
 import {createConstructionState,normalizeConstructionReason as constructionCode,type ConstructionPublicCode,type ConstructionStage,type ConstructionResource,type ConstructionDiagnostic} from './review-kernel/construction-state.js';
-import {createReleaseObservation} from './review-kernel/release-observation.js';
-import {createReleaseTimeHandoff} from './review-kernel/release-time-handoff.js';
 
 export const BOUNDED_LIMITS = Object.freeze({ responseBytes: 4 * 1024 * 1024, totalBytes: 16 * 1024 * 1024,
   payloadBytes: 2 * 1024 * 1024, totalPayloadBytes: 8 * 1024 * 1024,
@@ -49,10 +45,6 @@ export interface BoundedReadOptions {
 type CompositionOptions=Pick<BoundedReadOptions,'signal'|'limits'>;
 type CompositionSummary=Readonly<{auth_ready:boolean;ready_generation:number;budget:Readonly<{requests:number;received_bytes:number;payload_bytes:number}>;phase_reserve_ms:number;dispatch:'unavailable';evidence_issuance:'disabled';reserved:0;cleanup:'closed'}>;
 type ConstructorSummary=CompositionSummary&Readonly<{state:'constructor_bound';initial_source:'bound';transport_claim:'claimed'}>;
-type PreparedSummary=CompositionSummary&ReviewSourceReleaseSnapshot&Readonly<{state:'prepared_only';fake_io:true}>;
-type ReleaseInputOrigin=Readonly<{session:BoundedReadSession;startedAt:string;deadlineMs:number;policy:ReturnType<typeof pinReviewReleaseConfig>}>;
-type ReleaseInputProjection=Readonly<{session:BoundedReadSession;source:BoundedUpdateSetSource;key:object;
-  timing:Readonly<{started_at:string;deadline_ms:number}>;policy:ReturnType<typeof pinReviewReleaseConfig>}>;
 let active = 0;
 const principals = new Set<string>();
 const snapshotKeys = new Set(['instanceUrl', 'authMode', 'perUserBearerToken', 'oauth', 'accessToken', 'tokenExpiry', 'reviewReleaseConfig', 'reviewReleaseConfigProvider']);
@@ -147,13 +139,6 @@ export class BoundedReadSession {
   #compositionKey?:object;
   #compositionSource?:BoundedUpdateSetSource;
   #compositionRevoke?:()=>void;
-  #releaseInputOrigin?:ReleaseInputOrigin;
-  #releaseInputProjection?:ReleaseInputProjection;
-  #releaseInputState:'fresh'|'capturing'|'pending'|'consuming'|'consumed'|'closed'='fresh';
-  #releaseObservation?:ReturnType<typeof createReleaseObservation>;
-  #releaseComparison?:ReturnType<typeof createReleaseTimeHandoff>;
-  #releaseComparisonProjection?:ReleaseInputProjection;
-  #releaseTimeDiagnostic:ReturnType<ReturnType<typeof createReleaseTimeHandoff>['inspect']>['upper']['diagnostic']=null;
   private get stopCode(){return this.#budget.view.failure()??undefined;}
   private disposed = false;
   private busy = false;
@@ -299,18 +284,16 @@ export class BoundedReadSession {
     }finally{this.#compositionKey=undefined;if(terminal)terminals.delete(terminal);terminal=undefined;consumer?.revoke();scope.accounting.release();this.#compositionRevoke=undefined;}
   }
 
-  /** Fixed new-run boundary. The opt-in lane accepts bounded fake bytes, never a fetch or source callback. */
-  static prepareNewReviewComposition(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{synthetic_io:CompositionFakeIO}):Promise<PreparedSummary>;
-  static prepareNewReviewComposition(snapshot:ReadSnapshot,input:unknown,options?:CompositionOptions):ConstructorSummary;
-  static prepareNewReviewComposition(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{synthetic_io?:CompositionFakeIO}={}):ConstructorSummary|Promise<PreparedSummary>{
+  /** Fixed synchronous preparation; only the two allowed own data options are used. */
+  static prepareNewReviewComposition(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions={}):ConstructorSummary{
     let session:BoundedReadSession|undefined;
-    let fake:ReturnType<typeof pinCompositionFakeIO>|undefined;
     try{
-      if(!options||typeof options!=='object')throw new BoundedReadError('invalid_input');
+      if(!options||typeof options!=='object'||types.isProxy(options))throw new BoundedReadError('invalid_input');
       const fields=Object.getOwnPropertyDescriptors(options);
-      if(Reflect.ownKeys(fields).some(k=>k!=='signal'&&k!=='limits'&&k!=='synthetic_io'||!Object.hasOwn(Reflect.get(fields,k)!,'value')))
+      if(Reflect.ownKeys(fields).some(k=>(k!=='signal'&&k!=='limits')||!Object.hasOwn(Reflect.get(fields,k)!,'value')))
         throw new BoundedReadError('invalid_input');
-      const signal=fields.signal?.value as AbortSignal|undefined,limits=fields.limits?.value as BoundedReadOptions['limits'];
+      const signal=(Object.hasOwn(fields,'signal')?fields.signal?.value:undefined) as AbortSignal|undefined;
+      const limits=(Object.hasOwn(fields,'limits')?fields.limits?.value:undefined) as BoundedReadOptions['limits'];
       if(signal!==undefined){
         try{
           // Reject signal-shaped callbacks before the ordinary constructor allocates admission/timers.
@@ -321,19 +304,14 @@ export class BoundedReadSession {
       const pinned=pinDataObject(snapshot,snapshotKeys);
       const fixed=Object.freeze({...pinned,oauth:Object.freeze(pinDataObject(pinned.oauth,oauthKeys))}) as unknown as ReadSnapshot;
       const parsed=parseBoundedSourceInput(input);
-      if(fields.synthetic_io){try{fake=pinCompositionFakeIO(fields.synthetic_io.value);}catch{throw new BoundedReadError('invalid_input');}}
       // The class and source are fixed, not caller-supplied factories. No later mode switch or registry lookup.
       session=new BoundedReadSession(fixed,{signal,limits,fetch:()=>{throw new BoundedReadError('internal_review_error');}});
-      if(fake){
-        const owned=session,io=fake;session=undefined;fake=undefined;
-        return owned.#prepareCompositionIO(parsed,io).then(value=>{owned.#finishCompositionTime();owned.#close();return Object.freeze({...value,reserved:0 as const,cleanup:'closed' as const});},error=>{throw error instanceof BoundedReadError?error:new BoundedReadError('internal_review_error');}).finally(()=>{io.dispose();owned.#close();});
-      }
       const bound=session.#prepareComposition(parsed);
       session.#close();
       return Object.freeze({...bound,reserved:0 as const,cleanup:'closed' as const});
     }catch(error){
       throw error instanceof BoundedReadError?error:new BoundedReadError('internal_review_error');
-    }finally{fake?.dispose();if(session)session.#close();}
+    }finally{if(session)session.#close();}
   }
 
   static {
@@ -363,7 +341,7 @@ export class BoundedReadSession {
       this.#checkComposition();
       // One phase value, not a second bootstrap cutoff. No I/O phase timer is armed in this stage.
       this.reserveMs=Math.min(10000,this.limits.deadlineMs/6);
-      const source=new BoundedUpdateSetSource(this,input,creation);
+      const source=creation===undefined?new BoundedUpdateSetSource(this,input):new BoundedUpdateSetSource(this,input,creation);
       const claim=this.#runOwner.transportConstructor.claim(this.#snapshot,this.#runLease);
       if(!claim.ok){this.#syncRunFailure();throw new BoundedReadError(this.stopCode??'internal_review_error');}
       const bound=this.#runOwner.transportConstructor.bindInitialSource(claim.value,this.#snapshot,this.#runLease,source);
@@ -379,111 +357,6 @@ export class BoundedReadSession {
       }
       return {source,handle:claim.value,accounting,bound:bound.value,statusBinding:statusBinding.value};
     }catch(error){accounting?.release();throw this.#adopt(error);}
-  }
-  async #prepareCompositionIO(input:ReturnType<typeof parseBoundedSourceInput>,fake:ReturnType<typeof pinCompositionFakeIO>){
-    const key=Object.freeze({});this.#compositionKey=key;
-    const acks=new WeakMap<object,{purpose:'parent'|'release';value:unknown}>();let consumer:Parameters<CompositionSourceConstruction['capture']>[0]|undefined;
-    const guard=()=>{if(this.#compositionKey!==key)throw new BoundedReadError(this.stopCode??'closed');this.#checkComposition();};
-    const mint=(purpose:'parent'|'release',value:unknown)=>{guard();const ack=Object.freeze({});acks.set(ack,{purpose,value});return ack;};
-    const scope=this.#openComposition(input,{key,check:guard,take:(ack,purpose)=>{guard();const value=acks.get(ack);acks.delete(ack);if(!value||value.purpose!==purpose)throw new BoundedReadError('internal_review_error');return value.value;},observeReleaseUtc:()=>{guard();if(!this.#releaseObservation)throw new BoundedReadError('internal_review_error');return this.#releaseObservation.sample();},
-      acceptReleaseObservation:(ack,rows,observedAt)=>{guard();const projection=this.#releaseComparisonProjection,owner=this.#releaseComparison;if(!projection||!owner)return this.#failReleaseInput(new BoundedReadError('internal_review_error'));
-        const receipt=owner.issue(projection,ack,rows,observedAt),candidate=owner.compare(projection,receipt);owner.accept(projection,candidate);guard();},
-      capture:c=>{if(consumer)throw new BoundedReadError('internal_review_error');consumer=c;}});
-    let contract:ReturnType<typeof createReviewBootstrapContract<typeof scope.handle>>|undefined;
-    let timeTransferred=false;
-    try{
-      guard();if(!consumer||this.#compositionSource!==scope.source)throw new BoundedReadError('internal_review_error');
-      const statusContext=scope.statusBinding.inspect(scope.handle,this.#snapshot,this.#runLease,scope.source);
-      if(!statusContext.ok){this.#syncRunFailure();throw new BoundedReadError(this.stopCode??'internal_review_error');}
-      const auth=this.authMode==='per-user'?'per-user':this.#snapshot.accessToken&&(this.#snapshot.tokenExpiry??0)>Date.now()+this.limits.deadlineMs?'cached':'exchange';
-      if(!fake.matches(auth==='exchange'))throw new BoundedReadError('invalid_input');
-      const stop=(code:unknown)=>{this.#runOwner.revoke(code);this.#budget.writer.stop(code);this.stop(this.stopCode??'internal_review_error');};
-      contract=createReviewBootstrapContract({lease:this.#runLease,phaseReserveMs:this.reserveMs,sample:()=>this.#runLease.read(),check:(h,s,l)=>this.#runOwner.transportConstructor.inspect(h,s,l),
-        ready:()=>this.#runOwner.markReady(this.#snapshot,this.#runLease),acceptParent:r=>{guard();if(r.status!==200)throw new BoundedReadError('invalid_response');consumer!.parent(mint('parent',r.value));guard();this.#captureReleaseInput(scope.source,key,guard);},
-        bind:(s,p,port)=>this.#runOwner.inspectSource(this.#snapshot,this.#runLease,s,p,port)!==null,
-        prepared:(h,s,l,source,p,port)=>this.#runOwner.transportConstructor.inspectPrepared(h,s,l,source,p,port),stop,failure:()=>this.#runOwner.failure(),
-      },{fake_io:true,typed_body:true,native_body:true,lease:this.#runLease,source:scope.source,target:input.update_set_sys_id,auth,
-        limits:{requests:this.limits.requests,total_bytes:this.limits.totalBytes,response_bytes:this.limits.responseBytes,deadline_ms:this.limits.deadlineMs},accounting:scope.accounting,
-        dispatch:(r,signal)=>fake.dispatch(r,signal),schedule:(ms,wake)=>{const timer=setTimeout(wake,ms);return ()=>clearTimeout(timer);},
-        resolveRelease:async r=>{guard();
-          // Only the fixed-200 transcript is adopted; a 403 must never reach the C-mode fallback through a missing body.
-          if(r.status!==200)throw new BoundedReadError('invalid_response');const projection=this.#consumeReleaseInput(scope.source,key,guard);
-          this.#releaseObservation=createReleaseObservation({startedAt:projection.timing.started_at,deadlineMs:projection.timing.deadline_ms},{clock:()=>new Date(),check:()=>{
-            guard();const pinned=this.#releaseInputOrigin;
-            if(!pinned||this.#releaseInputState!=='consumed'||projection.session!==this||projection.source!==scope.source||this.#compositionSource!==scope.source||projection.key!==key||this.#compositionKey!==key||
-              projection.policy!==pinned.policy||this.releasePolicy!==pinned.policy||this.startedAt!==pinned.startedAt||this.limits.deadlineMs!==pinned.deadlineMs)throw new BoundedReadError('internal_review_error');
-          },reject:()=>this.#failReleaseInput(new BoundedReadError('internal_review_error'))});
-          const ack=mint('release',r.value);this.#releaseComparisonProjection=projection;
-          const timeOrigin=this.#releaseInputOrigin;if(!timeOrigin)throw new BoundedReadError('internal_review_error');
-          this.#releaseComparison=createReleaseTimeHandoff(projection,ack,{run:this.#runOwner,budget:this.#budget,origin:timeOrigin},{checkSource:()=>{guard();const origin=this.#releaseInputOrigin;
-            if(!origin||this.#releaseInputState!=='consumed'||projection!==this.#releaseComparisonProjection||projection.session!==this||projection.source!==scope.source||this.#compositionSource!==scope.source||projection.key!==key||this.#compositionKey!==key||
-              projection.policy!==origin.policy||this.releasePolicy!==origin.policy||this.startedAt!==origin.startedAt||this.limits.deadlineMs!==origin.deadlineMs)throw new BoundedReadError('internal_review_error');
-          },checkRun:()=>{this.#checkComposition();if(this.#releaseInputOrigin!==timeOrigin||this.#compositionSource!==scope.source||this.startedAt!==timeOrigin.startedAt||this.limits.deadlineMs!==timeOrigin.deadlineMs)throw new BoundedReadError('internal_review_error');},
-          reject:error=>this.#failReleaseInput(error instanceof BoundedReadError?error:new BoundedReadError('internal_review_error'))});
-          const decision=await consumer!.release(ack);guard();if(decision.release_match!=='matched')return null;const port=BoundedUpdateSetSource.releasePortFor(scope.source,this,decision.permit);if(!port)throw new BoundedReadError('internal_review_error');return {source:scope.source,permit:decision.permit,port};},
-      });
-      this.#compositionRevoke=()=>{this.#clearReleaseComparison();this.#releaseObservation?.close();this.#releaseObservation=undefined;this.#releaseInputProjection=undefined;this.#releaseInputState='closed';this.#compositionKey=undefined;consumer?.revoke();contract?.revoke();};
-      const result=await contract.run(scope.handle,this.#snapshot,this.#runLease);
-      if(!result.ok)throw new BoundedReadError(this.stopCode??(['invalid_state','invalid_observation_time','evidence_binding_mismatch'].includes(result.code)?'internal_review_error':result.code as ReadFailureCode));
-      guard();const status=this.#runOwner.inspect(this.#snapshot,this.#runLease);guard();
-      if(!this.#releaseComparison||!this.#releaseComparisonProjection)throw new BoundedReadError('internal_review_error');
-      this.#releaseComparison.handoff(this.#releaseComparisonProjection);timeTransferred=true;guard();
-      return Object.freeze({...result.value,fake_io:true as const,auth_ready:status.auth_ready,ready_generation:status.ready_generation,budget:this.#budget.view.stats(),phase_reserve_ms:this.reserveMs});
-    }finally{
-      let cleanupFailure:BoundedReadError|undefined;
-      const release=(operation:()=>void)=>{try{operation();}catch(error){
-        const adopted=this.#adopt(error),reason=this.stopCode??(adopted instanceof BoundedReadError?adopted.code:'internal_review_error');
-        this.stop(reason);cleanupFailure??=new BoundedReadError(this.stopCode??reason);
-      }};
-      release(()=>{
-        if(timeTransferred){if(!this.#releaseComparison)throw new BoundedReadError(this.stopCode??'internal_review_error');this.#releaseComparison.sourceClosed();}else this.#clearReleaseComparison();
-      });
-      release(()=>{this.#releaseObservation?.close();this.#releaseObservation=undefined;});
-      this.#releaseComparisonProjection=undefined;this.#releaseInputProjection=undefined;this.#releaseInputState='closed';this.#compositionKey=undefined;
-      release(()=>consumer?.revoke());release(()=>contract?.revoke());release(()=>scope.accounting.release());
-      this.#compositionRevoke=undefined;
-      if(cleanupFailure){this.#clearReleaseComparison();throw cleanupFailure;}
-    }
-  }
-  #clearReleaseComparison(){
-    this.#releaseComparison?.revoke(this.stopCode??'closed');
-    this.#releaseTimeDiagnostic??=this.#releaseComparison?.inspect().upper.diagnostic??null;
-    this.#releaseComparison=undefined;this.#releaseComparisonProjection=undefined;
-  }
-  #finishCompositionTime(){
-    try{if(!this.#releaseComparison)throw new BoundedReadError(this.stopCode??'internal_review_error');this.#releaseComparison.discard();}
-    finally{this.#clearReleaseComparison();}
-  }
-  /** Private fake-200 continuation only. This value is neither evidence nor a Permit. */
-  #captureReleaseInput(source:BoundedUpdateSetSource,key:object,guard:()=>void){
-    try{
-      if(this.#releaseInputState!=='fresh')throw new BoundedReadError('internal_review_error');
-      this.#releaseInputState='capturing';guard();
-      const origin=this.#releaseInputOrigin,startedAt=this.startedAt,deadlineMs=this.deadlineMs,policy=this.releasePolicy;
-      guard();
-      if(this.#releaseInputState!=='capturing'||!origin||origin.session!==this||source!==this.#compositionSource||key!==this.#compositionKey||
-        startedAt!==origin.startedAt||deadlineMs!==origin.deadlineMs||policy!==origin.policy||
-        this.startedAt!==origin.startedAt||this.limits.deadlineMs!==origin.deadlineMs||this.releasePolicy!==origin.policy)throw new BoundedReadError('internal_review_error');
-      this.#releaseInputProjection=Object.freeze({session:this,source,key,timing:Object.freeze({started_at:startedAt,deadline_ms:deadlineMs}),policy});
-      this.#releaseInputState='pending';
-    }catch(error){this.#failReleaseInput(error);}
-  }
-  #consumeReleaseInput(source:BoundedUpdateSetSource,key:object,guard:()=>void):ReleaseInputProjection{
-    const value=this.#releaseInputProjection;this.#releaseInputProjection=undefined;
-    try{
-      if(this.#releaseInputState!=='pending')throw new BoundedReadError('internal_review_error');
-      this.#releaseInputState='consuming';guard();const origin=this.#releaseInputOrigin;
-      if(!value||!origin||value.session!==this||source!==value.source||source!==this.#compositionSource||key!==value.key||key!==this.#compositionKey||
-        value.timing.started_at!==origin.startedAt||value.timing.deadline_ms!==origin.deadlineMs||value.policy!==origin.policy||
-        this.startedAt!==origin.startedAt||this.limits.deadlineMs!==origin.deadlineMs||this.releasePolicy!==origin.policy)throw new BoundedReadError('internal_review_error');
-      guard();if(this.#releaseInputState!=='consuming')throw new BoundedReadError('internal_review_error');
-      this.#releaseInputState='consumed';return value;
-    }catch(error){return this.#failReleaseInput(error);}
-  }
-  #failReleaseInput(error:unknown):never{
-    this.#releaseInputProjection=undefined;this.#releaseInputState='closed';
-    const reason=this.stopCode??(this.disposed?'closed':error instanceof BoundedReadError||error instanceof CanonicalBudgetError?error.code:'internal_review_error');
-    this.stop(reason);throw new BoundedReadError(this.stopCode??reason);
   }
   #checkComposition(){
     this.#syncRunFailure();
@@ -529,7 +402,6 @@ export class BoundedReadSession {
     try { this.releasePolicy = pinReviewReleaseConfig(copy.reviewReleaseConfigProvider
       ? copy.reviewReleaseConfigProvider() : copy.reviewReleaseConfig, this.baseUrl, this.startedAt, this.limits.deadlineMs); }
     catch { throw new BoundedReadError('config_invalid'); }
-    this.#releaseInputOrigin=Object.freeze({session:this,startedAt:this.startedAt,deadlineMs:this.limits.deadlineMs,policy:this.releasePolicy});
     this.#constructionStage='authentication';
     if (copy.authMode === 'impersonation') throw new BoundedReadError('authentication_failed');
     this.authMode = copy.authMode === 'per-user' ? 'per-user' : 'service-account';
@@ -594,9 +466,6 @@ export class BoundedReadSession {
       if(!confirmed)this.#construction.fail('close','internal_review_error');
     };
     release('source_transport',this.#compositionRevoke);this.#compositionRevoke=undefined;this.#compositionKey=undefined;this.#compositionSource=undefined;
-    this.#releaseInputProjection=undefined;this.#releaseInputOrigin=undefined;this.#releaseInputState='closed';
-    this.#releaseObservation?.close();this.#releaseObservation=undefined;
-    this.#clearReleaseComparison();
     release('registered_owner',this.#runOwner?()=>this.#runOwner.close(this.stopCode??this.#construction.failure()?.code??'closed'):undefined);
     release('core',this.#budget?()=>this.#budget.writer.close():undefined);
     release('abort_listener',this.removeExternal);
@@ -670,8 +539,6 @@ export class BoundedReadSession {
     this.#budget.writer.stop(code);
     if(this.#stopPropagated)return;
     this.#stopPropagated=true;
-    // The upper time slot outlives ordinary source cleanup, not the run's stop signal.
-    this.#clearReleaseComparison();
     this.#runOwner.revoke(this.stopCode!);
     this.#compositionRevoke?.();
     this.controller.abort();
