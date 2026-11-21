@@ -1,7 +1,9 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.3 / Date: 2026-11-19。
+Version: release-ap02-removal-scope-baseline-draft-0.4 / Date: 2026-11-19。
 Status: **対象範囲の設計基準。撤去・実装・旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+
+draft-0.4の決裁記録：記録時のHEADは`7a997f3`。2026-11-21のユーザーの承認（旧試験を当時の版と依存を固定した独立経路で動かすこと）を、§3の箇条に加えた。撤去単位・維持する通常経路・停止条件は変更していない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`a191bfd`（修正時のHEADは`a191bfd`）。採用記録（C05／C07採用記録draft-0.4、C02〜04／06採用記録draft-0.2）が `53eff59` でコミットされたため、Status行の「未コミット」「確定するまで採用済みの根拠として扱わない」を基準HEAD時点の記述に改め、採用判断の根拠を同コミットの両記録に置いた。これに伴い§4のローカル参照数を17とし、数の時点と内訳を更新した。引渡し文書と親設計にある本書への参照ラベルもdraft-0.3に更新した。撤去範囲・維持境界・S01〜07／K01〜04の内容は変更しない。
 
@@ -41,6 +43,7 @@ AP02-K04のscopeは、残すownerから作る内部継続だけ。別rootでの�
 - **PK01／FX05：** [canonical梱包検査](../tests/review/package-canonical-budget.mjs)は今、fake I/OのJS／宣言／両mapを同梱期待とし、旧compiled ackも起動する。候補ではS05不在とcanonicalの通常正対照を分ける。後から同梱期待を反転し旧試験を切り替えるのはAP05の別判断。
 - **PK02／03・FX03／04／06：** [HTTP梱包検査](../tests/review/package-http-classification.mjs)は旧SA／NDのcompiled fixtureを配布外distで実行し、値module同梱・`stop`から`#clearReleaseComparison`への直接呼出しも検査する。S04の実行辺を切れば最後のassertionは意図的に旧と異なる。削除やskipではなく、旧TB-Bの責務／保証差と新候補の不在・通常stopの対照を分けて審査する。[B-03](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)の旧NDとUN62は別管理。
 - **候補本番の証拠：** 承認後、空buildと隔離tarballを同revisionに固定し、通常import・通常経路の正対照、旧名・登録・到達辺・fake moduleとstale JS／宣言／mapの不在、別名／再export／動的辺・混入で検査が落ちる負対照をそろえる。ソース文字列検索だけで全閉包や実配布物の不在を主張しない。必要module欠落による起動不能を不在成功にしない。
+- **旧試験の保持先：** 2026-11-21、ユーザーが、旧試験（旧PK01／03・FX05／06、旧時刻／取消の検査、ACK-36などAP02の撤去で候補と同じ成果物では両立しない旧assertion）を、当時の版と依存を固定した独立の経路で動かすことを承認した。候補の成果物に旧試験の期待を持ち込まず、旧の結果と候補の結果を混ぜない。固定する旧版のrevision・依存lock・Node・実行場所と実行の時期は未確定。旧試験の中身・期待値は変えず、削除・skip・反転しない。AP02実装、AP05候補検証、AP05旧試験切替、旧保証を候補で提供しない判断（保証低下の受容）、公開の承認ではない。
 
 次に承認へ渡す単位は、S01〜07とK01〜04の対応、同revisionの対象patch／全参照と成果物、ED01〜07の旧assertion差、AP01／04／05へ残す保証、候補の正負対照と停止時の責務。**未解決の動的参照、共有writer、未確認resource、保証差の処遇が残ればその単位は停止**。今回確定したのは設計上の撤去範囲と維持境界であり、実施承認・保証回復・試験処遇・AP06公開は未承認。
 
