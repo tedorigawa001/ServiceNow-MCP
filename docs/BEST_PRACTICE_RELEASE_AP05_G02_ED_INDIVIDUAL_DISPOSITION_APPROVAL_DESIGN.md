@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.5 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.6 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み（2026-11-21）：ED02は非提供案、ED01・03・04・05・06・07は回復先行案。回復とED02の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.6のレビュー修正：レビュー修正の基準HEADは`6e6c8ac`（修正時のHEADは`6e6c8ac`）。draft-0.5でED03票の処遇欄に「B-03の引受先が決まった後に非提供案を別に審査することは妨げない」と記入したが、ユーザーの承認は回復先行案の選択だけで、将来の案の変更を含まないため削除した。別案への変更には新たな個別承認が要る。他の票・各案の条件・審査順は変更していない。
 
 draft-0.5の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザーがチャットでED01・ED03・ED04・ED05・ED07の処遇を**回復先行案**、ED02の処遇を**非提供案**とすることを承認した。§3の6票に承認者・承認日・対象assertion・除外を記入し、Status、§2の各行の審査順の欄、§3の見出し、§4の現状を更新した。ED06の承認時から残っていた§3の記入欄のA1-P07〜10の行の「未記入」「未承認」も、7票の現状に改めた。§1・§2の各案の条件と審査順は変更していない。
 
@@ -44,7 +46,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 |---|---|---|---|
 | ED01／SA-25 | 旧status consumer拒否。元4観測と通常source／Permitの正対照 | **回復先行案**。根拠は§1・§2のED01行と[ED01回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED01_SA25_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧SA-25](../tests/review/source-status-binding.test.ts#L69)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED02／SA-26 | SA再取得拒否＋class非露出。FX04／SA固有の不在と通常load | **非提供案**。根拠は§1・§2のED02行。対象は旧SA取得・登録・runnerと再取得拒否の保証に限り、旧試験は保持する。通常factory／close／lifecycleに依存がない説明、責務先・外部説明・将来の回復条件（A1-P08）は未記入で、揃った後の個別再審査で確定する。説明できなければ受容不可・停止とし、別案へ自動移行しない | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧SA-26](../tests/review/source-status-binding.test.ts#L76)。対象の候補revision・digestは未確定。除外：通常経路との分離の認定、保証低下の受容（A1-P08）、外部説明の確定・公開、G02充足、AP02実装／friend撤去、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
-| ED03／ND-30 | ND再取得拒否＋class非露出。FX03／ND固有の不在・共有責務 | **回復先行案**。根拠は§1・§2のED03行と[ED03回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED03_ND30_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う。共有診断・resource所有（B-03）の引受先が決まった後に非提供案を別に審査することは妨げない | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ND-30](../tests/review/native-session-composition.test.ts#L113)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
+| ED03／ND-30 | ND再取得拒否＋class非露出。FX03／ND固有の不在・共有責務 | **回復先行案**。根拠は§1・§2のED03行と[ED03回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED03_ND30_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ND-30](../tests/review/native-session-composition.test.ts#L113)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED04／ACK-34 | 3 key variant・同session後続会計。creation内keyと第3値の差 | **回復先行案**。根拠は§1・§2のED04行と[ED04回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED04_ACK34_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ACK-34](../tests/review/private-composition-ack.test.ts#L77)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED05／ACK-35 | 成功風static非採用・元capture未呼出しと通常の同owner実照合 | **回復先行案**。根拠は§1・§2のED05行と[ED05回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED05_ACK35_RECOVERY_ACCEPTANCE_DESIGN.md)。旧保証は未代替のまま保持し、処遇の確定は受入条件の証拠が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ACK-35](../tests/review/private-composition-ack.test.ts#L86)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、G03／G04の数値・観測手段・保全、AP06公開は含まない |
 | ED06／ACK-36 | no-op bind後の旧Promise拒否と通常の実bind／欠失対照。AP04結果差 | **回復先行案**。根拠は§1・§2のED06行と[ED06回復先行案・受入条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_RECOVERY_ACCEPTANCE_DESIGN.md)の3対照。旧保証は未代替のまま保持し、処遇の確定は3対照が揃った後の個別再審査で行う | 承認者：ユーザー（チャットでの承認）。承認日：2026-11-21。対象assertion：[旧ACK-36](../tests/review/private-composition-ack.test.ts#L92)。対象の候補revision・digestは未確定。除外：保証回復の認定、G02充足、AP02実装、AP05候補検証・旧試験切替、AP04結果差の受容、外部資料の指定・閲覧、G03／G04の数値・観測手段・保全、AP06公開は含まない |
