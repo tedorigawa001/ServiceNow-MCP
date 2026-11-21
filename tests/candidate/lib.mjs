@@ -1,9 +1,12 @@
 // Shared helpers for the AP05 candidate-side checks (P+/P0). Development-only; never shipped.
 // The checker reads an extracted candidate package root (the directory that holds package.json
 // and dist/). It must not import anything from this repository's src/ or dist/.
-import { readFileSync, readdirSync, lstatSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, lstatSync, existsSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join, posix, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 export const acorn = require('acorn');
@@ -102,6 +105,35 @@ export function declarationEdges(text) {
 export function mapContents(text) {
   const map = JSON.parse(text);
   return { sources: map.sources ?? [], contents: (map.sourcesContent ?? []).filter(s => typeof s === 'string') };
+}
+
+/** Import a module of the extracted candidate by package-relative path. */
+export const importFrom = (root, rel) => import(pathToFileURL(join(root, ...rel.split('/'))).href);
+
+/** Run a check body and turn any thrown error into the given reason code (message kept in checks). */
+export async function probe(reasons, checks, key, code, fn) {
+  try { checks[key] = (await fn()) ?? 'ok'; }
+  catch (error) { reasons.push(code); checks[key] = { error: String(error?.message ?? error).slice(0, 500) }; }
+}
+
+/**
+ * Run one of this repository's packaged-fixture scripts against the extracted candidate without
+ * writing into the candidate: the fixture's `../../../dist/` imports are pointed at the candidate's
+ * dist and the copy is run from a temporary directory with an empty environment.
+ */
+export function runAttachedFixture(root, fixtureName, expectedLine, timeout = 15000) {
+  const src = readFileSync(new URL(`../review/fixtures/${fixtureName}`, import.meta.url), 'utf8');
+  const distUrl = pathToFileURL(join(root, 'dist')).href + '/';
+  const text = src.replaceAll("'../../../dist/", `'${distUrl}`).replaceAll('"../../../dist/', `"${distUrl}`);
+  const dir = mkdtempSync(join(tmpdir(), 'candidate-fixture-'));
+  const file = join(dir, fixtureName);
+  writeFileSync(file, text);
+  try {
+    const r = spawnSync(process.execPath, [file], { cwd: root, env: {}, encoding: 'utf8', timeout });
+    const last = (r.stdout ?? '').trim().split('\n').pop();
+    return { status: r.status, signal: r.signal, last, ok: r.status === 0 && last === expectedLine,
+      stderr: (r.stderr ?? '').slice(-500) };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
 /** Uniform result object. verdict: pass | fail. */

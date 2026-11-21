@@ -74,5 +74,27 @@ export async function check(root) {
   const after = await run.source.listMetadata(run.permit).then(() => 'resolved', e => e?.code);
   checks.after_close = after;
   if (after !== 'closed') reasons.push('source_usable_after_close');
+
+  // Near normal control (ED06 support): a Permit from another source/session must not unlock
+  // metadata. A fresh session reaches its own `matched` release; the foreign Permit is then
+  // rejected before any metadata request.
+  const foreignPaths = [];
+  const foreignFetch = async (request, init) => {
+    const url = new URL(request instanceof Request ? request.url : request);
+    const next = fixed[foreignPaths.length];
+    foreignPaths.push(url.pathname);
+    if (!next || foreignPaths.length > 2 || url.pathname !== next.path || init?.method !== 'GET') throw new Error('unexpected request in SL09 foreign control');
+    return new Response(next.body, { headers: { 'content-type': 'application/json' } });
+  };
+  const other = client.createBoundedReadSession({ fetch: foreignFetch });
+  const foreign = await other.run(async () => {
+    const source = new BoundedUpdateSetSource(other, parseBoundedSourceInput({ update_set_sys_id: updateSet }));
+    await source.readParent();
+    const release = await source.resolveRelease();
+    if (release.release_match !== 'matched') throw new Error('foreign control did not match');
+    return source.listMetadata(run.permit).then(() => 'resolved', e => e?.code ?? String(e));
+  }).catch(e => `run:${e?.code ?? String(e)}`);
+  checks.foreign_permit = { outcome: foreign, paths: foreignPaths };
+  if (foreign === 'resolved' || foreignPaths.length !== 2) reasons.push('foreign_permit_accepted');
   return result('SL09', reasons, checks);
 }

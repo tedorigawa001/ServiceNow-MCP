@@ -8,6 +8,10 @@ import { join, dirname } from 'node:path';
 import { check as sl16 } from './sl16-fake-io-absence.mjs';
 import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
+import { sl05 } from './sl05-sl08-pk01.mjs';
+import { sl11 } from './sl11-sl12-pk03.mjs';
+import { sl13 } from './sl13-sl15-pk04.mjs';
+import { rmSync as rm } from 'node:fs';
 
 const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
   'release-time-owner', 'release-time-handoff'];
@@ -26,7 +30,7 @@ const map = sources => JSON.stringify({ version: 3, sources, sourcesContent: sou
 function clean() {
   const root = mkdtempSync(join(tmpdir(), 'candidate-selftest-'));
   const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
-  put('package.json', JSON.stringify({ name: 'synthetic', dependencies: { acorn: '1' } }));
+  put('package.json', JSON.stringify({ name: 'synthetic', type: 'module', dependencies: { acorn: '1' } }));
   put('dist/servicenow/bounded-read.js', SESSION_JS);
   put('dist/servicenow/bounded-read.d.ts', 'export declare class BoundedReadSession { stop(code: string): string }\n');
   put('dist/servicenow/bounded-read.js.map', map(['../../src/servicenow/bounded-read.ts']));
@@ -36,6 +40,7 @@ function clean() {
     put(`dist/servicenow/review-kernel/${k}${s}`, s.endsWith('.map') ? map([`../../../src/x/${k}.ts`]) : 'export {};\n');
   put('dist/review/review-worker.js', "import { parentPort } from 'node:worker_threads';\nimport * as a from 'acorn';\nexport { parentPort, a };\n");
   put('dist/servicenow/review-evidence-lifecycle.js', 'export function registerReviewEvidenceSession() {}\n');
+  put('node_modules/acorn/package.json', JSON.stringify({ name: 'acorn' }));
   return { root, put };
 }
 
@@ -52,13 +57,13 @@ const cases = [
   ['SL16', 'MT08', 'fake_dynamic_edge', r => append(r, SJS, "export const load2 = () => import('./review-composition-fake-io.js');\n")],
   ['SL16', 'MT08u', 'unresolved_dynamic_edge', r => append(r, SJS, 'export const load3 = n => import(n);\n')],
   ['SL16', 'MT09', 'fake_type_edge', r => append(r, 'dist/servicenow/bounded-read.d.ts', "export type F = import('./review-composition-fake-io.js').X;\n")],
-  ['SL16', 'MT09a', 'fake_type_edge', (r, put) => { put('package.json', JSON.stringify({ name: 'synthetic', dependencies: { acorn: '1' }, imports: { '#f': './dist/servicenow/review-composition-fake-io.js' } })); append(r, 'dist/servicenow/bounded-read.d.ts', "export type G = import('#f').X;\n"); }],
+  ['SL16', 'MT09a', 'fake_type_edge', (r, put) => { put('package.json', JSON.stringify({ name: 'synthetic', type: 'module', dependencies: { acorn: '1' }, imports: { '#f': './dist/servicenow/review-composition-fake-io.js' } })); append(r, 'dist/servicenow/bounded-read.d.ts', "export type G = import('#f').X;\n"); }],
   ['SL16', 'MT10', 'fake_map_source_edge', r => writeFileSync(join(r, `${SJS}.map`), map(['../../src/servicenow/review-composition-fake-io.ts']))],
   ['SL20', 'MT33', 'legacy_observation_constructor_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace("this.startedAt = 'x';", "this.startedAt = 'x'; this.#releaseInputOrigin = 1;").replace('#compositionRevoke;', '#compositionRevoke; #releaseInputOrigin;'))],
   ['SL20', 'MT34', 'legacy_time_stop_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('stop(code) {', 'stop(code) { this.clearReleaseComparison?.();'))],
   ['SL20', 'MT35', 'legacy_time_rollback_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('#rollbackConstruction() {}', '#rollbackConstruction() { this.releaseObservation?.close(); }'))],
   ['SL20', 'MT36', 'legacy_time_prepare_edge', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace("static prepareNewReviewComposition() {", "static prepareNewReviewComposition() { createReleaseTimeHandoff();"))],
-  ['SL20', 'MT37', 'legacy_time_aliased_edge', (r, put) => { put('package.json', JSON.stringify({ name: 'synthetic', dependencies: { acorn: '1' }, imports: { '#obs': './dist/servicenow/review-kernel/release-observation.js' } })); append(r, SJS, "import * as o from '#obs';\nexport { o };\n"); }],
+  ['SL20', 'MT37', 'legacy_time_aliased_edge', (r, put) => { put('package.json', JSON.stringify({ name: 'synthetic', type: 'module', dependencies: { acorn: '1' }, imports: { '#obs': './dist/servicenow/review-kernel/release-observation.js' } })); append(r, SJS, "import * as o from '#obs';\nexport { o };\n"); }],
   ['SL20', 'MT38', 'legacy_time_reexport_edge', r => append(r, SJS, "export * from './review-kernel/release-time-handoff.js';\n")],
   ['SL20', 'MT39', 'legacy_time_dynamic_edge', r => append(r, SJS, "export const h = () => import('./review-kernel/release-time-handoff.js');\n")],
   ['SL20', 'MT40', 'legacy_time_runner_retained', r => writeFileSync(join(r, SJS), readFileSync(join(r, SJS), 'utf8').replace('#close() {', 'async #prepareCompositionIO() {}\n  #close() {'))],
@@ -70,11 +75,18 @@ const cases = [
   ['SL21', 'MT54', 'dev_output_in_payload', (r, put) => put('tests/review/stale.js', 'export {};\n')],
   ['SL21', 'MT55', 'dev_bootstrap_in_payload', (r, put) => put('dist/review/dev-worker-bootstrap.mjs', 'export {};\n')],
   ['SL21', 'MT56', 'fixture_authority_retained', r => append(r, 'dist/servicenow/review-evidence-lifecycle.js', 'export function registerPreparedFixtureSource() {}\n')],
+  // Required-file rows of the runtime P+ slots: only their static presence guards are exercised here.
+  ['SL05', 'MT12', 'required_canonical_kernel_missing', r => rm(join(r, 'dist/servicenow/review-canonical-budget.js'))],
+  ['SL11', 'MT44', 'required_time_kernel_missing', r => rm(join(r, 'dist/servicenow/review-kernel/release-time-handoff.js'))],
+  ['SL11', 'MT45', 'required_time_map_missing', r => rm(join(r, 'dist/servicenow/review-kernel/release-time-owner.d.ts.map'))],
+  ['SL13', 'MT49', 'required_worker_entry_missing', r => rm(join(r, 'dist/review/review-worker.js'))],
+  ['SL13', 'MT50', 'required_lifecycle_missing', r => rm(join(r, 'dist/servicenow/review-evidence-lifecycle.js'))],
+  ['SL13', 'MT51', 'required_prod_dependency_missing', (r, put) => put('package.json', JSON.stringify({ name: 'synthetic', type: 'module', dependencies: { acorn: '1', saxes: '1' } }))],
 ];
-const checks = { SL16: sl16, SL20: sl20, SL21: sl21 };
+const checks = { SL16: sl16, SL20: sl20, SL21: sl21, SL05: sl05, SL11: sl11, SL13: sl13 };
 let failed = 0;
 const base = clean();
-for (const slot of Object.keys(checks)) {
+for (const slot of ['SL16', 'SL20', 'SL21']) {
   const out = checks[slot](base.root);
   const ok = out.verdict === 'pass';
   if (!ok) failed++;
@@ -84,7 +96,7 @@ for (const [slot, row, code, mutate] of cases) {
   const c = clean();
   try {
     mutate(c.root, c.put);
-    const out = checks[slot](c.root);
+    const out = await checks[slot](c.root);
     const ok = out.verdict === 'fail' && out.reasons.includes(code);
     if (!ok) failed++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${slot} ${row} expect ${code} -> ${out.verdict} ${out.reasons.join(',')}`);
