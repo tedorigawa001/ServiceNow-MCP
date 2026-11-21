@@ -25,7 +25,8 @@ async function attempt(fn) {
   return { code: error?.code, threw: error !== undefined, returned: value !== undefined, thenable, state: value?.state };
 }
 
-export async function check(root, { stage = 'A' } = {}) {
+export async function check(root, { stage } = {}) {
+  if (stage !== 'A' && stage !== 'full') throw new Error('SL17 needs an explicit stage: A or full');
   const reasons = [], checks = {};
   for (const rel of ['dist/servicenow/bounded-read.js', 'dist/review/bounded-source.js', 'dist/servicenow/client.js'])
     if (!exists(root, rel)) return result('SL17', ['required_session_missing'], checks);
