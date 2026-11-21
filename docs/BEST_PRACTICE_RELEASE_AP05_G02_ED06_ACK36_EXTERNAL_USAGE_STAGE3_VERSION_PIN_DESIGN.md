@@ -4,7 +4,7 @@ Version: release-ap05-g02-ed06-ack36-external-usage-stage3-version-pin-draft-0.1
 
 Status: **様式案のみ。実資料は未指定・未閲覧、版固定の証拠欄は未記入、外部利用はUnknown。ED06の処遇は未選択・未承認、閲覧は未承認・閲覧0。候補revision・digest・観測手段は未確定。数値・保全方式・保全先は未承認。G02未充足、SL01は起動0。**
 
-[閲覧承認前の不足証拠・確認順序 draft-0.1](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_PREAPPROVAL_EVIDENCE_CHECKLIST.md)の段階3と、[個別承認票案 draft-0.2](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_LIMITED_REVIEW_APPROVAL_DESIGN.md)の「版固定の証拠」欄を具体化する。[段階1の対象資料・匿名対応様式](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_STAGE1_MATERIAL_SCOPE_DESIGN.md)の対象・対応行と、[段階2の提供権限・操作別許可様式](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_STAGE2_PROVISION_AUTHORITY_DESIGN.md)（`1e33214`）の有効な許可範囲を前提とする。repo内の参照コミットは外部資料の版でも製品候補でもない。
+[閲覧承認前の不足証拠・確認順序 draft-0.2](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_PREAPPROVAL_EVIDENCE_CHECKLIST.md)の段階3と、[個別承認票案 draft-0.2](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_LIMITED_REVIEW_APPROVAL_DESIGN.md)の「版固定の証拠」欄を具体化する。[段階1の対象資料・匿名対応様式](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_STAGE1_MATERIAL_SCOPE_DESIGN.md)の対象・対応行と、[段階2の提供権限・操作別許可様式](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_STAGE2_PROVISION_AUTHORITY_DESIGN.md)（`1e33214`）の有効な許可範囲を前提とする。repo内の参照コミットは外部資料の版でも製品候補でもない。
 
 ## 1 三つの参照を分ける
 

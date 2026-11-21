@@ -4,7 +4,7 @@ Version: release-ap05-g02-ed06-ack36-external-usage-stage1-material-scope-draft-
 
 Status: **様式案のみ。実資料は未指定・未閲覧、外部利用はUnknown。ED06の処遇は未選択・未承認、閲覧は未承認・閲覧0。候補revision・digest・観測手段は未確定。数値・保全方式・保全先は未承認。G02未充足、SL01は起動0。**
 
-[閲覧承認前の不足証拠・確認順序draft-0.1](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_PREAPPROVAL_EVIDENCE_CHECKLIST.md)（`fd0ce1f`）の段階1と、[個別承認票案draft-0.2](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_LIMITED_REVIEW_APPROVAL_DESIGN.md)の「対象資料」欄を具体化する。[資料候補・閲覧前確認条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_MATERIAL_PRECHECK_DESIGN.md)で定めた範囲は拡張しない。以下は、将来別途許された範囲で提示された最小限のメタ情報を整理するための様式であり、今の資料選定・提供依頼・閲覧を許可しない。
+[閲覧承認前の不足証拠・確認順序draft-0.2](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_PREAPPROVAL_EVIDENCE_CHECKLIST.md)（`fd0ce1f`）の段階1と、[個別承認票案draft-0.2](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_LIMITED_REVIEW_APPROVAL_DESIGN.md)の「対象資料」欄を具体化する。[資料候補・閲覧前確認条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_MATERIAL_PRECHECK_DESIGN.md)で定めた範囲は拡張しない。以下は、将来別途許された範囲で提示された最小限のメタ情報を整理するための様式であり、今の資料選定・提供依頼・閲覧を許可しない。
 
 ## 1 資料候補の絞り込み
 

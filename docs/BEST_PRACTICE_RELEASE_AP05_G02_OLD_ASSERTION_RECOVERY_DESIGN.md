@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.4 / Date: 2026-11-20。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.5 / Date: 2026-11-20。
 Status: **静的整理のみ。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`1a2e1d0`（修正時のHEADは`1a2e1d0`）。draft-0.4で§2末尾だけを改め、冒頭の段落と§2本文に「個別処遇は未選択」が残っていたため、ED06の承認を反映した。3つの承認の分離と各行の回復条件は変更していない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（修正時のHEADは`7eadf37`）。`7eadf37`でED06の処遇を回復先行案として承認した記録に合わせ、§2末尾の「いずれも処遇は未選択・未承認」を現状に改めた。3つの承認の分離と各行の回復条件は変更していない。
 
@@ -9,7 +11,7 @@ draft-0.3のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`7162f0c`（修正時のHEADは`7162f0c`）。AP01残差台帳への参照がA1-P01〜09で、§2の承認分離に対応する「A1-P10 他AP」（AP02撤去・AP03互換・AP04結果差・AP05旧試験・AP06公開への影響は別承認）を落としていたため、A1-P01〜10とした。§4に静的確認を追加し、候補入場設計draft-0.3から本書への参照を加えた。各ED行・判定は変更していない。
 
-[AP05候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)のAP5-G02を、[G01の仕様根拠・到達辺照合](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02、A1-X01〜03、A1-R02／05、A1-P01〜10に結ぶ。ED01〜07は既存の入口7件。正規分類は全件未対応、将来の個別処遇は未選択、保証低下の受容は未承認。現行の旧試験・期待値・故障位置の維持は既定の扱いであって、将来の処遇やfriend撤去の承認ではない。
+[AP05候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)のAP5-G02を、[G01の仕様根拠・到達辺照合](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02、A1-X01〜03、A1-R02／05、A1-P01〜10に結ぶ。ED01〜07は既存の入口7件。正規分類は全件未対応。個別処遇はED06が回復先行案で承認済み（2026-11-21、回復は未確認）、他の6件は未選択。保証低下の受容は未承認。現行の旧試験・期待値・故障位置の維持は既定の扱いであって、将来の処遇やfriend撤去の承認ではない。
 
 `53eff59` でコミットされた先行AP03の採用記録（本書では変更しない）、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回は本MDのみ。実装・実測・試験実行・build／梱包／展開・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
 
@@ -31,7 +33,7 @@ ACK行の専用根拠は[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARA
 
 ## 2 個別の処遇記録と、3つの承認を分ける
 
-AP01の個別票には、元ID・revision／入力・直接assertion・失われ得る条件、通常維持条件、未代替項目、停止／失効／未確認の保持先、将来回復の判定、承認者・日付・除外条件を記録する。対象ごとの維持／回復先行／保証低下受容の審査／受容不可・停止は未選択。個別承認のない残差を非提供済み・代替済みとせず、通常K条件は受容で弱めない。[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)も別判断で、旧rejectとDのunknown／withheldは非同等。
+AP01の個別票には、元ID・revision／入力・直接assertion・失われ得る条件、通常維持条件、未代替項目、停止／失効／未確認の保持先、将来回復の判定、承認者・日付・除外条件を記録する。対象ごとの維持／回復先行／保証低下受容の審査／受容不可・停止は、ED06が回復先行で承認済み、他の6件は未選択。個別承認のない残差を非提供済み・代替済みとせず、通常K条件は受容で弱めない。[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)も別判断で、旧rejectとDのunknown／withheldは非同等。
 
 | 別承認 | 申請時に必要な範囲・証拠 | 承認しても含まないこと／欠落時 |
 |---|---|---|
