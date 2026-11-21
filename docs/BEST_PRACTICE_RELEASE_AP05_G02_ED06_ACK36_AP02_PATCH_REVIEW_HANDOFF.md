@@ -1,8 +1,10 @@
 # AP02／AP05 G02：ED06／ACK-36 差分審査への受渡し
 
-Version: release-ap05-g02-ed06-ack36-ap02-patch-review-handoff-draft-0.8 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-ap02-patch-review-handoff-draft-0.9 / Date: 2026-11-20。
 
-Status: **差分準備の承認を受け、製品側の差分と開発用fixtureを分離。旧試験を当時の版と依存を固定した独立経路で動かすことは承認済み（2026-11-21）。`32a24ae`・`npm ci`・Node 24.18.0で同日に1回実行した（H02〜H05を定めない参考の記録）。その後H02〜H05を承認し、同日にDockerで正式に再実行して、対象の旧試験はすべて成功した。AP02実装はED06の撤去単位に限り候補用branchで承認（再実行が済み、適用できる状態）、U2・U3は非提供案で承認（2026-11-21）。影響を受ける旧保証・旧compiled検査を下記に留保し、候補は未指定・SL01起動0。** 本体適用・旧試験の切替・配布内容の受入は未承認。
+Status: **差分準備の承認を受け、製品側の差分と開発用fixtureを分離。旧試験を当時の版と依存を固定した独立経路で動かすことは承認済み（2026-11-21）。`32a24ae`・`npm ci`・Node 24.18.0で同日に1回実行した（H02〜H05を定めない参考の記録）。その後H02〜H05を承認し、同日にDockerで正式に再実行して、対象の旧試験はすべて成功した。AP02実装はED06の撤去単位に限り候補用branchで承認し、同日に製品側の差分を候補用branch `candidate/ed06-ap02-stage-a`（`7ea1102`）に入れた。mainは未変更、U2・U3は非提供案で承認（2026-11-21）。影響を受ける旧保証・旧compiled検査を下記に留保し、候補は未指定・SL01起動0。** 本体適用・旧試験の切替・配布内容の受入は未承認。
+
+draft-0.9の決裁記録：記録時のHEADは`d70b4c6`。2026-11-21、ユーザーの指示で製品側の差分を候補用branch `candidate/ed06-ap02-stage-a`に入れ（`7ea1102`）、差分2件をHDDに複製した。Status、§1の保持場所、§3に記録した。差分2件・切る辺・§2の表は変更していない。
 
 draft-0.8の決裁記録：記録時のHEADは`7e266d7`。2026-11-21、ユーザーがH02〜H05を承認し、同日にDockerで旧試験を正式に再実行して、すべて成功した。Status、§2の旧PK03／FX06の行、§3に結果を記録し、候補用branchへの適用の前提が揃ったことを停止点に記した。差分2件・切る辺は変更していない。
 
@@ -27,7 +29,7 @@ draft-0.2の決裁記録：記録時のHEADは`7a997f3`。2026-11-21、ユーザ
 | `ED06-AP02-product-review.patch` | [session](../src/servicenow/bounded-read.ts)と旧fake I/O専用moduleのみ。 `068632231d52de4a2cccead2a1c60ec91f49d4f9792fd7f2988ff3274d95278c` |
 | `ED06-AP02-development-fixture.patch` | `tests/review/ed06-ap02-isolated.test.ts`の開発用正対照／拒否4件のみ。配布・候補build・既存の通常試験収集への採用は未承認。 `a9d5f34250129d724d510f9ccb4b97e84dff756876b12d0eee6028b3d5ad1551` |
 
-両資料はローカルの隔離領域に保持。本体のファイルに適用せず、既存の旧試験はどちらにも含めない。検査器・設定・lock・bin・既存の試験基準を変更しない。
+両資料はローカルの隔離領域（`/private/tmp/servicenow-ed06-spike.OCKavpq8/`）に保持し、2026-11-21に同じSHA-256のままHDDの `/Volumes/HD/ServiceNow-MCP-ed06-ap02/patches/` へ複製した（SHA256SUMS付き）。mainには適用せず、既存の旧試験はどちらにも含めない。検査器・設定・lock・bin・既存の試験基準を変更しない。
 
 | 差分 | 切る辺と通常側で維持する境界 |
 |---|---|
@@ -56,4 +58,6 @@ draft-0.2の決裁記録：記録時のHEADは`7a997f3`。2026-11-21、ユーザ
 
 H02〜H05を定めた正式な再実行（2026-11-21、[PK01承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)§4）では、build成功、対象の旧試験7ファイル145件がすべて成功し、旧PK01（package-canonical-budget）と旧PK03を含むpackage-http-classificationもexit 0（offline pack 441ファイル）。各段階でstdout・stderrの終端と残存process 0を確認し、通常枠16分・cleanup予約5分の中で終わった。記録は`/Volumes/HD/ServiceNow-MCP-old-route/32a24ae-20261121-r2/`にある。旧版での記録であり、候補の証拠や保証回復ではない。
 
-**候補用branchへの適用に必要な前提（旧試験の正式な再実行）は揃った。** 旧PK01／03・FX05／06と旧時刻／取消の保持先は上記の独立経路として承認済みで、版・依存の固定とその経路での正式な実行も揃った。U2・U3の処遇の確定は、上記の4項目を記入した後の個別再審査で行う。G02の通常経路証拠①〜③は未取得で、[入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)の候補版・終了・保全・時間条件も未充足。正式発行口閉鎖・全体受付無効・外部利用Unknown・閲覧0・調査保留を維持。適用・候補指定／起動・試験・設定変更・実通信・コミット・Push・公開は行わない。
+**候補用branchへの適用に必要な前提（旧試験の正式な再実行）は揃った。** 旧PK01／03・FX05／06と旧時刻／取消の保持先は上記の独立経路として承認済みで、版・依存の固定とその経路での正式な実行も揃った。
+
+2026-11-21、製品側の差分（`ED06-AP02-product-review.patch`）だけを、mainの`d70b4c6`から作った候補用branch `candidate/ed06-ap02-stage-a`に入れた（`7ea1102`）。当て先の2ファイルは`32a24ae`から変わっておらず、空白の検査を含めて当てられることを確かめた。当てた後のステージの差分は、元の差分ファイルとバイト単位で同じ（SHA-256 `068632231d52…`）。開発用fixtureの差分は入れていない。build・試験は行っておらず、このbranchではACK-36、旧時刻／取消のsession試験、PK01・PK03などの旧試験は失敗する見込み（旧試験は変更せず、固定旧版の経路で保持）。mainは変更していない。候補の指定、AP05候補検証、旧試験切替、mainへのmerge、Pushは未承認・未実施。U2・U3の処遇の確定は、上記の4項目を記入した後の個別再審査で行う。G02の通常経路証拠①〜③は未取得で、[入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)の候補版・終了・保全・時間条件も未充足。正式発行口閉鎖・全体受付無効・外部利用Unknown・閲覧0・調査保留を維持。適用・候補指定／起動・試験・設定変更・実通信・コミット・Push・公開は行わない。
