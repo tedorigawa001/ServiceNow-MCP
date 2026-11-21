@@ -29,13 +29,14 @@ if (!SLOTS[slot] || !rootArg || !['A', 'full'].includes(stage)) {
   process.stderr.write(`usage: node tests/candidate/run.mjs <${Object.keys(SLOTS).join('|')}> <package root> <A|full>\n`);
   process.exit(2);
 }
+// Write the one result line, wait for it to be flushed, then exit explicitly: candidate timers (for
+// example a per-request timeout left by a run that did not finish) must not keep this process alive.
+const finish = (line, code) => process.stdout.write(`${line}\n`, () => process.exit(code));
 try {
   const [file, name] = SLOTS[slot];
   const check = (await import(file))[name];
   const out = { ...(await check(resolve(rootArg), { stage })), stage };
-  process.stdout.write(`${JSON.stringify(out)}\n`);
-  process.exitCode = out.verdict === 'pass' ? 0 : 1;
+  finish(JSON.stringify(out), out.verdict === 'pass' ? 0 : 1);
 } catch (error) {
-  process.stdout.write(`${JSON.stringify({ slot, stage, verdict: 'error', error: String(error?.stack ?? error) })}\n`);
-  process.exitCode = 2;
+  finish(JSON.stringify({ slot, stage, verdict: 'error', error: String(error?.stack ?? error) }), 2);
 }
