@@ -1,7 +1,9 @@
 # AP05：PK01／FX05の旧試験・候補配布物の正対照／不在検査
 
-Version: release-ap05-pk01-fx05-verification-split-draft-0.3 / Date: 2026-11-19。
-Status: **試験分離の設計案。旧試験の移行・変更・撤去は未承認。** 静的基準HEADは`5f2a053`。[PK01の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX05](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS03／05、K01／04を接続する。先行AP03の採用記録・未コミット差分は保持し、候補検査の基準に採るrevisionは別途固定する。PK02／03・FX03／04／06と旧ND単体UN62は対象外。
+Version: release-ap05-pk01-fx05-verification-split-draft-0.4 / Date: 2026-11-19。
+Status: **試験分離の設計案。旧fake I/Oの同梱を前提とした旧保証（U3）は非提供案で承認（2026-11-21）、通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入。旧試験の移行・変更・撤去は未承認。** 静的基準HEADは`5f2a053`。[PK01の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX05](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS03／05、K01／04を接続する。先行AP03の採用記録・未コミット差分は保持し、候補検査の基準に採るrevisionは別途固定する。PK02／03・FX03／04／06と旧ND単体UN62は対象外。
+
+draft-0.4の決裁記録：記録時のHEADは`bd176cd`。2026-11-21、ユーザーが旧fake I/Oの同梱を前提とした旧保証（U3）を非提供案とすることを承認した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§3）。Statusを更新した。H・P・Nの各検査の設計は変更していない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`7e6fdfe`（修正時のHEADは`7e6fdfe`）。draft-0.2の注記にあった「H／P／N／Dの各行」は、D区分をID付きの行ではなく§4の文章で扱う本書の構成と合わなかったため、「H／P／Nの各行と§4のD補完」に訂正した。§5の照合範囲・件数・各行・承認状態は変更しない。
 

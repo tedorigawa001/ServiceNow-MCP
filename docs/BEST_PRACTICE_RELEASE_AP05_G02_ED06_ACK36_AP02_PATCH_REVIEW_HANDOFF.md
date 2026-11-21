@@ -1,8 +1,10 @@
 # AP02／AP05 G02：ED06／ACK-36 差分審査への受渡し
 
-Version: release-ap05-g02-ed06-ack36-ap02-patch-review-handoff-draft-0.5 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-ap02-patch-review-handoff-draft-0.6 / Date: 2026-11-20。
 
-Status: **差分準備の承認を受け、製品側の差分と開発用fixtureを分離。旧試験を当時の版と依存を固定した独立経路で動かすことは承認済み（2026-11-21）。`32a24ae`・`npm ci`・Node 24.18.0で同日に実行し、対象の旧試験はすべて成功。影響を受ける旧保証・旧compiled検査を下記に留保し、候補は未指定・SL01起動0。** 本体適用・旧試験の切替・配布内容の受入は未承認。
+Status: **差分準備の承認を受け、製品側の差分と開発用fixtureを分離。旧試験を当時の版と依存を固定した独立経路で動かすことは承認済み（2026-11-21）。`32a24ae`・`npm ci`・Node 24.18.0で同日に1回実行し、対象の旧試験はすべて成功したが、H02〜H05を定めない参考の記録で、定めた後に再実行する。AP02実装はED06の撤去単位に限り候補用branchで承認（適用は再実行後）、U2・U3は非提供案で承認（2026-11-21）。影響を受ける旧保証・旧compiled検査を下記に留保し、候補は未指定・SL01起動0。** 本体適用・旧試験の切替・配布内容の受入は未承認。
+
+draft-0.6の決裁記録：記録時のHEADは`bd176cd`。2026-11-21、ユーザーが、同日の旧試験の実行を参考の記録としてH02〜H05を定めて再実行すること、AP02の差分を候補用branchに入れること、AP02の実装をまずED06の撤去単位に限ること、U2・U3を非提供案とすることを承認した。Status、§2の旧PK03／FX06の行、§3の実行記録・停止点を更新し、draft-0.4〜0.5で「実行も揃った」とした記載を改めた。差分2件・切る辺は変更していない。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`50bda5f`（修正時のHEADは`50bda5f`）。§2の表の旧PK03／FX06の行に「時刻／取消の旧保証の保持先と候補側の未代替範囲を別決裁する」が残り、保持先を独立経路として承認・実行済みとした§2末尾・§3と食い違っていたため、保持先は承認・実行済みとし、候補側の未代替範囲だけを別決裁とした。他の行・差分・停止点は変更していない。
 
@@ -36,7 +38,7 @@ draft-0.2の決裁記録：記録時のHEADは`7a997f3`。2026-11-21、ユーザ
 | [ACK-36](../tests/review/private-composition-ack.test.ts#L92) | 基準版の旧syntheticで元のbind no-opと後段Promiseの `internal_review_error` を維持。候補入口の同期拒否、同owner合成対照や旧専用辺の不在で置き換えない |
 | [旧receipt](../tests/review/release-comparison-receipt-session.test.ts)・[時刻引渡し](../tests/review/release-time-handoff-session.test.ts)・[観測UTC](../tests/review/release-observation-session.test.ts)・[pin済み投影](../tests/review/release-session-projection.test.ts) | 元の同bytes・時刻・取消・診断・解放を、元ファイル／注入位置／期待値のまま保持。隔離試作の実績は旧ACK／receiptの基準版42件と試作側で確認した旧receipt 4件の非同等まで。他の旧群を今回実行済み、または42件で代替済みとは扱わない |
 | [旧PK01／FX05](../tests/review/package-canonical-budget.mjs#L10) | 旧fake I/Oの同梱期待と旧compiled ACKの起動をそのまま残す。候補の不在検査と旧の同梱期待は同一成果物に混ぜない。既存梱包検査の期待値を反転しない |
-| [旧PK03／FX06](../tests/review/package-http-classification.mjs#L298) | 共通stopから `#clearReleaseComparison` を直接呼ぶassertionと、[旧compiled time handoff](../tests/review/fixtures/compiled-release-time-handoff.mjs#L14)を維持。製品差分はこの呼出しと旧専用入口を取り除くため、現行の旧検査と同じ成果物では両立しない。時刻／取消の旧保証の保持先は独立経路として承認・実行済み（2026-11-21、§3）。候補側の未代替範囲は別決裁する |
+| [旧PK03／FX06](../tests/review/package-http-classification.mjs#L298) | 共通stopから `#clearReleaseComparison` を直接呼ぶassertionと、[旧compiled time handoff](../tests/review/fixtures/compiled-release-time-handoff.mjs#L14)を維持。製品差分はこの呼出しと旧専用入口を取り除くため、現行の旧検査と同じ成果物では両立しない。時刻／取消の旧保証の保持先は独立経路として承認済み、実行は参考の記録のみ（2026-11-21、§3）。候補側の未代替範囲は別決裁する |
 
 開発側の旧試験は、固定した旧版と当時の依存を使う独立経路に置く。この経路で動かすことは2026-11-21にユーザーが承認した（固定する旧版は`32a24ae`（tree `60cfcda`）、依存は同revisionの`package-lock.json`を`npm ci`で再現、Nodeは24.18.0、場所はこのMacの別worktree、時期はAP02の承認前とすることを2026-11-21にユーザーが承認し、同日に実行した。旧試験の中身・期待値は変えず、削除・skip・反転しない。AP02実装、AP05候補検証、AP05旧試験切替、旧保証を候補で提供しない判断（保証低下の受容）、公開の承認ではない）。個々の実行結果、元case、固定入力を候補側の結果と混ぜない。差分準備の承認には、旧compiledに必要なbuild・梱包や恒久の試験分離、旧保証を候補で提供しない判断を含めない。独立経路での旧compiledのbuild・梱包を含む実行は、2026-11-21に行った（結果は§3）。
 
@@ -44,6 +46,8 @@ draft-0.2の決裁記録：記録時のHEADは`7a997f3`。2026-11-21、ユーザ
 
 分離した2資料が既存試作patchの連続する区間とそれぞれbyte単位で一致すること、基準HEADへの適用可否・追加行の空白、差分パス（製品2件、開発fixture1件）を読み取りだけで確認。旧compiled検査と旧試験の呼出し箇所は静的照合。差分準備の時点では試験再実行・build／梱包はゼロであり、既存の合成結果だけで出荷可とはしない。
 
-独立経路の実行（2026-11-21）：結果は、build成功、対象の旧試験7ファイル145件がすべて成功（ACK-34／35／36を含むprivate-composition-ack 37件、SA-25／26を含むsource-status-binding 26件、ND-30を含むnative-session-composition 30件、CR04を含む旧receipt 5件、時刻引渡し6件、観測UTC 16件、pin済み投影25件）。旧PK01／FX05のpackage-canonical-budgetと、旧PK03／FX06を含むpackage-http-classificationもexit 0（offline pack 441ファイル）。旧試験・期待値・fixtureは変更していない。実行記録は`/Volumes/HD/ServiceNow-MCP-old-route/32a24ae-20261121/`（MANIFEST、各log、vitest.json）にある。これは旧版で旧保証が保たれていることの記録で、候補の証拠や保証回復ではない。
+独立経路の参考実行（2026-11-21）：結果は、build成功、対象の旧試験7ファイル145件がすべて成功（ACK-34／35／36を含むprivate-composition-ack 37件、SA-25／26を含むsource-status-binding 26件、ND-30を含むnative-session-composition 30件、CR04を含む旧receipt 5件、時刻引渡し6件、観測UTC 16件、pin済み投影25件）。旧PK01／FX05のpackage-canonical-budgetと、旧PK03／FX06を含むpackage-http-classificationもexit 0（offline pack 441ファイル）。旧試験・期待値・fixtureは変更していない。実行記録は`/Volumes/HD/ServiceNow-MCP-old-route/32a24ae-20261121/`（MANIFEST、各log、vitest.json）にある。ただしこの実行は[PK01承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)のH02〜H05（閉じた領域・終了観測・時間枠・保全）を定めずに行った**参考の記録**で、定めた後に再実行する。旧版での記録であり、候補の証拠や保証回復ではない。専用の一時領域を用意せず、元wrapperが使う共有の `tmpdir()/servicenow-mcp-owner-pack-cache` をそのまま使い、外側の時間枠、子・stdioの終了確認、保全の責任主体も定めていない。
 
-**本体に適用する前に残るのは、候補側の未代替保証とAP02実装の承認。** 旧PK01／03・FX05／06と旧時刻／取消の保持先は上記の独立経路として承認済みで、版・依存の固定とその経路での実行も揃った。G02の通常経路証拠①〜③は未取得で、[入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)の候補版・終了・保全・時間条件も未充足。正式発行口閉鎖・全体受付無効・外部利用Unknown・閲覧0・調査保留を維持。適用・候補指定／起動・試験・設定変更・実通信・コミット・Push・公開は行わない。
+2026-11-21、ユーザーが次を承認した。①上記の実行を参考の記録とし、H02〜H05を定めて再実行する。②AP02の差分は候補用のbranch（worktree）に入れ、mainは変えない。③AP02の実装は段階に分け、まずED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）だけとする。候補用branchへの適用は②の再実行の後。④ED06の差分で候補から失われる旧時刻の引渡し・取消（U2：AP01のNS06）と旧fake I/Oの同梱（U3：PK01／FX05）を非提供案とする。U2・U3の処遇の確定には、通常経路との分離の説明・責務先・外部説明・将来の回復条件が要り、いずれも未記入。保証低下の受容、他の撤去単位、AP05候補検証、旧試験の切替、mainへのmerge、公開の承認ではない。
+
+**候補用branchへ適用する前に残るのは、H02〜H05を定めた旧試験の再実行。** 旧PK01／03・FX05／06と旧時刻／取消の保持先は上記の独立経路として承認済みで、版・依存も固定したが、その経路での正式な実行はまだ揃っていない。U2・U3の処遇の確定は、上記の4項目を記入した後の個別再審査で行う。G02の通常経路証拠①〜③は未取得で、[入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)の候補版・終了・保全・時間条件も未充足。正式発行口閉鎖・全体受付無効・外部利用Unknown・閲覧0・調査保留を維持。適用・候補指定／起動・試験・設定変更・実通信・コミット・Push・公開は行わない。

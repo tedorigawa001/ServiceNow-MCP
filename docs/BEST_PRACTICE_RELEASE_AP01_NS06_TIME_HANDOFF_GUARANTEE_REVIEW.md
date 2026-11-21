@@ -1,7 +1,9 @@
 # AP01 NS06：同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビュー
 
-Version: release-ap01-ns06-time-handoff-guarantee-draft-0.1 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、NS06の保証低下は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns06-time-handoff-guarantee-draft-0.2 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入で、処遇の確定は個別再審査まで行わない。NS06の保証低下の受容は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.2の決裁記録：記録時のHEADは`bd176cd`。2026-11-21、ユーザーがED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）を非提供案とすることを承認した（[ED06差分審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_AP02_PATCH_REVIEW_HANDOFF.md)§3）。Statusを更新した。旧TH対応・未代替残差・将来条件は変更していない。
 
 正式発行口閉鎖・全体受付無効・通常経路未切替・C実行入口／body起動閉鎖・Unknown・VM／監視／telemetry調査保留を維持する。保証低下・旧試験削除／skip／期待値弱化・friend撤去・設定変更・公開は未承認。実装・発行／claim消費・負荷採取・試験再実行・build／pack・実接続・実通信・実機操作・コミット・Pushは行わない。元5秒期限・既定並列度、旧比較childの60秒・製品全体60秒・元attempt floorとLOAD6／LOAD7選択未承認も維持する。
 

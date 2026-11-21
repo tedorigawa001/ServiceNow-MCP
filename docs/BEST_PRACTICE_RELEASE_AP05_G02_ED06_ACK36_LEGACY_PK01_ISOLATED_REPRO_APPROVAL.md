@@ -1,8 +1,10 @@
 # AP05 G02：ED06／ACK-36 旧PK01の隔離再現・実行前承認票案
 
-Version: release-ap05-g02-ed06-ack36-legacy-pk01-isolated-repro-approval-draft-0.4 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-legacy-pk01-isolated-repro-approval-draft-0.5 / Date: 2026-11-20。
 
-Status: **保持方式を採用。固定旧treeとローカルのNode／npm／依存入力を静的に照合。実行用の隔離・終了観測・数値・保全方式／先は未確定または未承認。旧版の隔離再現起動0、候補未指定・G02未充足・SL01起動0。** [保持方式](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_COMPILED_RETENTION_DESIGN.md)のHのみを扱い、候補Pの入場許可やED06の代替証拠①〜③として扱わない。
+Status: **保持方式を採用。固定旧treeとローカルのNode／npm／依存入力を静的に照合。実行用の隔離・終了観測・数値・保全方式／先は未確定または未承認。旧版の隔離再現は本票の条件では未実施。2026-11-21に、H02〜H05を定めないまま固定旧版でPK01・PK03を含む旧試験を1回実行した（参考の記録、すべて成功）。H02〜H05を定めて再実行する。候補未指定・G02未充足・SL01起動0。** [保持方式](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_COMPILED_RETENTION_DESIGN.md)のHのみを扱い、候補Pの入場許可やED06の代替証拠①〜③として扱わない。
+
+draft-0.5の決裁記録：記録時のHEADは`bd176cd`。2026-11-21、ユーザーが承認した固定旧版の実行（`32a24ae`、`npm ci`、Node 24.18.0、別worktree）で、本票のH02〜H05を定めないままPK01・PK03を動かした。この実行を参考の記録とし、H02〜H05を定めて再実行することが承認されたため、Statusの「隔離再現起動0」を改めた。H01〜H05の欄と固定順は変更していない。
 
 ## 1 承認票の対象と除外
 
