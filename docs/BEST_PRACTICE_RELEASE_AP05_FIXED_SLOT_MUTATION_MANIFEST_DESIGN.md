@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.9 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.10 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）は、書き換える位置・判定・時間枠を2026-11-22に承認し、生成スクリプトに加えたが未実施（§8）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.10のレビュー修正：レビュー修正の基準HEADは`0f4bdb9`（修正時のHEADは`0f4bdb9`）。§8のMT47の行で、SL12の後半のsessionに影響しないことを事実のように書いていたが、コードを読んだうえでの見込みのため、そう明記した。§6の「範囲」の行の「改めて承認を受けて別の系列で動かす」にも、§7の末尾と同じく承認先（§8）を添えた。§1〜§5、§7は変更していない。
 
 draft-0.9の決裁記録：記録時のHEADは`261f0b0`。2026-11-22、ユーザーが残りの4行（MT11、MT46〜MT48）の進め方を承認した。§8を加え、Statusと§7の末尾を更新した。§1〜§6は変更していない。
 
@@ -167,7 +169,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 
 | 項目 | 承認した内容 |
 |---|---|
-| 範囲 | 先に33行：MT01〜MT10、MT12、MT32〜MT45、MT49〜MT56。実行時のコードの書き換えの4行（MT11、MT46〜MT48）は、書き換える位置を固定してから、改めて承認を受けて別の系列で動かす。SAとND（SL18・SL19）の行MT13〜MT31は、検査器がないため範囲外 |
+| 範囲 | 先に33行：MT01〜MT10、MT12、MT32〜MT45、MT49〜MT56。実行時のコードの書き換えの4行（MT11、MT46〜MT48）は、書き換える位置を固定してから、改めて承認を受けて別の系列で動かす（位置と値は§8で承認）。SAとND（SL18・SL19）の行MT13〜MT31は、検査器がないため範囲外 |
 | 期待した理由の判定 | 検査器が `fail` で、期待した理由を含み、それ以外の理由が行ごとに事前に固定した許容一覧の中にある場合だけ「意図した失敗を検出」とする。許容一覧は、33行すべてで空とした（各変異が検査器の規則を1つだけ踏むように作った） |
 | 変異の作り方 | 生成スクリプト `tests/candidate/mutate.mjs`。各行の対象をパスと構文の位置で特定し、1か所に決まらなければ、その行は書き込まずに開始不可（`target_missing`／`target_not_unique`）。変異の前後のSHA-256を記録する |
 | 複製 | 行ごとに新しい複製を作り、変異を1つだけ入れ、判定の後に消す。変異の前後のmanifestと差分はHDDに保全する |
@@ -204,7 +206,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 |---|---|---|
 | MT11 | SL17、`synthetic_early_guard_missing` | 静的メソッド `prepareNewReviewComposition` の、許可するキーの条件 `(k !== 'signal' && k !== 'limits')` に `&& k !== 'synthetic_io'` を加え、`synthetic_io` だけを通す。ほかのキーやアクセサを拒否する動きは残る |
 | MT46 | SL12、`normal_stop_revoke_missing` | `stop()` の通常の側の `this.#runOwner.revoke(this.stopCode);` を消す。生成中の側の失効は残る |
-| MT47 | SL12、`normal_close_release_missing` | `#rollbackConstruction()` の `release('core', …)` を消す。`admission` の返却は残すので、SL12の後半で同じclientから作るsessionには影響しない |
+| MT47 | SL12、`normal_close_release_missing` | `#rollbackConstruction()` の `release('core', …)` を消す。`admission` の返却は残すので、SL12の後半で同じclientから作るsessionには影響しない見込み（コードを読んだうえでの見込みで、未確認） |
 | MT48 | SL12、`normal_time_origin_changed` | constructorの `this.startedAt = new Date().toISOString();` を、1時間前の時刻 `new Date(Date.now() - 3600000).toISOString()` に差し替える |
 
 生成スクリプト（`261f0b0`）に4行を `runtime` の群として加えた。書込みなしの照合で、固定した段階Aの候補について37行すべての対象がそれぞれ1か所に決まり、4行の変異を入れた後の `bounded-read.js` もJSとして読めることを確かめた。自己試験は56件すべて期待どおりだった（4行は、判定するslotが実際のsessionを要するため、意図した書き換えが1か所だけ入ることと、読めることを確かめる。拒否の例を3件加えた）。MT46は、stopで予算の停止と `controller.abort()` も動くため、SL12が失効の欠落を見分けられるかは動かすまで確かではない。PΔの残りの4行の実行は未実施。
