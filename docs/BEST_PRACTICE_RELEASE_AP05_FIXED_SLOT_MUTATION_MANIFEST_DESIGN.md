@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.7 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.8 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）は未実施。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.8のレビュー修正：レビュー修正の基準HEADは`72552da`（修正時のHEADは`72552da`）。§6の末尾の「PΔの実行は未実施」が、承認した時点の記述なのに今の状態とも読めたため、「この時点では」を添え、先の33行の結果の記録先（§7）を書き添えた。§1〜§5と§6のその他の記述、§7は変更していない。
 
 draft-0.7の決裁記録：記録時のHEADは`fbaed8a`。2026-11-22、ユーザーの指示でPΔの先の33行を段階Aの事前実行として動かした。§7に結果を加え、Statusと冒頭の文を改めた。§1〜§6は変更していない。
 
@@ -177,7 +179,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 - **MT40：** session classに、旧時刻runnerの未exportの本体 `#prepareCompositionIO` を1つ加える。
 - **MT51：** 本番依存 `saxes` の解決対象として、`node_modules/saxes/package.json` を1つ消す。
 
-生成スクリプトの書込みなしの照合（`plan`）で、固定した段階Aの候補（系列p2のroot）について、33行すべての対象がそれぞれ1か所に決まることを確かめた。合成パッケージによる自己試験（`tests/candidate/mutate-selftest.mjs`）は49件すべて期待どおりだった：変異のない場合の3件、33行（MT45は、合成のkernelでは値の検査が動かないため、期待した理由を含むことだけを確かめる）、対象がない・重複する場合の拒否8件、判定5件。PΔの実行は未実施。
+生成スクリプトの書込みなしの照合（`plan`）で、固定した段階Aの候補（系列p2のroot）について、33行すべての対象がそれぞれ1か所に決まることを確かめた。合成パッケージによる自己試験（`tests/candidate/mutate-selftest.mjs`）は49件すべて期待どおりだった：変異のない場合の3件、33行（MT45は、合成のkernelでは値の検査が動かないため、期待した理由を含むことだけを確かめる）、対象がない・重複する場合の拒否8件、判定5件。この時点では、PΔの実行は未実施（先の33行の結果は§7）。
 
 ## 7 段階AのPΔの結果（先の33行、2026-11-22）
 
