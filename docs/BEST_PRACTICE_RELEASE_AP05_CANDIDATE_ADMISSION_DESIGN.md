@@ -46,7 +46,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`7ad19c9`（�
 
 系列前の審査は入力指定と承認記録の照合まで。候補実体の読取・hash、先行保全の登録、領域確保は、許可された準備slot（SL01）の費用に含める。これらを無料の先行作業にせず、必要な先行保持と絶対時間枠を確保できなければSL01も起動0。未生成の成果物のdigestを先に要求する代わりに、その生成・照合手順と停止条件を事前に固定する。
 
-AP5-G01は[ED01〜07の候補仕様根拠・到達辺照合 draft-0.13](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、AP5-G02は[旧assertion・未代替保証・回復条件 draft-0.12](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)で行ごとに整理した。AP5-G03は[同一候補の固定項目と段階別pin draft-0.45](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、AP5-G04は[候補検証の隔離・起動条件・終了と保全 draft-0.35](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)で具体化した。いずれも未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9、G04§13）。SL22は段階Aでは動かさず、G01・G02を満たした後のAP05の候補検証の系列の最後で動かす（2026-11-22承認）。
+AP5-G01は[ED01〜07の候補仕様根拠・到達辺照合 draft-0.14](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、AP5-G02は[旧assertion・未代替保証・回復条件 draft-0.12](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)で行ごとに整理した。AP5-G03は[同一候補の固定項目と段階別pin draft-0.45](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、AP5-G04は[候補検証の隔離・起動条件・終了と保全 draft-0.35](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)で具体化した。いずれも未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9、G04§13）。SL22は段階Aでは動かさず、G01・G02を満たした後のAP05の候補検証の系列の最後で動かす（2026-11-22承認）。
 
 ## 2 段階別pin：その時点で揃えるもの
 

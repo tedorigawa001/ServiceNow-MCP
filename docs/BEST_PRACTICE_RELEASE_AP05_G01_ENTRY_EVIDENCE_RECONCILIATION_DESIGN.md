@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.13 / Date: 2026-11-20。
-Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。ED01〜05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.14 / Date: 2026-11-20。
+Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。ED01・03・04・05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.14の決裁記録：記録時のHEADは`4920825`。2026-11-22、ユーザーが、ED02の行を次の段階の候補 `e34bfd1` でsourceの静的照合により確かめることと、その範囲を承認したため、照合して§6を加え、Statusと§5の末尾の残る行の記述を改めた。§1〜§4と、§5の照合の結果は変更していない。
 
 draft-0.13の決裁記録：記録時のHEADは`35356d7`。2026-11-22、ユーザーの承認でSL12を直した検査器（`35356d7`）により、P+とP0、PΔの37行を事前実行として動かし直し、すべて合格・検出したため、今の状態を書いた箇所の「P+とP0……PΔも先の33行……残りの4行とSL22は起動0」を改めた。その他の記述は変更していない。
 
@@ -92,6 +94,33 @@ ED06の行の「未確認の到達辺」のうち、sourceで読める範囲は�
 
 2026-11-21のSL01〜SL04（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§6）で、配布層も確かめた。tarball（SHA-256 `505f4009b161…`、437エントリ）に `review-composition-fake-io` のJS・宣言・mapは含まれず（旧版の441エントリから4つ減った）、展開した `dist` のどのファイルにも、消した名前（`PreparedSummary`、`prepareCompositionIO`、`clearReleaseComparison`、`ReleaseInputProjection`、`pinCompositionFakeIO`、`synthetic_io`、`review-composition-fake-io`）は現れなかった。
 
-外部のPromise利用者への影響（Unknown）、元faultの残差とAP04の判断は、この照合では確かめていない。G01は未充足のまま（ED01〜05・07の行が残る。ED06の行の配布層は上記のとおり確認済み）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。
+外部のPromise利用者への影響（Unknown）、元faultの残差とAP04の判断は、この照合では確かめていない。G01は未充足のまま（ED01・03・04・05・07の行が残る。ED02の行は§6で照合済み。ED06の行の配布層は上記のとおり確認済み）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。
 
 2026-11-22の追記：候補 `7ea1102` では、`resolveRelease` が `matched` でPermitとportを作った直後に、同期的に `session.bindReviewReleaseSource` → `owner.bindSource` を呼ぶ。portが得られない場合や結合に失敗した場合は、`resolveRelease` は拒否され、Permitは呼出し元に返らない（`src/review/bounded-source.ts`、`src/servicenow/bounded-read.ts`）。このため、通常の入口では、結合のないPermitがmetadataの取得に届かない。ED06の負対照（`matched` のまま登録結合だけが欠けた状態）は、実行経路を差し替えない限り作れない。この照合を根拠の一つとして、ED06の処遇は2026-11-22に非提供案へ変更された。
+
+## 6 次の段階（`e34bfd1`）のED02の行：sourceの静的照合（2026-11-22）
+
+2026-11-22、ユーザーが、ED02の行を次の段階の候補でsourceの静的照合により確かめることと、その照合の範囲を承認した。照合の範囲は、§2のED02の行と、[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01・S06（SA側）の定義から、結果を見る前に決めたもの。対象は候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1aa223d5dedbecc29301c2a4543535a101`／tree `eee8771deb2567587018e3bd39f6231f9a10ba83`（段階Aの候補 `7ea1102` の上に、S01・S06のうちSAの部分だけを撤去したもの）。照合は、treeを `git grep`（単語として）で探し、該当箇所を読む方法で行い、手元のファイルは変えていない。比べるため、撤去の前の `7ea1102` も同じ方法で数えた（数は `src/` の行の数）。
+
+| 区分 | 照合した辺 | 結果（`7ea1102` → `e34bfd1`） |
+|---|---|---|
+| 切る辺C1（S01） | SAの取得口 `takeStatusAcceptanceProbe` のexport | 3 → 0 |
+| 切る辺C2（S01） | module上のslot `statusProbe` | 3 → 0 |
+| 切る辺C3（S01） | `static {}` の中のSAの登録の代入（`statusProbe=` を含む行。NDの代入は除く） | 2 → 0（撤去の前の2行は、登録の代入と、取得口の中の消去） |
+| 切る辺C4（S01） | private runner `#runStatusAcceptanceProbe` | 2 → 0 |
+| 切る辺C5（S01） | SA専用の `pinStatusProbeFake` と、SAの型 `StatusAcceptanceProbe`・`StatusAcceptanceSummary` | 2・3・2 → 0・0・0 |
+| 切る辺C6（S06） | 旧SA wrapper（`src/review/abort-scope-evidence-source-status-probe.ts`）と、そのexport `probeNewStatusAcceptance`、`src` からwrapperへのimportと再export | wrapperのファイルはあり → なし。`probeNewStatusAcceptance` は1 → 0。`src` からwrapperを指す参照は、どちらも0（wrapperは入口で、`src` のほかのmoduleからは参照されていなかった） |
+| 残す辺R1（K01） | 通常のconstructor（`bounded-read.ts` の311行目）、通常のfactory `createBoundedReadSession`、`close()`（516行目） | すべて残る（factoryは4行 → 4行） |
+| 残す辺R2（K04） | lifecycleの通常の `claimStatusBinding`（`review-evidence-lifecycle.ts` の定義と、sessionとworkflowからの呼出し） | 3行 → 3行で残る |
+| 残す辺R3（NDと共有） | NDの取得口 `takeNativeStatusCompositionProbe`、slot `nativeStatusProbe`、`static {}` の中のNDの代入、`#runNativeStatusProbe`、共有の `#probeStatusAcceptance` | NDの部品はすべて同じ数で残る（3・3・1・2）。`#probeStatusAcceptance` は3 → 2で、消えた1行はSAのrunnerからの呼出し。定義とNDのrunnerからの呼出しは残る |
+
+sourceでは決められない辺は、次の段階の事前実行の記録を参照した（どの系列もユーザーの照会で合格。[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§11・§12、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§17）。
+
+| 区分 | 辺 | 参照した記録 |
+|---|---|---|
+| D1 | 残る `bounded-read` の正常なload、namedとnamespaceの区別、別名・動的な辺、JS・宣言・map、休眠した登録・runner | SL18が段階 `B` で合格（e34bfd1のp1）。SAの9行はすべて検出（e34bfd1のpd2） |
+| D2 | 廃止wrapperのdeep解決（配布物にないこと） | e34bfd1のr1で、`dist` は段階Aより旧wrapperの4つ（JS・宣言・2つのmap）だけ少なく、tarball（437エントリ）にも含まれない。SL18の記録の `wrapper_deep_resolution` は `not_found` |
+
+§2の「H側にSA wrapper／旧試験を残す」は、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae`）に、旧wrapper（`src/review/abort-scope-evidence-source-status-probe.ts`）と旧試験（`tests/review/source-status-binding.test.ts`）が残っていることを、読むだけで確かめた。
+
+これで、ED02の行は、切る辺が消え、残す辺が残ることをsourceで確かめ、配布層と動的な辺は事前実行の記録で確かめた。G01は、ED01・03・04・05・07の行が残り、未充足のまま。ED03（ND、回復先行案）は、NDの撤去の段階まで残る。
