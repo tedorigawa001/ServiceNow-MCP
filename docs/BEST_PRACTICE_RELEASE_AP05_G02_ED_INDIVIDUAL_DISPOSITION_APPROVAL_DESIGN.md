@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.19 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.20 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.20のレビュー修正：レビュー修正の基準HEADは`56a87e6`（修正時のHEADは`56a87e6`）。§5の末尾のED06の項目1の表で、近い通常の対照を「別のsessionのPermitで取得へ進まない、close後に使えない」の2つで書き、「SL09の合格に含まれる」としていたが、この対照の定義（[経過記録](BEST_PRACTICE_RELEASE_AP05_G02_RELEASE_ADVANCE_AND_APPROVAL_HANDOFF.md)§3、ED06の処遇の変更の項目）は「別sourceのPermit・close後・失効後」の3つで、SL09の検査器は失効後を別に確かめていない。対応表を作るときに定義の3つ目と照らし合わせていなかった見落としのため、表の行に3つの条件と、失効後は段階Aでは未確認であることを書き、表の後にその扱いを加えた。Status、§1〜§4と、§5のその他の記述は変更していない。
 
 draft-0.19の決裁記録：記録時のHEADは`fec2dec`。2026-11-22、ユーザーが項目1の証拠の対応表（定義どおりの案）を承認したため、§5の末尾にED06の項目1の記入を加え、§5の表のED06の項目1の欄の「近い通常の対照（残りのP+で実装）」を、SL09の検査の中で実装済み（`2e0e51a`）と改め、§5の末尾の段落の未実施の記述を改めた。Status、§1〜§4と、§5の文案は変更していない。
 
@@ -132,7 +134,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 | 結合が `resolveRelease` の中で同期的に行われる | [G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5（静的な照合、slotなし） | 2026-11-21に照合済み | — | — |
 | SL09の正対照 | SL09 | 合格 | MT32（SL09） | 検出 |
 | SL17の入口での拒否 | SL17 | 合格 | MT11（SL17） | 検出 |
-| 近い通常の対照（別のsessionのPermitで取得へ進まない、close後に使えない） | SL09の検査の中の対照（`tests/candidate/sl09-normal-binding.mjs`） | SL09の合格に含まれる | — | — |
+| 近い通常の対照（別sourceのPermit・close後・失効後に取得へ進まない） | SL09の検査の中の対照（`tests/candidate/sl09-normal-binding.mjs`） | 別のsessionのPermitで取得へ進まないこと（metadataの要求が出ない）と、close後に同じPermitが `closed` で拒否されることは、SL09の合格に含まれる。失効後（closeを伴わない失効の後）に取得へ進まないことは、SL09では別に確かめておらず、段階Aでは未確認 | — | — |
 | PΔのguardの位置 | MT11（`prepareNewReviewComposition` の許可するキーの条件） | — | MT11（SL17） | 検出 |
 
-Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。
+近い通常の対照のうち失効後の条件は、closeの確認で代えず、AP05の候補検証までに確かめ方を決める残りとする。Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。
