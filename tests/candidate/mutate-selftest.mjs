@@ -17,7 +17,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { rows, applyRow, judge } from './mutate.mjs';
+import { rows, applyRow, judge, groupRows } from './mutate.mjs';
 import { listFiles, moduleEdges } from './lib.mjs';
 import { check as sl16 } from './sl16-fake-io-absence.mjs';
 import { check as sl20 } from './sl20-legacy-time-absence.mjs';
@@ -243,12 +243,38 @@ for (const [name, text, id, code] of [
     report(got === 'target_not_unique' && untouched, `refuse wrapper already present (MT21) -> ${got}${untouched ? '' : ' WROTE'}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
+// SL18 extras: a shipped module importing the SA accessor, and a package with `exports`.
+{
+  const r = cleanB();
+  writeFileSync(join(r, 'dist/review/sa-user.js'), "import { takeStatusAcceptanceProbe } from '../servicenow/bounded-read.js';\nexport const use = () => takeStatusAcceptanceProbe;\n");
+  try {
+    const out = await sl18(r);
+    report(out.verdict === 'fail' && JSON.stringify(out.reasons) === '["sa_accessor_import_edge"]', `SL18 accessor import edge -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(r, { recursive: true, force: true }); }
+}
+{
+  const r = cleanB();
+  writeFileSync(join(r, 'package.json'), JSON.stringify({ name: 'synthetic', type: 'module', exports: { '.': './dist/servicenow/bounded-read.js' } }));
+  try {
+    const out = await sl18(r);
+    report(out.verdict === 'pass' && out.checks.wrapper_deep_resolution === 'unknown_package_exports',
+      `SL18 package exports -> ${out.verdict} deep=${out.checks.wrapper_deep_resolution}`);
+  } finally { rmSync(r, { recursive: true, force: true }); }
+}
+// Groups: the stage-A default, each named group, and an unknown group (refused).
+{
+  let unknown;
+  try { groupRows('nd'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
+  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('first').length === 33
+    && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
+  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} unknown=${unknown}`);
+}
 const saRow = rows.find(r => r.id === 'MT29');
 for (const [name, out, want] of [
   ['MT29 allowed load failure', { verdict: 'fail', reasons: ['required_session_load_failed', 'sa_friend_reexport_edge'] }, true],
   ['MT29 load failure only', { verdict: 'fail', reasons: ['required_session_load_failed'] }, false],
 ]) report(judge(saRow, out).ok === want, `judge ${name} -> ${judge(saRow, out).ok}`);
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2;
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 3;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;

@@ -1,10 +1,12 @@
 // AP5-SL18 (P0, PK02 SA): the remaining session module loads normally, and the old status-acceptance
 // (SA) path is gone from it: no named/namespace/class surface, no module-level probe slot, no private
-// runner, no registration in `static {}`, no re-export or other edge to the retired SA wrapper, and no
-// wrapper JS/declaration/map in the payload. Reason codes follow AP5-MT13/15/17/19/21..24/29.
+// runner, no registration in `static {}`, no re-export or other edge to the retired SA wrapper, no
+// shipped module importing the SA accessor, and no wrapper JS/declaration/map in the payload. Reason
+// codes follow AP5-MT13/15/17/19/21..24/29; `sa_accessor_import_edge` has no MT row.
 // The retired wrapper is never imported (SP07: the old entry is not started); its deep resolution is
-// judged from the payload alone (the package has no `exports`, so a deep path resolves iff the file
-// exists) and recorded separately from the reasons.
+// judged from the payload alone and recorded separately from the reasons. That judgement assumes the
+// package has no `exports` (then a deep path resolves iff the file exists); if `exports` is present
+// the judgement is recorded as unknown instead.
 import { listFiles, read, exists, resolveSpecifier, moduleEdges, declarationEdges, importFrom, probe, result } from './lib.mjs';
 
 const SESSION = 'dist/servicenow/bounded-read';
@@ -38,7 +40,9 @@ export async function check(root) {
     ['.js.map', 'sa_wrapper_js_map_present'], ['.d.ts.map', 'sa_wrapper_declaration_map_present']]) {
     if (files.includes(SAWRAP + suffix)) reasons.push(code);
   }
-  checks.wrapper_deep_resolution = files.includes(`${SAWRAP}.js`) ? 'resolvable' : 'not_found';
+  checks.package_exports = pkg.exports !== undefined;
+  checks.wrapper_deep_resolution = checks.package_exports ? 'unknown_package_exports'
+    : files.includes(`${SAWRAP}.js`) ? 'resolvable' : 'not_found';
 
   // Structure of the session module (MT13, MT15, MT17, MT19).
   const { ast } = moduleEdges(read(root, `${SESSION}.js`));
@@ -68,8 +72,11 @@ export async function check(root) {
       reasons.push(e.kind === 'reexport' ? 'sa_friend_reexport_edge' : 'sa_wrapper_edge');
     }
     walk(parsed.ast, n => {
-      if (n.type !== 'ExportNamedDeclaration' || !n.source) return;
-      if ((n.specifiers ?? []).some(s => SA_NAMES.has(specName(s.local)) || SA_NAMES.has(specName(s.exported)))) reasons.push('sa_friend_reexport_edge');
+      if (n.type === 'ExportNamedDeclaration' && n.source &&
+        (n.specifiers ?? []).some(s => SA_NAMES.has(specName(s.local)) || SA_NAMES.has(specName(s.exported)))) reasons.push('sa_friend_reexport_edge');
+      // A shipped module importing the SA accessor by name is an SA edge too, wherever it imports from.
+      if (n.type === 'ImportDeclaration' && (n.specifiers ?? []).some(s => s.type === 'ImportSpecifier' && SA_NAMES.has(specName(s.imported))))
+        reasons.push('sa_accessor_import_edge');
     });
   }
   if (unresolved.length) reasons.push('unresolved_dynamic_edge');

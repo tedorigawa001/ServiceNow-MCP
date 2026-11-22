@@ -196,6 +196,14 @@ const ROWS = [
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
 const STAGE_A = new Set(['first', 'runtime']);
+const GROUPS = new Set(rows.map(r => r.group));
+
+/** Rows of one group, or of the stage-A groups when none is given. An unknown group is refused. */
+export function groupRows(group, { stageAByDefault = true } = {}) {
+  if (group === undefined) return stageAByDefault ? rows.filter(r => STAGE_A.has(r.group)) : rows;
+  if (!GROUPS.has(group)) fail('unknown_group', group);
+  return rows.filter(r => r.group === group);
+}
 
 /** Build (and unless dryRun, write) the single mutation of `id` into the copy at `root`. */
 export function applyRow(root, id, { dryRun = false } = {}) {
@@ -230,12 +238,12 @@ export function judge(row, out) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [cmd, root, id] = process.argv.slice(2);
+  const [cmd, root, arg] = process.argv.slice(2);
   const say = o => process.stdout.write(`${JSON.stringify(o)}\n`);
   try {
-    if (cmd === 'list') say(root ? rows.filter(r => r.group === root) : rows);
-    else if (cmd === 'plan') say(rows.filter(r => (id ? r.group === id : STAGE_A.has(r.group))).map(r => applyRow(root, r.id, { dryRun: true })));
-    else if (cmd === 'apply') say(applyRow(root, id));
+    if (cmd === 'list') say(groupRows(root, { stageAByDefault: false }));   // here `root` is the optional group
+    else if (cmd === 'plan') say(groupRows(arg).map(r => applyRow(root, r.id, { dryRun: true })));
+    else if (cmd === 'apply') say(applyRow(root, arg));
     else throw new Error('usage: list [group] | plan <root> [group] | apply <root> <MTxx>');
   } catch (e) { say({ error: e.code ?? 'error', message: String(e.message ?? e) }); process.exitCode = 2; }
 }
