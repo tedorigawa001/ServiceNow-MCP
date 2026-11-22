@@ -243,13 +243,18 @@ for (const [name, text, id, code] of [
     report(got === 'target_not_unique' && untouched, `refuse wrapper already present (MT21) -> ${got}${untouched ? '' : ' WROTE'}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
-// SL18 extras: a shipped module importing the SA accessor, and a package with `exports`.
-{
+// SL18 extras: a shipped module reaching the SA accessor (named import, namespace property, dynamic
+// import destructuring), and a package with `exports`.
+for (const [name, text] of [
+  ['named import', "import { takeStatusAcceptanceProbe } from '../servicenow/bounded-read.js';\nexport const use = () => takeStatusAcceptanceProbe;\n"],
+  ['namespace property', "import * as session from '../servicenow/bounded-read.js';\nexport const use = () => session.takeStatusAcceptanceProbe;\n"],
+  ['dynamic destructuring', "export const use = async () => { const { takeStatusAcceptanceProbe: take } = await import('../servicenow/bounded-read.js'); return take; };\n"],
+]) {
   const r = cleanB();
-  writeFileSync(join(r, 'dist/review/sa-user.js'), "import { takeStatusAcceptanceProbe } from '../servicenow/bounded-read.js';\nexport const use = () => takeStatusAcceptanceProbe;\n");
+  writeFileSync(join(r, 'dist/review/sa-user.js'), text);
   try {
     const out = await sl18(r);
-    report(out.verdict === 'fail' && JSON.stringify(out.reasons) === '["sa_accessor_import_edge"]', `SL18 accessor import edge -> ${out.verdict} ${out.reasons.join(',')}`);
+    report(out.verdict === 'fail' && JSON.stringify(out.reasons) === '["sa_accessor_import_edge"]', `SL18 accessor ${name} -> ${out.verdict} ${out.reasons.join(',')}`);
   } finally { rmSync(r, { recursive: true, force: true }); }
 }
 {
@@ -275,6 +280,6 @@ for (const [name, out, want] of [
   ['MT29 load failure only', { verdict: 'fail', reasons: ['required_session_load_failed'] }, false],
 ]) report(judge(saRow, out).ok === want, `judge ${name} -> ${judge(saRow, out).ok}`);
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 3;
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;

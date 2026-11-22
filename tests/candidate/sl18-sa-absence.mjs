@@ -74,8 +74,14 @@ export async function check(root) {
     walk(parsed.ast, n => {
       if (n.type === 'ExportNamedDeclaration' && n.source &&
         (n.specifiers ?? []).some(s => SA_NAMES.has(specName(s.local)) || SA_NAMES.has(specName(s.exported)))) reasons.push('sa_friend_reexport_edge');
-      // A shipped module importing the SA accessor by name is an SA edge too, wherever it imports from.
+      // A shipped module reaching the SA accessor by name is an SA edge too, wherever it comes from:
+      // a named import, a property read (for example on a namespace import), or a destructured
+      // binding (for example from a dynamic import).
       if (n.type === 'ImportDeclaration' && (n.specifiers ?? []).some(s => s.type === 'ImportSpecifier' && SA_NAMES.has(specName(s.imported))))
+        reasons.push('sa_accessor_import_edge');
+      if (n.type === 'MemberExpression' && SA_NAMES.has(n.computed ? (typeof n.property.value === 'string' ? n.property.value : undefined) : n.property.name))
+        reasons.push('sa_accessor_import_edge');
+      if (n.type === 'ObjectPattern' && n.properties.some(pr => pr.type === 'Property' && SA_NAMES.has(pr.computed ? pr.key.value : (pr.key.name ?? pr.key.value))))
         reasons.push('sa_accessor_import_edge');
     });
   }

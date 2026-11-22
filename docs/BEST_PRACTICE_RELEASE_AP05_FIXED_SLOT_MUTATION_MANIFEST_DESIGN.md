@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.13 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.14 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装した（§10、未実行）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.14のレビュー修正：レビュー修正の基準HEADは`f2f1784`（修正時のHEADは`f2f1784`）。SL18の `sa_accessor_import_edge` が名前を指定したimportだけを見ていたため、プロパティ参照と分割代入も捕まえるようにし、§10の検査と自己試験の欄を改めた。段階Aの候補で期待する5つの理由は変わらない。§1〜§9と、§10のその他の記述は変更していない。
 
 draft-0.13のレビュー修正：レビュー修正の基準HEADは`af2f545`（修正時のHEADは`2477136`）。`af2f545` のレビューの指摘を直した。SL18が、配布物の別のmoduleが取得口をimportする辺を見ていなかったため `sa_accessor_import_edge` を加え、deep解決の判定が前提とする `exports` の不在を記録するようにし、生成スクリプトの群の指定で知らない群を拒むようにした。§10の検査と自己試験の欄を改めた。段階Aの候補で期待する5つの理由は変わらない。§1〜§9と、§10のその他の記述は変更していない。
 
@@ -233,10 +235,10 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 
 | 項目 | 内容 |
 |---|---|
-| SL18の検査 | `tests/candidate/sl18-sa-absence.mjs`。§3のSL18の定義どおり、残るsessionのmoduleを正常にloadした上で、SAのnamed・namespace・classの口、module上の登録slot、専用runner、`static {}` の中の登録、旧wrapperへの再exportなどの辺、配布物の別のmoduleが取得口をimportする辺（`sa_accessor_import_edge`、MTの行はない）、wrapperのJS・宣言・mapの残留を確かめる。廃止wrapperはimportしない（SP07）。そのdeep解決は、`package.json` に `exports` がないことを前提に、配布物にファイルがあるかどうかだけで判定し、理由とは別に記録する。`exports` があるときは、判定できないと記録する |
+| SL18の検査 | `tests/candidate/sl18-sa-absence.mjs`。§3のSL18の定義どおり、残るsessionのmoduleを正常にloadした上で、SAのnamed・namespace・classの口、module上の登録slot、専用runner、`static {}` の中の登録、旧wrapperへの再exportなどの辺、配布物の別のmoduleが取得口に名前で届く辺（名前を指定したimport、namespace importなどからのプロパティ参照、動的importなどからの分割代入。`sa_accessor_import_edge`、MTの行はない）、wrapperのJS・宣言・mapの残留を確かめる。廃止wrapperはimportしない（SP07）。そのdeep解決は、`package.json` に `exports` がないことを前提に、配布物にファイルがあるかどうかだけで判定し、理由とは別に記録する。`exports` があるときは、判定できないと記録する |
 | SAの行 | MT13・MT15・MT17・MT19・MT21〜MT24・MT29の9行（生成スクリプトの群 `sa`）。SAを撤去した候補に、旧SAの部品を1つずつ戻す。MT19の登録は、呼ばれない関数の中の代入として入れ、moduleのloadは妨げない |
 | 許容一覧 | 8行は空。MT29は、配布物にない旧wrapperから再exportするので、sessionのmoduleがloadできなくなる。そのため、`required_session_load_failed` だけを許容一覧に入れた。この許容一覧は、どの行も動かす前に決めたもの |
 | NDの行 | MT14・MT16・MT18・MT20・MT25〜MT28・MT30・MT31は、この段階の範囲外 |
-| 自己試験 | `tests/candidate/mutate-selftest.mjs` を75件に広げ、すべて期待どおりだった（取得口をimportする辺、`exports` がある場合、群の指定の3件を含む）。SAを撤去した形の合成sessionではSL18が合格し、段階Aの形（SAが残る）の合成sessionでは、下の5つの理由で不合格になった。9行はどれもPΔの判定を満たした |
+| 自己試験 | `tests/candidate/mutate-selftest.mjs` を77件に広げ、すべて期待どおりだった（取得口に届く辺の3つの形、`exports` がある場合、群の指定を含む）。SAを撤去した形の合成sessionではSL18が合格し、段階Aの形（SAが残る）の合成sessionでは、下の5つの理由で不合格になった。9行はどれもPΔの判定を満たした |
 
 段階Aの候補（`7ea1102`、SAが残っている）に対してSL18を動かしたときに期待する理由は、動かす前に次の5つと決めた。`sa_named_declaration_present`、`sa_named_export_present`、`sa_private_runner_retained`、`sa_probe_registration_retained`、`sa_probe_slot_present`。SAのwrapperは段階Aの配布物にもないので（`package.json` の `files` で除外）、wrapperの理由は期待しない。この確認の実行、MT29の許容一覧、SAの撤去の範囲、次の段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
