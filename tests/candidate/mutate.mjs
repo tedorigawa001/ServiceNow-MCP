@@ -5,7 +5,7 @@
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list [first|runtime|sa]
+//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd]
 //   node tests/candidate/mutate.mjs plan  <root> [group]  (locate the targets, write nothing;
 //                                                          default: the stage-A groups first+runtime)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
@@ -18,6 +18,7 @@ import { moduleEdges } from './lib.mjs';
 const SESSION = 'dist/servicenow/bounded-read';
 const FAKE = 'dist/servicenow/review-composition-fake-io';
 const SAWRAP = 'dist/review/abort-scope-evidence-source-status-probe';
+const NDROOT = 'dist/review/abort-scope-evidence-native-diagnostic';
 const WORKER = 'dist/review/review-worker.js';
 const LIFECYCLE = 'dist/servicenow/review-evidence-lifecycle.js';
 const MAP_TAIL = '\n//# sourceMappingURL=';
@@ -141,6 +142,27 @@ const ROWS = [
   ['MT29', 'SL18', 'sa_friend_reexport_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
     "export { probeNewStatusAcceptance } from '../review/abort-scope-evidence-source-status-probe.js';", w)], 'sa',
     ['required_session_load_failed']],
+  // ND rows of the ND stage (group 'nd'): each adds one piece of the retired ND path to a candidate from
+  // which ND has been removed. The registration (MT20) is a never-called closure so the module still
+  // loads; the dynamic edge (MT30) is never called; the type reference (MT31) is in the declaration only.
+  ['MT14', 'SL19', 'nd_named_export_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    'export function takeNativeStatusCompositionProbe() { return undefined; }', w)], 'nd'],
+  ['MT16', 'SL19', 'nd_probe_slot_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t, 'let nativeStatusProbe;', w)], 'nd'],
+  ['MT18', 'SL19', 'nd_private_runner_retained', ['edit', `${SESSION}.js`, (t, w) => {
+    const { cls } = sessionMember(t, null, w);
+    const at = cls.body.end - 1;
+    return t.slice(0, at) + '    static async #runNativeStatusProbe() { }\n' + t.slice(at);
+  }], 'nd'],
+  ['MT20', 'SL19', 'nd_probe_registration_retained', ['edit', `${SESSION}.js`, (t, w) =>
+    intoStaticBlock(t, 'void (() => { nativeStatusProbe = undefined; });', w)], 'nd'],
+  ['MT25', 'SL19', 'nd_wrapper_js_present', ['add', `${NDROOT}.js`, 'export {};\n'], 'nd'],
+  ['MT26', 'SL19', 'nd_wrapper_declaration_present', ['add', `${NDROOT}.d.ts`, 'export {};\n'], 'nd'],
+  ['MT27', 'SL19', 'nd_wrapper_js_map_present', ['add', `${NDROOT}.js.map`, neutralMap], 'nd'],
+  ['MT28', 'SL19', 'nd_wrapper_declaration_map_present', ['add', `${NDROOT}.d.ts.map`, neutralMap], 'nd'],
+  ['MT30', 'SL19', 'nd_friend_dynamic_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "export const mutationLoadNative = () => import('../review/abort-scope-evidence-native-diagnostic.js');", w)], 'nd'],
+  ['MT31', 'SL19', 'nd_friend_type_edge', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
+    "declare type MutationNativeInput = import('../review/abort-scope-evidence-native-diagnostic.js').NativeInput;", w)], 'nd'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -190,9 +212,10 @@ const ROWS = [
 /**
  * Rows in manifest order. `group` is 'first' for the 33 rows of the first stage-A series, 'runtime'
  * for MT11 and MT46..MT48 (one position in the compiled session), and 'sa' for the nine SL18 rows of
- * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA. `allow` lists the extra
- * reasons the row may carry besides `expect`; it is fixed before the run. It is empty for every row
- * except MT29 (see above). The ND rows (MT14/16/18/20/25..28/30/31) are out of scope.
+ * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA, and 'nd' for the ten SL19
+ * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND. `allow` lists the
+ * extra reasons the row may carry besides `expect`; it is fixed before the run. It is empty for every row
+ * except MT29 (see above).
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
 const STAGE_A = new Set(['first', 'runtime']);

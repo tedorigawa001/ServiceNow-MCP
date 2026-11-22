@@ -12,6 +12,10 @@
 // which SA has been removed (one `static {}` block with the remaining ND registration): the clean
 // copy must pass SL18, a copy that still has the stage-A SA pieces must fail with exactly the five
 // reasons expected on the stage-A candidate, and every SA row must pass the PΔ judgement exactly.
+// The ten ND rows (group 'nd', SL19) run on a third synthetic session shaped like a candidate from which
+// SA and ND have been removed (one `static {}` block with a remaining unrelated registration): the clean
+// copy must pass SL19, the session of the SA-only stage (ND and the shared driver probe still present) must
+// fail with exactly the seven reasons expected on that candidate, and every ND row must pass the judgement.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
@@ -27,6 +31,7 @@ import { check as sl09 } from './sl09-normal-binding.mjs';
 import { sl11 } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { check as sl18 } from './sl18-sa-absence.mjs';
+import { check as sl19 } from './sl19-nd-absence.mjs';
 
 const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
   'release-time-owner', 'release-time-handoff'];
@@ -269,10 +274,10 @@ for (const [name, text] of [
 // Groups: the stage-A default, each named group, and an unknown group (refused).
 {
   let unknown;
-  try { groupRows('nd'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
-  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('first').length === 33
+  try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
+  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
-  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} unknown=${unknown}`);
+  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} unknown=${unknown}`);
 }
 const saRow = rows.find(r => r.id === 'MT29');
 for (const [name, out, want] of [
@@ -280,6 +285,54 @@ for (const [name, out, want] of [
   ['MT29 load failure only', { verdict: 'fail', reasons: ['required_session_load_failed'] }, false],
 ]) report(judge(saRow, out).ok === want, `judge ${name} -> ${judge(saRow, out).ok}`);
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5;
+// ND rows (SL19) on a session without SA and ND.
+const SESSION_C_JS = SESSION_JS
+  .replace('export class BoundedReadSession {', 'let sourceConstructionClaim = () => false;\nexport function claimPrivateCompositionSource() { return sourceConstructionClaim(); }\nexport class BoundedReadSession {')
+  .replace('    #close() { this.#rollbackConstruction(); }\n}', '    #close() { this.#rollbackConstruction(); }\n    static {\n        sourceConstructionClaim = () => true;\n    }\n}');
+const SESSION_ND_JS = SESSION_B_JS.replace('    static async #runNativeStatusProbe() { }', '    static async #runNativeStatusProbe() { }\n    async #probeStatusAcceptance() { }');
+const SESSION_ND_DTS = SESSION_DTS.replace('export { pinReviewReleaseConfig };',
+  'export type NativeStatusProbeScope = { readonly binding: object };\nexport declare function takeNativeStatusCompositionProbe(): unknown;\nexport { pinReviewReleaseConfig };');
+const EXPECTED_SA_ONLY_SL19 = ['nd_driver_probe_retained', 'nd_driver_type_present', 'nd_named_declaration_present', 'nd_named_export_present',
+  'nd_private_runner_retained', 'nd_probe_registration_retained', 'nd_probe_slot_present'];
+const cleanC = () => { const r = clean(); writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), SESSION_C_JS); return r; };
+{
+  const r = cleanC();
+  try { const out = await sl19(r); report(out.verdict === 'pass', `SL19 clean (no SA, no ND) -> ${out.verdict} ${out.reasons.join(',')}`); }
+  finally { rmSync(r, { recursive: true, force: true }); }
+}
+{
+  const r = clean();
+  writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), SESSION_ND_JS);
+  writeFileSync(join(r, 'dist/servicenow/bounded-read.d.ts'), SESSION_ND_DTS);
+  try {
+    const out = await sl19(r);
+    report(out.verdict === 'fail' && JSON.stringify(out.reasons) === JSON.stringify(EXPECTED_SA_ONLY_SL19), `SL19 SA-only-stage shape -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(r, { recursive: true, force: true }); }
+}
+for (const row of rows.filter(r => r.group === 'nd')) {
+  const root = cleanC();
+  try {
+    const before = snapshot(root);
+    const rec = applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const out = await sl19(root);
+    const j = judge(row, out);
+    report(diff.length === 1 && diff[0] === row.path && j.ok,
+      `SL19 ${row.id} ${rec.op} ${row.path} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}${diff.length !== 1 ? ` diff=${diff}` : ''}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+{
+  const root = cleanC();
+  try {
+    writeFileSync(join(root, 'dist/review/abort-scope-evidence-native-diagnostic.js'), 'export {};\n');
+    const before = snapshot(root);
+    let got;
+    try { applyRow(root, 'MT25'); got = 'applied'; } catch (e) { got = e.code; }
+    const untouched = changed(before, snapshot(root)).length === 0;
+    report(got === 'target_not_unique' && untouched, `refuse ND root already present (MT25) -> ${got}${untouched ? '' : ' WROTE'}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;
