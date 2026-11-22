@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.14 / Date: 2026-11-20。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.15 / Date: 2026-11-20。
 Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。ED01・03・04・05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.15のレビュー修正：レビュー修正の基準HEADは`3d38f2f`（修正時のHEADは`3d38f2f`）。§6の表のC1は、欄が「export」なのに、撤去の前の3行には旧wrapperの中のimportと呼出しの2行を含んでいたため、内訳を書き添えた。§1〜§5と、§6のその他の記述は変更していない。
 
 draft-0.14の決裁記録：記録時のHEADは`4920825`。2026-11-22、ユーザーが、ED02の行を次の段階の候補 `e34bfd1` でsourceの静的照合により確かめることと、その範囲を承認したため、照合して§6を加え、Statusと§5の末尾の残る行の記述を改めた。§1〜§4と、§5の照合の結果は変更していない。
 
@@ -104,7 +106,7 @@ ED06の行の「未確認の到達辺」のうち、sourceで読める範囲は�
 
 | 区分 | 照合した辺 | 結果（`7ea1102` → `e34bfd1`） |
 |---|---|---|
-| 切る辺C1（S01） | SAの取得口 `takeStatusAcceptanceProbe` のexport | 3 → 0 |
+| 切る辺C1（S01） | SAの取得口 `takeStatusAcceptanceProbe` のexport | 3 → 0（撤去の前は、`bounded-read.ts` の定義1行と、旧wrapperの中のimportと呼出しの2行） |
 | 切る辺C2（S01） | module上のslot `statusProbe` | 3 → 0 |
 | 切る辺C3（S01） | `static {}` の中のSAの登録の代入（`statusProbe=` を含む行。NDの代入は除く） | 2 → 0（撤去の前の2行は、登録の代入と、取得口の中の消去） |
 | 切る辺C4（S01） | private runner `#runStatusAcceptanceProbe` | 2 → 0 |
