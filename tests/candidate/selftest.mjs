@@ -12,6 +12,10 @@ import { sl05 } from './sl05-sl08-pk01.mjs';
 import { sl11, ownerRevokedAtStop } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { rmSync as rm } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { check as sl10 } from './sl10-ap03-options.mjs';
+import { check as sl17 } from './sl17-entry-rejection.mjs';
 
 const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
   'release-time-owner', 'release-time-handoff'];
@@ -119,5 +123,21 @@ for (const [name, status, want] of stopCases) {
   if (!ok) failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} SL12 MT46 owner-at-stop ${name} -> ${ownerRevokedAtStop(status)}`);
 }
-console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length} cases ok`);
+// Stage B: run.mjs accepts it and records it; the stage-dependent slots refuse it before reading.
+const RUN = fileURLToPath(new URL('./run.mjs', import.meta.url));
+const empty = mkdtempSync(join(tmpdir(), 'candidate-stage-b-'));
+const stageCases = [];
+try {
+  const r = spawnSync(process.execPath, [RUN, 'SL18', empty, 'B'], { encoding: 'utf8' });
+  let out = {}; try { out = JSON.parse(r.stdout.trim()); } catch {}
+  stageCases.push(['run.mjs SL18 stage B accepted and recorded', r.status === 1 && out.stage === 'B' && out.slot === 'SL18']);
+  const u = spawnSync(process.execPath, [RUN, 'SL18', empty, 'C'], { encoding: 'utf8' });
+  stageCases.push(['run.mjs unknown stage refused', u.status === 2 && /A\|B\|full/.test(u.stderr)]);
+  for (const [name, fn] of [['SL10', sl10], ['SL17', sl17]]) {
+    let refused = false; try { await fn(empty, { stage: 'B' }); } catch (e) { refused = /explicit stage: A or full/.test(String(e?.message)); }
+    stageCases.push([`${name} refuses stage B`, refused]);
+  }
+} finally { rm(empty, { recursive: true, force: true }); }
+for (const [name, ok] of stageCases) { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} stage ${name}`); }
+console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + stageCases.length} cases ok`);
 process.exitCode = failed ? 1 : 0;

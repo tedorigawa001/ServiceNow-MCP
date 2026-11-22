@@ -1,8 +1,11 @@
 // Entry for the AP05 candidate-side checks. Development-only; not collected by vitest (no `.test.`
 // in the name) and not shipped. Usage:
-//   node tests/candidate/run.mjs <SL05..SL18|SL20|SL21> <extracted package root> <A|full>
+//   node tests/candidate/run.mjs <SL05..SL18|SL20|SL21> <extracted package root> <A|B|full>
 // stage (required, so a full candidate is never checked with stage-A scope by accident):
-//   A = AP02 stage A, ED06 units only; full = all AP02 units applied.
+//   A = AP02 stage A, ED06 units only; B = stage A plus the SA part of S01/S06 (ND kept);
+//   full = all AP02 units applied. The record carries the stage that was passed. Slots whose
+//   checks depend on the stage (SL10, SL17) accept only A or full and refuse B, so they cannot
+//   be run on a stage-B candidate by accident.
 // Prints one JSON result. Exit 0 = pass, 1 = fail (reasons listed), 2 = usage or checker error.
 import { resolve } from 'node:path';
 
@@ -26,8 +29,8 @@ const SLOTS = {
 };
 
 const [slot, rootArg, stage] = process.argv.slice(2);
-if (!SLOTS[slot] || !rootArg || !['A', 'full'].includes(stage)) {
-  process.stderr.write(`usage: node tests/candidate/run.mjs <${Object.keys(SLOTS).join('|')}> <package root> <A|full>\n`);
+if (!SLOTS[slot] || !rootArg || !['A', 'B', 'full'].includes(stage)) {
+  process.stderr.write(`usage: node tests/candidate/run.mjs <${Object.keys(SLOTS).join('|')}> <package root> <A|B|full>\n`);
   process.exit(2);
 }
 // Write the one result line, wait for it to be flushed, then exit explicitly: candidate timers (for
