@@ -4,7 +4,7 @@ import { types } from 'node:util';
 import type { ServiceNowConfig } from './types.js';
 import { pinReviewReleaseConfig } from './review-release-config.js';
 import { registerReviewEvidenceSession, type ReviewRunBudgetLease } from './review-evidence-lifecycle.js';
-import {BoundedUpdateSetSource,parseBoundedSourceInput,type CompositionSourceConstruction,type StatusAcceptanceDraft} from '../review/bounded-source.js';
+import {BoundedUpdateSetSource,parseBoundedSourceInput,type CompositionSourceConstruction} from '../review/bounded-source.js';
 import {createCanonicalReviewBudget,CanonicalBudgetError} from './review-canonical-budget.js';
 import {createConstructionState,normalizeConstructionReason as constructionCode,type ConstructionPublicCode,type ConstructionStage,type ConstructionResource,type ConstructionDiagnostic} from './review-kernel/construction-state.js';
 
@@ -63,22 +63,6 @@ function pinDataObject(raw: unknown, keys: Set<string>): Record<string, unknown>
 let sourceConstructionClaim:(session:unknown,key:object,source:BoundedUpdateSetSource)=>boolean=()=>false;
 /** Immutable ESM friend function: boolean consumption only, never a registration or mutable-port getter. */
 export function claimPrivateCompositionSource(session:unknown,key:object,source:BoundedUpdateSetSource){return sourceConstructionClaim(session,key,source);}
-type StatusObservation=Readonly<{purpose:'release';status:403|404;cleanup:'cancelled'|'no_body'|'unconfirmed'}>;
-type StatusProbeFake=Readonly<{parent():Uint8Array;observe(signal:AbortSignal):Promise<StatusObservation>;dispose():void}>;
-/** Fresh closed-gate fake composition only. Identities below are opaque aliases, never raw session/core/source ports. */
-export type NativeStatusProbeScope=Readonly<{binding:object;deadline_ms:number;budget:Readonly<{read():{remaining_ms:number}}>;
-  check(binding:object):ReadFailureCode|null;accept(binding:object,value:unknown):ReadFailureCode|null;stop(code:ReadFailureCode):void}>;
-type NativeStatusDriver=Readonly<{parent():Uint8Array;begin(scope:NativeStatusProbeScope):void;
-  run(window:Readonly<{purpose:'release';ordinal:1;window_origin_ms:number;cleanup_floor_ms:number}>):Promise<void>;
-  stop(code:ReadFailureCode):void;close():Promise<void>;dispose():void}>;
-export type NativeStatusCompositionResult=Readonly<{ok:boolean;code:ReadFailureCode|null;fake_io:true;draft:StatusAcceptanceDraft|null;consumptions:number;
-  accepted_before_close:boolean;binding:Readonly<{same_core:boolean;same_source:boolean}>;run_diagnostic:Readonly<{internal:string|null;public:ReadFailureCode|null}>;constructor_diagnostic:ConstructionDiagnostic|null;budget:Readonly<{requests:number;received_bytes:number;payload_bytes:number}>;cleanup:'closed';reserved:0}>;
-type NativeStatusProbe=(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{driver:unknown})=>Promise<NativeStatusCompositionResult>;
-let nativeStatusProbe:NativeStatusProbe|undefined;
-/** One-shot development friend; it can only create a fresh fake run with network fixed to throw. */
-export function takeNativeStatusCompositionProbe():NativeStatusProbe{
-  const probe=nativeStatusProbe;nativeStatusProbe=undefined;if(!probe)throw new BoundedReadError('internal_review_error');return probe;
-}
 
 export class BoundedReadSession {
   readonly #construction=createConstructionShell();
@@ -128,105 +112,6 @@ export class BoundedReadSession {
   }
   constructionStatus(){return this.#construction.copy();}
 
-  static async #runNativeStatusProbe(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{driver:unknown}):Promise<NativeStatusCompositionResult>{
-    let session:BoundedReadSession|undefined,driver:NativeStatusDriver|undefined,value:(StatusAcceptanceDraft&{consumptions:1})|undefined;
-    let code:ReadFailureCode|null=null;
-    let construction:ConstructionDiagnostic|null=null;
-    const progress={bound:false,consumptions:0};let runDiagnostic:NativeStatusCompositionResult['run_diagnostic']=Object.freeze({internal:null,public:null});
-    try{
-      const fields=pinDataObject(options,new Set(['signal','limits','driver']));
-      const methods=pinDataObject(fields.driver,new Set(['parent','begin','run','stop','close','dispose']));
-      if(Object.keys(methods).length!==6||Object.values(methods).some(f=>typeof f!=='function'||types.isProxy(f)))throw new BoundedReadError('invalid_input');
-      driver=Object.freeze(Object.fromEntries(Object.entries(methods).map(([k,f])=>[k,(...args:unknown[])=>Reflect.apply(f as (...a:unknown[])=>unknown,fields.driver,args)]))) as NativeStatusDriver;
-      const signal=fields.signal as AbortSignal|undefined;
-      if(signal!==undefined){if(types.isProxy(signal)||Object.getPrototypeOf(signal)!==AbortSignal.prototype||['aborted','addEventListener','removeEventListener'].some(k=>Object.hasOwn(signal,k)))throw new BoundedReadError('invalid_input');Reflect.apply(Object.getOwnPropertyDescriptor(AbortSignal.prototype,'aborted')!.get!,signal,[]);}
-      const pinned=pinDataObject(snapshot,snapshotKeys),fixed=Object.freeze({...pinned,oauth:Object.freeze(pinDataObject(pinned.oauth,oauthKeys))}) as unknown as ReadSnapshot;
-      if(fixed.authMode!=='per-user')throw new BoundedReadError('invalid_input');
-      const parsed=parseBoundedSourceInput(input);
-      const created=BoundedReadSession.create(fixed,{signal,limits:fields.limits as BoundedReadOptions['limits'],fetch:()=>{throw new BoundedReadError('internal_review_error');}});
-      construction=created.construction;
-      if(!created.ok){if(construction?.primary)runDiagnostic=Object.freeze({internal:construction.primary.code,public:created.code});throw new BoundedReadError(created.code);}
-      session=created.session;
-      value=await session.#probeStatusAcceptance(parsed,driver,progress);session.#checkComposition();
-    }catch(error){code=error instanceof BoundedReadError?error.code:session?'internal_review_error':'invalid_input';session?.stop(code);driver?.stop(code);}
-    finally{try{await driver?.close();}catch{code??='internal_review_error';session?.stop(code);}finally{try{driver?.dispose();}catch{code??='internal_review_error';}finally{if(session){runDiagnostic=Object.freeze({internal:session.#runOwner.failure()??null,public:session.#budget.view.failure()});session.#close();construction=session.#construction.copy();}}}}
-    return Object.freeze({ok:code===null,code,fake_io:true,draft:code===null?value??null:null,consumptions:progress.consumptions,
-      accepted_before_close:code===null&&value!==undefined,binding:Object.freeze({same_core:progress.bound,same_source:progress.bound}),run_diagnostic:runDiagnostic,constructor_diagnostic:construction,
-      budget:Object.freeze(session?.stats()??{requests:0,received_bytes:0,payload_bytes:0}),cleanup:'closed',reserved:0});
-  }
-
-  async #probeStatusAcceptance(input:ReturnType<typeof parseBoundedSourceInput>,fake:StatusProbeFake|NativeStatusDriver,progress?:{bound:boolean;consumptions:number}){
-    const native='begin' in fake?fake:undefined;
-    const key=Object.freeze({});this.#compositionKey=key;
-    let consumer:Parameters<CompositionSourceConstruction['capture']>[0]|undefined,consumptions=0;
-    const parents=new WeakMap<object,unknown>();
-    type Receipt={source:BoundedUpdateSetSource;snapshot:ReadSnapshot;lease:ReviewRunBudgetLease;core:ReturnType<typeof createCanonicalReviewBudget>;attempt:object;window:Readonly<{floor:number}>;value:Readonly<{purpose:'release';status:403|404;cleanup:'cancelled'|'no_body'|'unconfirmed'}>};
-    const terminals=new WeakMap<object,Receipt>();let terminal:object|undefined,activeFloor:number|undefined;
-    const guard=()=>{
-      if(this.#compositionKey!==key)throw new BoundedReadError(this.stopCode??'closed');this.#checkComposition();
-      if(activeFloor!==undefined&&this.#runLease.read().remaining_ms<=activeFloor)throw new BoundedReadError('upstream_unavailable');
-    };
-    const rejectStatus=(code:'invalid_state'|'evidence_binding_mismatch'):never=>{
-      this.#runOwner.revoke(code);this.#syncRunFailure();throw new BoundedReadError(this.stopCode??'internal_review_error');
-    };
-    const scope=this.#openComposition(input,{key,check:guard,
-      take:(ack,purpose)=>{const value=parents.get(ack);parents.delete(ack);guard();if(purpose!=='parent'||value===undefined)throw new BoundedReadError('internal_review_error');return value;},
-      takeStatus:t=>{
-        const value=terminals.get(t);if(terminal)terminals.delete(terminal);const own=terminal;terminal=undefined;
-        guard();
-        if(!value||t!==own||value.source!==scope.source||value.snapshot!==this.#snapshot||value.lease!==this.#runLease||value.core!==this.#budget||value.attempt!==attempt)return rejectStatus('evidence_binding_mismatch');
-        const checked=scope.statusBinding.inspect(scope.handle,this.#snapshot,this.#runLease,scope.source);guard();
-        if(!checked.ok||checked.value.ready_generation!==1)throw new BoundedReadError('internal_review_error');
-        if(this.#runLease.read().remaining_ms<=value.window.floor)throw new BoundedReadError('upstream_unavailable');
-        consumptions++;if(progress)progress.consumptions=consumptions;return value.value;
-      },rejectStatus,capture:c=>{if(consumer)throw new BoundedReadError('internal_review_error');consumer=c;}});
-    const attempt=Object.freeze({});
-    this.#compositionRevoke=()=>{this.#compositionKey=undefined;if(terminal)terminals.delete(terminal);terminal=undefined;consumer?.revoke();native?.stop(this.stopCode??'closed');};
-    try{
-      guard();if(!consumer||this.#compositionSource!==scope.source)throw new BoundedReadError('internal_review_error');
-      if(progress)progress.bound=true;
-      const nativeBinding=Object.freeze({});let nativeDraft:StatusAcceptanceDraft|undefined,nativeRunning=false;
-      const checked=()=>{guard();if(this.#compositionSource!==scope.source)throw new BoundedReadError('internal_review_error');
-        const r=scope.statusBinding.inspect(scope.handle,this.#snapshot,this.#runLease,scope.source);guard();if(!r.ok||r.value.ready_generation!==1)throw new BoundedReadError('internal_review_error');};
-      const reject=(error:unknown):ReadFailureCode=>{const c=error instanceof BoundedReadError?error.code:'internal_review_error';this.stop(c);return this.stopCode??c;};
-      native?.begin(Object.freeze({binding:nativeBinding,deadline_ms:this.limits.deadlineMs,budget:Object.freeze({read:()=>({remaining_ms:this.#runLease.read().remaining_ms})}),
-        check:(binding:object)=>{try{if(binding!==nativeBinding)rejectStatus('evidence_binding_mismatch');checked();return null;}catch(e){return reject(e);}},
-        accept:(binding:object,raw:unknown)=>{try{
-          if(binding!==nativeBinding)rejectStatus('evidence_binding_mismatch');checked();if(!nativeRunning||nativeDraft)rejectStatus('invalid_state');
-          const v=pinDataObject(raw,new Set(['purpose','status','cleanup']));
-          if(v.purpose!=='release'||(v.status!==403&&v.status!==404)||!['cancelled','no_body'].includes(v.cleanup as string))throw new BoundedReadError('invalid_response');
-          terminal=Object.freeze({});terminals.set(terminal,{source:scope.source,snapshot:this.#snapshot,lease:this.#runLease,core:this.#budget,attempt,window:{floor:activeFloor!},value:v as StatusObservation});
-          nativeDraft=consumer!.status(terminal);checked();return null;
-        }catch(e){return reject(e);}},
-        // A native floor stop is the attempt window, not the run deadline: classify it like the SA-02 floor check.
-        stop:(code:ReadFailureCode)=>this.stop(code==='deadline_exceeded'&&this.#runLease.read().remaining_ms>0?'upstream_unavailable':code)}));
-      scope.accounting.reserve();guard();
-      // Ready can only fail after a run stop or misuse; this probe performs no authentication to blame.
-      if(!this.#runOwner.markReady(this.#snapshot,this.#runLease)){this.#syncRunFailure();throw new BoundedReadError(this.stopCode??'internal_review_error');}
-      if(native)checked();
-      scope.accounting.dispatch(this.reserveMs);const bytes=fake.parent();scope.accounting.chunk(bytes.byteLength);
-      if(bytes.byteLength>this.limits.responseBytes)throw new BoundedReadError('receive_budget_exceeded');
-      let parent:unknown;try{parent=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new BoundedReadError('invalid_response');}
-      const parentAck=Object.freeze({});parents.set(parentAck,parent);consumer.parent(parentAck);guard();
-      const window=Object.freeze({floor:Math.max(this.reserveMs,this.#runLease.read().remaining_ms-10000)});
-      activeFloor=window.floor;
-      scope.accounting.dispatch(window.floor);
-      let value:StatusObservation|undefined;
-      if(native){nativeRunning=true;try{await this.guarded(native.run(Object.freeze({purpose:'release',ordinal:1,window_origin_ms:this.#runLease.read().remaining_ms,cleanup_floor_ms:window.floor})),this.controller.signal);}finally{nativeRunning=false;}}
-      else value=await this.guarded((fake as StatusProbeFake).observe(this.controller.signal),this.controller.signal);guard();
-      if(this.#runLease.read().remaining_ms<=window.floor)throw new BoundedReadError('upstream_unavailable');
-      let draft:StatusAcceptanceDraft;
-      if(native){if(!nativeDraft)throw new BoundedReadError('internal_review_error');draft=nativeDraft;}
-      else{if(!value||value.cleanup==='unconfirmed')throw new BoundedReadError('internal_review_error');
-        terminal=Object.freeze({});terminals.set(terminal,{source:scope.source,snapshot:this.#snapshot,lease:this.#runLease,core:this.#budget,attempt,window,value});draft=consumer.status(terminal);}guard();
-      if(consumptions!==1)throw new BoundedReadError('internal_review_error');
-      const result=Object.freeze({...draft,accepted_before_close:true as const,consumptions:1 as const,ready_generation:1 as const,budget:this.#budget.view.stats()});
-      guard();return result;
-    }catch(error){
-      const code=error instanceof BoundedReadError?error.code:'internal_review_error';this.stop(code);throw new BoundedReadError(this.stopCode??code);
-    }finally{this.#compositionKey=undefined;if(terminal)terminals.delete(terminal);terminal=undefined;consumer?.revoke();scope.accounting.release();this.#compositionRevoke=undefined;}
-  }
-
   /** Fixed synchronous preparation; only the two allowed own data options are used. */
   static prepareNewReviewComposition(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions={}):ConstructorSummary{
     let session:BoundedReadSession|undefined;
@@ -258,7 +143,6 @@ export class BoundedReadSession {
   }
 
   static {
-    nativeStatusProbe=(snapshot,input,options)=>BoundedReadSession.#runNativeStatusProbe(snapshot,input,options);
     sourceConstructionClaim=(session:unknown,key:object,source:BoundedUpdateSetSource):boolean=>{
     if(!key||typeof key!=='object'||!session||typeof session!=='object'||types.isProxy(session)||!(#compositionKey in session)||!session.#compositionKey||session.#compositionKey!==key||session.#compositionSource||!session.#compositionStarted||session.disposed||session.#stopPropagated)return false;
     session.#compositionSource=source;return true;
