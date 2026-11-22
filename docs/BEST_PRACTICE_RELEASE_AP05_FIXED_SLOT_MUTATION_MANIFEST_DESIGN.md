@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.21 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.22 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.22の決裁記録：記録時のHEADは`0abe856`。2026-11-23、SAだけの段階の候補に対するSL19の確認（系列s19）の結果を、§11の末尾に加え、見出しの「未実行」を外した。§1〜§10と、§11のその他の記述は変更していない。
 
 draft-0.21の決裁記録：記録時のHEADは`1d18fa8`。2026-11-22、ユーザーがSL19の検査器とNDの10行の範囲を承認したため、§11を加えた。Status、§1〜§10は変更していない。
 
@@ -261,7 +263,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 
 2026-11-22、次の段階の候補 `e34bfd1` に対して、SAの9行を系列pd2で動かし、9行すべてで意図した失敗を検出した（SL18、段階 `B`。MT29は許容一覧の `required_session_load_failed` を含む）。最初の系列pd1は、HDDの読み書きが遅くMT24の判定が枠を超えて止まったため、結果を持ち越さずに動かし直した（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§12、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§17）。pd2の照会は、同日にユーザーが行い、合格と判断した（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§12）。
 
-## 11 NDの段階のNDの10行とSL19（2026-11-22承認、未実行）
+## 11 NDの段階のNDの10行とSL19（2026-11-22承認）
 
 2026-11-22、ユーザーが、NDの段階（ED03）の最初の作業として、SL19の検査器とNDの変異の10行を作ることと、SL19の範囲を承認した（[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§5）。範囲は、SL18と同じ形に、native driverの専用辺の確かめを加えたもの（§3のSL19の定義「native driverの専用辺」と、[ED03の回復の受入れ](BEST_PRACTICE_RELEASE_AP05_G02_ED03_ND30_RECOVERY_ACCEPTANCE_DESIGN.md)のP0の行「native driver・bridge・型の辺」から、結果を見る前に決めた）。検査器と生成スクリプトは `1d18fa8` で実装した。
 
@@ -272,4 +274,4 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 | 許容一覧 | 10行とも空 |
 | 自己試験 | `tests/candidate/mutate-selftest.mjs` を90件に広げ、すべて期待どおりだった。SAとNDを撤去した形の合成sessionではSL19が合格し、SAだけの段階の形（NDと共有のdriverのmethodが残る）の合成sessionでは、下の7つの理由で不合格になった。10行はどれもPΔの判定を満たした |
 
-SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動かしたときに期待する理由は、動かす前に次の7つと決めた。`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_named_declaration_present`、`nd_named_export_present`、`nd_private_runner_retained`、`nd_probe_registration_retained`、`nd_probe_slot_present`。旧ND rootは配布物にない（`package.json` の `files` で除外）ので、wrapperの理由は期待しない。この確認の実行、NDの撤去の範囲、NDの段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
+SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動かしたときに期待する理由は、動かす前に次の7つと決めた。`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_named_declaration_present`、`nd_named_export_present`、`nd_private_runner_retained`、`nd_probe_registration_retained`、`nd_probe_slot_present`。旧ND rootは配布物にない（`package.json` の `files` で除外）ので、wrapperの理由は期待しない。この確認は、2026-11-22に承認を受け（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§18）、2026-11-23に系列s19で動かし、SL19は動かす前に決めた7つの理由ちょうどで不合格になった（照会は未実施）。NDの撤去の範囲、NDの段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
