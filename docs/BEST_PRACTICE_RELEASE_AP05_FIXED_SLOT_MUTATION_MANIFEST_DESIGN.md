@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.3 / Date: 2026-11-19。
-Status: **設計案のみ。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.4 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。PΔは未実施。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.4の決裁記録：記録時のHEADは`f933326`。2026-11-22、ユーザーが段階AのPΔの進め方を承認した（範囲は先に33行、期待した理由は行ごとの許容一覧で判定、変異は生成スクリプトで作る、段階Aの事前実行）。§6を加え、Statusを今の状態に改めた。§1〜§5の各SL／MT／SP／SR行・判定は変更していない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`28f574c`（修正時のHEADは`d4b0941`）。§4末尾に操作site・失敗prefix設計への参照段落を追加し、§5の参照数をdraft-0.3時点の11に更新した。各SL／MT／SP／SR行・判定は変更していない。
 
@@ -147,3 +149,25 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 ## 5 静的確認
 
 基準`9d9033a`で、bounded-read.tsの `takeStatusAcceptanceProbe`／`takeNativeStatusCompositionProbe`、module上の `statusProbe`／`nativeStatusProbe`（85・89行）と `static {}` 内の登録代入（339〜341行）、`#runStatusAcceptanceProbe`／`#runNativeStatusProbe`、`ReleaseInputProjection`、変異対象（FAKE／SESSION／SAWRAP、native-diagnostic、review-canonical-budget、source-values、release-time-handoff／owner、review-worker、review-evidence-lifecycle、dev-worker-bootstrap）の元srcの存在、PK04（package-worker）の本番依存3件（acorn／saxes／zod）・`registerPreparedFixtureSource`・dev-worker-bootstrap除外の検査、欠落対照がP+ slot、混入対照がP0 slotに結ぶこと、SP行と費目台帳L01〜11・SL22と `R4〜R7` の対応を静的に照合した。本書のID92行（SL22／MT56／SP6／SR8、SL・MTは欠番なし）が他文書のIDと衝突しないこと、表4・ローカル参照11（draft-0.3時点。`9d9033a`時点の9に費目・上界設計と操作site設計への各1件を加えたもの）・明示anchor0、参照先・表列数・末尾改行・差分空白を確認した。製品・試験・設定の差分はなく、実行・build／pack・変異・process／保全操作は行っていない。
+
+## 6 段階AのPΔ（2026-11-22承認）
+
+2026-11-22、ユーザーが段階A（`7ea1102`）のPΔについて、次の方針を承認した。位置づけはP+とP0と同じ段階Aの事前実行で、G01・G02は未充足のまま。AP05の候補検証の入場ではない。
+
+| 項目 | 承認した内容 |
+|---|---|
+| 範囲 | 先に33行：MT01〜MT10、MT12、MT32〜MT45、MT49〜MT56。実行時のコードの書き換えの4行（MT11、MT46〜MT48）は、書き換える位置を固定してから、改めて承認を受けて別の系列で動かす。SAとND（SL18・SL19）の行MT13〜MT31は、検査器がないため範囲外 |
+| 期待した理由の判定 | 検査器が `fail` で、期待した理由を含み、それ以外の理由が行ごとに事前に固定した許容一覧の中にある場合だけ「意図した失敗を検出」とする。許容一覧は、33行すべてで空とした（各変異が検査器の規則を1つだけ踏むように作った） |
+| 変異の作り方 | 生成スクリプト `tests/candidate/mutate.mjs`。各行の対象をパスと構文の位置で特定し、1か所に決まらなければ、その行は書き込まずに開始不可（`target_missing`／`target_not_unique`）。変異の前後のSHA-256を記録する |
+| 複製 | 行ごとに新しい複製を作り、変異を1つだけ入れ、判定の後に消す。変異の前後のmanifestと差分はHDDに保全する |
+| 時間枠 | [G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§10 |
+
+§3の各行の記述のうち、段階Aの候補に合わせて、次のように具体化した。
+
+- **既存の構文がない行は、追加で表す。** 段階Aの `bounded-read.js` には、再exportと動的importがない。このため、MT07（再export）、MT08（動的参照）、MT06とMT37（別名）、MT38・MT39は、該当する構文を1つ加える形にした。既存の静的importがあるMT05と、`.d.ts` のMT09は、既存の `./review-release-config.js` への参照を1つだけ書き換える。
+- **mapの埋込みsource（MT10、MT42、MT43）：** 段階Aのmapは `sourcesContent` を持たないため、唯一のsourceに対応する埋込みsourceを1つ加える。
+- **MT33：** constructorの先頭に、旧観測のメンバー `releaseObservation` への代入を1つ置く。フィールドの宣言は加えないため、`legacy_time_runner_retained` は出ない。
+- **MT40：** session classに、旧時刻runnerの未exportの本体 `#prepareCompositionIO` を1つ加える。
+- **MT51：** 本番依存 `saxes` の解決対象として、`node_modules/saxes/package.json` を1つ消す。
+
+生成スクリプトの書込みなしの照合（`plan`）で、固定した段階Aの候補（系列p2のroot）について、33行すべての対象がそれぞれ1か所に決まることを確かめた。合成パッケージによる自己試験（`tests/candidate/mutate-selftest.mjs`）は49件すべて期待どおりだった：変異のない場合の3件、33行（MT45は、合成のkernelでは値の検査が動かないため、期待した理由を含むことだけを確かめる）、対象がない・重複する場合の拒否8件、判定5件。PΔの実行は未実施。
