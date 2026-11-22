@@ -1,7 +1,9 @@
 # AP05 G04：候補検証の隔離・起動条件・終了と保全
 
-Version: release-ap05-g04-execution-custody-draft-0.19 / Date: 2026-11-20。
+Version: release-ap05-g04-execution-custody-draft-0.20 / Date: 2026-11-20。
 Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：時間枠は[費目・上界設計](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_COST_UPPER_BOUND_DESIGN.md)の形で旧試験の実測を根拠に示す。隔離と観測は旧試験のH02〜H05の方式（Docker、network none、専用のPID名前空間と外側のobserver）をSL01〜SL22に広げる。保全はHDDで、責任の持ち主はユーザー。数値（`B_obs`・各`W_i`・`R_cleanup`）と観測・保全の値も2026-11-21に承認（§6）。SL01〜SL04は2026-11-21にこの値で実行した（§7）。P+とP0は2026-11-22に、段階Aの事前実行として§8の値で動かし、15本すべて合格した（§9）。PΔは、段階Aの事前実行として§10の値で2026-11-22に先の33行を動かし、33行すべてで意図した失敗を検出した（§11）。残りの4行も§12の値で動かした。最初の系列pd2はMT46で止まり、SL12を直した検査器で、P+とP0（§8の値）、PΔの33行（§10）と4行（§12）を動かし直して、すべて合格・検出した（§13）。SL22は段階Aでは動かさず、AP05の候補検証の系列に回す（2026-11-22承認、§14）。ユーザーによる照会は、2026-11-22に§15の進め方で行い、ユーザーが合格と判断した（§13）。G04は未充足。候補の指定は`7ea1102`（G03）、tarballのdigestは固定済み。** 静的照合基準 `17c0521` は文書の読取りに限り、製品候補ではない。AP05の候補検証の実行は未承認（P+とP0は事前実行）。別の担当による照会は、方法を承認済み（§8）で、2026-11-22に行った（§13・§15）。
+
+draft-0.20の決裁記録：記録時のHEADは`8a00460`。2026-11-22、ユーザーが段階Aの候補に対するSL18の確認（系列・時間枠・期待する結果・封印・照会）を承認したため、§16を加えた。Status、§1〜§15は変更していない。
 
 draft-0.19のレビュー修正：レビュー修正の基準HEADは`ac9a0d8`（修正時のHEADは`ac9a0d8`）。draft-0.18の注記の「本文は変更していない」は、Statusを変えたことと紛らわしかったため、「§1〜§15は変更していない」と改めた。Statusと§1〜§15は変更していない。
 
@@ -237,3 +239,17 @@ cd /Volumes/HD/ServiceNow-MCP-ed06-ap02/candidate-7ea1102/20261122-pd4 && shasum
 cd /Volumes/HD/ServiceNow-MCP-ed06-ap02/candidate-7ea1102/20261122-p4 && jq . sl12/result.json && jq '.rows.SL12' count.json && grep SL12 timeline.txt
 cd /Volumes/HD/ServiceNow-MCP-ed06-ap02/candidate-7ea1102/20261122-pd4 && jq . mt46-chk/result.json && jq '.rows[] | select(.id == "MT46")' count.json && jq . mt46.diff.json && grep MT46 timeline.txt
 ```
+
+## 16 段階Aの候補に対するSL18の確認（2026-11-22承認）
+
+2026-11-22、ユーザーが次の進め方を承認した。目的は、次の段階の候補を作る前に、実際の段階Aの候補（`7ea1102`、SAが残る）でSL18がSAの残りを見分けることを確かめること（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。位置づけはこれまでと同じ段階Aの事前実行で、G01・G02は未充足、AP05の候補検証の入場ではない。
+
+| 項目 | 承認した内容 |
+|---|---|
+| 系列 | SL18だけの新しい系列。r3の固定物（tarball・展開物・本番用の依存）を入口で照合し、p4と同じ形で作業用の複製を作る。検査器は `8a00460`（SL18と、その後の修正を含む）。隔離・観測・保全は§6と同じ |
+| 時間枠 | SL18の `W_i` は1分、`B_obs` は10分、`R_cleanup` は5分（R1〜R7の割当ては§6と同じ）。検査器の依存の準備（`npm ci`）は、これまでと同じく上限200秒 |
+| 期待する結果 | 判定は `fail` で、理由は次の5つちょうど：`sa_named_declaration_present`、`sa_named_export_present`、`sa_private_runner_retained`、`sa_probe_registration_retained`、`sa_probe_slot_present`。動かす前に決めたもので、結果を見てから変えない。違ったら、そこで止めて報告する |
+| 記録と封印 | 系列の記録は、これまでと同じくHDDの `candidate-7ea1102/` の下の系列のフォルダに置く。`SHA256SUMS` は、スクリプトが最後に作り、`SHA256SUMS` で始まるファイルを一覧から除く（p3・p4・pd1・pd3・pd4の `SHA256SUMS.tmp` の行の原因を除いた） |
+| 照会 | §15と同じ形。ハッシュの照合、`count.json` の要約、SL18の原記録（`result.json`、`timeline.txt`）と `count.json` の突き合わせ |
+
+実行の前に、Nodeイメージのdigestを指定した照会が「No such image」になったため、ユーザーの許可を得て同じdigestで `pull` した。表示は「up to date」で、digestの一致を確かめた（p2の前と同じ現れ方）。系列は未実行。
