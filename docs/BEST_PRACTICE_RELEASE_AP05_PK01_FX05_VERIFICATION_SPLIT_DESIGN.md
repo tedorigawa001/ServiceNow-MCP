@@ -1,7 +1,9 @@
 # AP05：PK01／FX05の旧試験・候補配布物の正対照／不在検査
 
-Version: release-ap05-pk01-fx05-verification-split-draft-0.5 / Date: 2026-11-19。
+Version: release-ap05-pk01-fx05-verification-split-draft-0.6 / Date: 2026-11-19。
 Status: **試験分離の設計案。旧fake I/Oの同梱を前提とした旧保証（U3）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§6に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。旧試験の移行・変更・撤去は未承認。** 静的基準HEADは`5f2a053`。[PK01の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX05](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS03／05、K01／04を接続する。先行AP03の採用記録・未コミット差分は保持し、候補検査の基準に採るrevisionは別途固定する。PK02／03・FX03／04／06と旧ND単体UN62は対象外。
+
+draft-0.6の決裁記録：記録時のHEADは`fec2dec`。2026-11-22、ユーザーが項目1の証拠の対応表を承認したため、§6に項目1の記入（段階Aの事前実行の結果）を加え、項目1の欄から参照した。§1〜§5と、§6の項目2〜4は変更していない。
 
 draft-0.5の決裁記録：記録時のHEADは`b88c104`。2026-11-22、ユーザーがU3の非提供案の4項目の方針を承認した。§6に記入し、Statusを更新した。H・P・Nの各検査の設計は変更していない。
 
@@ -60,9 +62,23 @@ Hは旧revisionのソース・build・旧fixtureの組を記録する区分。�
 
 | 項目 | 内容 |
 |---|---|
-| 1 通常経路から切り離せることの説明 | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、本書のP01〜P03（canonicalの会計、session、typed dispatch）とN01〜N04（SL16など） |
+| 1 通常経路から切り離せることの説明 | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、本書のP01〜P03（canonicalの会計、session、typed dispatch）とN01〜N04（SL16など）。記入は下の表（段階Aの事前実行の結果） |
 | 2 責任の持ち主 | 役割：canonical会計の持ち主、旧PK01の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
 | 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く。文案は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5（ED02・ED06・U2・U3の共通） |
 | 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 |
 
 前提：公開済みのリリースのソース（タグ v1.15.1、v1.16.0、v1.16.1、v1.16.2）には、SAの取得口 `takeStatusAcceptanceProbe`、`synthetic_io`、`review-composition-fake-io` のどれも入っていない。外部から触れた可能性があるのは、開発branchのファイルを誤って含み非推奨にした1.16.1のtarballだけで、それも `exports` の指定がないために内部のパスを直接importした場合に限る。外部利用の実態はUnknownのまま。
+
+### 項目1の記入（2026-11-22、段階Aの事前実行）
+
+段階Aの事前実行の結果（候補 `7ea1102`、検査器 `35356d7`、P+とP0は系列p4、PΔは系列pd3・pd4。2026-11-22にユーザーの照会で合格、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§13・§15、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§9）。G01・G02は未充足で、AP05の候補検証の入場ではない。slotの「合格」はp4で `pass`、PΔの「検出」は、判定が `fail` で理由が期待した1つだけ（許容一覧は空）だったことを指す（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§9）。証拠の行とslot・PΔの行の対応は、2026-11-22にユーザーが、試験分離の文書・slot表・検査器の定義から結果を見る前に決めたものを承認した。処遇の確定は、AP05の候補検証の結果で、個別再審査として行う。
+
+| 証拠の行 | 対応するslot | 結果 | 対応するPΔの行 | 結果 |
+|---|---|---|---|---|
+| P01 canonicalの会計 | SL05 | 合格 | — | — |
+| P02 canonical session | SL06、SL08 | どちらも合格 | — | — |
+| P03 typed dispatchと通常source・Permit | SL07、SL09 | どちらも合格 | — | — |
+| N01 fake I/Oのファイル | SL16 | 合格 | MT01〜MT04（SL16） | 4行とも検出 |
+| N02 到達辺 | SL16 | 合格 | MT05〜MT10（SL16） | 6行とも検出 |
+| N03 禁止入力 | SL17 | 合格 | MT11（SL17） | 検出 |
+| N04 必要なkernel | SL05 | 合格 | MT12（SL05） | 検出 |

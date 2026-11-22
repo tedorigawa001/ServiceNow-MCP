@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.18 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.19 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.19の決裁記録：記録時のHEADは`fec2dec`。2026-11-22、ユーザーが項目1の証拠の対応表（定義どおりの案）を承認したため、§5の末尾にED06の項目1の記入を加え、§5の表のED06の項目1の欄の「近い通常の対照（残りのP+で実装）」を、SL09の検査の中で実装済み（`2e0e51a`）と改め、§5の末尾の段落の未実施の記述を改めた。Status、§1〜§4と、§5の文案は変更していない。
 
 draft-0.18の決裁記録：記録時のHEADは`4089ae3`。2026-11-22、ユーザーがED06・U2・U3の項目1の書き方（段階Aの事前実行の結果で書き、処遇の確定はAP05の候補検証の後）を承認したため、§5の末尾に記録した。Status、§1〜§4と、§5の表・文案は変更していない。
 
@@ -99,7 +101,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 | 項目 | ED02／SA-26 | ED06／ACK-36 |
 |---|---|---|
-| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（残りのP+で実装）、PΔのguardの位置 |
+| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（SL09の検査の中で実装、`2e0e51a`）、PΔのguardの位置。記入は§5の末尾（段階Aの事前実行の結果） |
 | 2 責任の持ち主 | 役割：SAのslotとwrapperの持ち主、配布審査。人としての責任の持ち主はユーザー（担当はほかにいない）。 | 役割：session・source・Permit・port・登録readyの持ち主、AP04の結果差の担当、旧fixture（H）の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
 | 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く（下の文案）。版の番号は公開の判断（AP06）で決める | 同左。ED06の結果差（後段のPromise拒否から、入口の同期の `invalid_input` へ）を書く |
 | 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 | 同左 |
@@ -119,4 +121,18 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 この文案は、公開の判断（AP06）のときに見直して使う。`package.json` に `exports` を足して内部のパスを閉じる案は、影響がこの4件より広いため、AP06で別に審査する。
 
-2026-11-22、ユーザーが項目1の書き方を承認した。項目1（通常経路から切り離せることの説明）のうち、ED06・U2・U3の3件は、段階Aの事前実行の結果（系列p4・pd3・pd4。2026-11-22にユーザーの照会で合格、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§13）で書く。説明には、事前実行に基づくことを明記する。処遇の確定（個別再審査）は、G01・G02を満たした後のAP05の候補検証の結果で行う。書く前に、各件の証拠の行（ED06の5つ、U2のP01〜P04とN01〜N03、U3のP01〜P03とN01〜N04）とslot・PΔの行の対応を、slot表・試験分離の文書・検査器の定義だけから決め、ユーザーの承認を受ける。結果を見てから対応を選ぶことはしない。対応表と、ED06・U2・U3の項目1の記入は未実施（U2は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8、U3は[PK01／FX05の試験分離](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)§6に書く）。
+2026-11-22、ユーザーが項目1の書き方を承認した。項目1（通常経路から切り離せることの説明）のうち、ED06・U2・U3の3件は、段階Aの事前実行の結果（系列p4・pd3・pd4。2026-11-22にユーザーの照会で合格、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§13）で書く。説明には、事前実行に基づくことを明記する。処遇の確定（個別再審査）は、G01・G02を満たした後のAP05の候補検証の結果で行う。書く前に、各件の証拠の行（ED06の5つ、U2のP01〜P04とN01〜N03、U3のP01〜P03とN01〜N04）とslot・PΔの行の対応を、slot表・試験分離の文書・検査器の定義だけから決め、ユーザーの承認を受ける。結果を見てから対応を選ぶことはしない。対応表は同日に承認し、項目1を記入した（ED06は下の表、U2は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8、U3は[PK01／FX05の試験分離](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)§6）。
+
+### ED06の項目1の記入（2026-11-22、段階Aの事前実行）
+
+段階Aの事前実行の結果（候補 `7ea1102`、検査器 `35356d7`、P+とP0は系列p4、PΔは系列pd3・pd4。2026-11-22にユーザーの照会で合格、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§13・§15、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§9）。G01・G02は未充足で、AP05の候補検証の入場ではない。slotの「合格」はp4で `pass`、PΔの「検出」は、判定が `fail` で理由が期待した1つだけ（許容一覧は空）だったことを指す（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§9）。証拠の行とslot・PΔの行の対応は、2026-11-22にユーザーが、試験分離の文書・slot表・検査器の定義から結果を見る前に決めたものを承認した。処遇の確定は、AP05の候補検証の結果で、個別再審査として行う。
+
+| 証拠 | 対応するもの | 結果 | 対応するPΔの行 | 結果 |
+|---|---|---|---|---|
+| 結合が `resolveRelease` の中で同期的に行われる | [G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5（静的な照合、slotなし） | 2026-11-21に照合済み | — | — |
+| SL09の正対照 | SL09 | 合格 | MT32（SL09） | 検出 |
+| SL17の入口での拒否 | SL17 | 合格 | MT11（SL17） | 検出 |
+| 近い通常の対照（別のsessionのPermitで取得へ進まない、close後に使えない） | SL09の検査の中の対照（`tests/candidate/sl09-normal-binding.mjs`） | SL09の合格に含まれる | — | — |
+| PΔのguardの位置 | MT11（`prepareNewReviewComposition` の許可するキーの条件） | — | MT11（SL17） | 検出 |
+
+Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。

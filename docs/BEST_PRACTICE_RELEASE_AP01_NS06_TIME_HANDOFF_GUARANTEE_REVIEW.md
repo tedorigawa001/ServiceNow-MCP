@@ -1,7 +1,9 @@
 # AP01 NS06：同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビュー
 
-Version: release-ap01-ns06-time-handoff-guarantee-draft-0.4 / Date: 2026-11-19。
+Version: release-ap01-ns06-time-handoff-guarantee-draft-0.5 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）で、処遇の確定は個別再審査まで行わない。NS06の保証低下の受容は未承認。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.5の決裁記録：記録時のHEADは`fec2dec`。2026-11-22、ユーザーが項目1の証拠の対応表を承認したため、§8に項目1の記入（段階Aの事前実行の結果）を加え、項目1の欄のN03のslotを定義どおりSL11・SL12に改めた。§1〜§7と、§8の項目2〜4は変更していない。
 
 draft-0.4の決裁記録：記録時のHEADは`b88c104`。2026-11-22、ユーザーがU2の非提供案の4項目の方針を承認した。§8に記入し、Statusを更新した。旧TH対応・未代替残差・将来条件は変更していない。
 
@@ -108,9 +110,25 @@ NS01〜05の同constructor・core・ready／同bytes・ack／一度消費・失�
 
 | 項目 | 内容 |
 |---|---|
-| 1 通常経路から切り離せることの説明 | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、[PK03／FX06の試験分離](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)のP01〜P04（値kernel、通常準備、通常の実行と停止、禁止入力）とN01〜N03（SL20） |
+| 1 通常経路から切り離せることの説明 | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、[PK03／FX06の試験分離](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)のP01〜P04（値kernel、通常準備、通常の実行と停止、禁止入力）とN01〜N03（N01・N02はSL20、N03はSL11・SL12）。記入は下の表（段階Aの事前実行の結果） |
 | 2 責任の持ち主 | 役割：sessionの時刻と観測の持ち主、AP01のNS06の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
 | 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く。文案は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5（ED02・ED06・U2・U3の共通） |
 | 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 |
 
 前提：公開済みのリリースのソース（タグ v1.15.1、v1.16.0、v1.16.1、v1.16.2）には、SAの取得口 `takeStatusAcceptanceProbe`、`synthetic_io`、`review-composition-fake-io` のどれも入っていない。外部から触れた可能性があるのは、開発branchのファイルを誤って含み非推奨にした1.16.1のtarballだけで、それも `exports` の指定がないために内部のパスを直接importした場合に限る。外部利用の実態はUnknownのまま。
+
+### 項目1の記入（2026-11-22、段階Aの事前実行）
+
+段階Aの事前実行の結果（候補 `7ea1102`、検査器 `35356d7`、P+とP0は系列p4、PΔは系列pd3・pd4。2026-11-22にユーザーの照会で合格、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§13・§15、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§9）。G01・G02は未充足で、AP05の候補検証の入場ではない。slotの「合格」はp4で `pass`、PΔの「検出」は、判定が `fail` で理由が期待した1つだけ（許容一覧は空）だったことを指す（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§9）。証拠の行とslot・PΔの行の対応は、2026-11-22にユーザーが、試験分離の文書・slot表・検査器の定義から結果を見る前に決めたものを承認した。処遇の確定は、AP05の候補検証の結果で、個別再審査として行う。
+
+| 証拠の行 | 対応するslot | 結果 | 対応するPΔの行 | 結果 |
+|---|---|---|---|---|
+| P01 純粋kernel | SL11 | 合格 | — | — |
+| P02 通常準備 | SL08 | 合格 | — | — |
+| P03 通常実行と停止 | SL12 | 合格。stopの直後にrun ownerが失効し（`stopped`、主な理由 `cancelled`、通信は `revoked`）、closeの後の資源は使ったものがすべて返却済み | — | — |
+| P04 禁止入力と通常成功 | SL17、SL10 | どちらも合格 | MT11（SL17） | 検出 |
+| N01 実行辺 | SL20 | 合格 | MT33〜MT40（SL20） | 8行とも検出 |
+| N02 配布層 | SL20 | 合格 | MT41〜MT43（SL20） | 3行とも検出 |
+| N03 保持側の欠落 | SL11、SL12 | どちらも合格 | MT44・MT45（SL11）、MT46〜MT48（SL12） | 5行とも検出 |
+
+以前はN01〜N03をまとめて「（SL20）」と書いていたが、[PK03／FX06の試験分離](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)のN03の定義（必要なmoduleの欠落、通常のstop・closeの削除、時刻の差替え）に当たるのはSL11・SL12のため、上の項目1の欄を改めた。

@@ -108,7 +108,7 @@ AP01が将来個別承認されても、AP02の撤去、AP03の入力／返却�
 
 ## 12 NS06の個別レビュー（draft-0.7）
 
-[同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビューdraft-0.4](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)にTH01〜06の6台帳variantを対応付けた。同acceptedの一度消費、正常source解放とrun失効、選択3点のsync／queued取消と全post-O同期sweep、固定discard・私有診断を分ける。finally全解放sectionの継続はrollback救済と区別した未確認責務として残し、合成worker issuerの値保証を実session／job・実終了への接続と数えない。編集は本追記・版更新と別紙MDだけで、旧分類・試験結果とNS01〜05のレビューは維持。保証低下・旧試験削除・friend撤去・設定変更・公開は未承認、各閉鎖条件・Unknown・調査保留も維持する。
+[同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビューdraft-0.5](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)にTH01〜06の6台帳variantを対応付けた。同acceptedの一度消費、正常source解放とrun失効、選択3点のsync／queued取消と全post-O同期sweep、固定discard・私有診断を分ける。finally全解放sectionの継続はrollback救済と区別した未確認責務として残し、合成worker issuerの値保証を実session／job・実終了への接続と数えない。編集は本追記・版更新と別紙MDだけで、旧分類・試験結果とNS01〜05のレビューは維持。保証低下・旧試験削除・friend撤去・設定変更・公開は未承認、各閉鎖条件・Unknown・調査保留も維持する。
 
 ## 13 個別承認用の残差台帳（draft-0.8）
 
