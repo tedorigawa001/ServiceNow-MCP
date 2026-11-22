@@ -41,6 +41,8 @@ function clean() {
   put('dist/review/review-worker.js', "import { parentPort } from 'node:worker_threads';\nimport * as a from 'acorn';\nexport { parentPort, a };\n");
   put('dist/servicenow/review-evidence-lifecycle.js', 'export function registerReviewEvidenceSession() {}\n');
   put('node_modules/acorn/package.json', JSON.stringify({ name: 'acorn' }));
+  // Attached dependencies are not payload: a CommonJS file with a top-level return must not be parsed.
+  put('node_modules/acorn/test/cjs-shim.js', "'use strict';\nif (typeof Symbol !== 'function') { return; }\nmodule.exports = 1;\n");
   return { root, put };
 }
 

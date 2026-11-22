@@ -12,11 +12,17 @@ const require = createRequire(import.meta.url);
 export const acorn = require('acorn');
 export const ts = require('typescript');
 
-/** Package-relative POSIX paths of every regular file under root. */
+/**
+ * Package-relative POSIX paths of every regular file of the shipped payload under root.
+ * The top-level `node_modules/` is not payload: the runner attaches the pinned production
+ * dependencies there so the runtime slots can load the package, and the tarball list and its
+ * pre-pin check already show that the package itself ships no `node_modules/`.
+ */
 export function listFiles(root) {
   const out = [];
   const walk = dir => {
     for (const name of readdirSync(dir)) {
+      if (dir === root && name === 'node_modules') continue;
       const full = join(dir, name);
       const st = lstatSync(full);
       if (st.isDirectory()) walk(full);
