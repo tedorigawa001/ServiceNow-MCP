@@ -1,6 +1,9 @@
-// Self-test for the static candidate checks (SL16, SL20, SL21) on small synthetic packages.
-// It never touches a real candidate. For each static AP5-MT row in scope it builds a fresh copy
-// of a clean synthetic package, applies exactly one mutation, and expects that row's reason code.
+// Self-test for the candidate checks on small synthetic packages. It never touches a real candidate.
+//  - Static checks (SL16, SL20, SL21) and the presence guards of SL05, SL11 and SL13: for each AP5-MT
+//    row in scope it builds a fresh copy of a clean synthetic package, applies exactly one mutation,
+//    and expects that row's reason code.
+//  - SL12: the owner-at-stop judgement used for MT46 (ownerRevokedAtStop) on fixed status values.
+//  - Stage argument: run.mjs accepts A|B|full and records the stage; SL10 and SL17 refuse B.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
