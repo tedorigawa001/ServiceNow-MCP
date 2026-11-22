@@ -71,10 +71,6 @@ export type NativeStatusProbeScope=Readonly<{binding:object;deadline_ms:number;b
 type NativeStatusDriver=Readonly<{parent():Uint8Array;begin(scope:NativeStatusProbeScope):void;
   run(window:Readonly<{purpose:'release';ordinal:1;window_origin_ms:number;cleanup_floor_ms:number}>):Promise<void>;
   stop(code:ReadFailureCode):void;close():Promise<void>;dispose():void}>;
-export type StatusAcceptanceSummary=StatusAcceptanceDraft&Readonly<{accepted_before_close:true;consumptions:1;ready_generation:1;
-  budget:Readonly<{requests:number;received_bytes:number;payload_bytes:number}>;fake_io:true;cleanup:'closed';reserved:0}>;
-export type StatusAcceptanceProbe=(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{fake:unknown})=>Promise<StatusAcceptanceSummary>;
-let statusProbe:StatusAcceptanceProbe|undefined;
 export type NativeStatusCompositionResult=Readonly<{ok:boolean;code:ReadFailureCode|null;fake_io:true;draft:StatusAcceptanceDraft|null;consumptions:number;
   accepted_before_close:boolean;binding:Readonly<{same_core:boolean;same_source:boolean}>;run_diagnostic:Readonly<{internal:string|null;public:ReadFailureCode|null}>;constructor_diagnostic:ConstructionDiagnostic|null;budget:Readonly<{requests:number;received_bytes:number;payload_bytes:number}>;cleanup:'closed';reserved:0}>;
 type NativeStatusProbe=(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{driver:unknown})=>Promise<NativeStatusCompositionResult>;
@@ -82,32 +78,6 @@ let nativeStatusProbe:NativeStatusProbe|undefined;
 /** One-shot development friend; it can only create a fresh fake run with network fixed to throw. */
 export function takeNativeStatusCompositionProbe():NativeStatusProbe{
   const probe=nativeStatusProbe;nativeStatusProbe=undefined;if(!probe)throw new BoundedReadError('internal_review_error');return probe;
-}
-/** SA-02 friend for the package-excluded development module: handed out once, never re-registered or replaced. */
-export function takeStatusAcceptanceProbe():StatusAcceptanceProbe{
-  const probe=statusProbe;statusProbe=undefined;
-  if(!probe)throw new BoundedReadError('internal_review_error');
-  return probe;
-}
-const typedLength=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype),'byteLength')!.get!,typedSet=Uint8Array.prototype.set;
-/** The friend is reachable from the package, so the fake object is pinned and every output is copied/validated here. */
-function pinStatusProbeFake(raw:unknown):StatusProbeFake{
-  const f=pinDataObject(raw,new Set(['parent','observe','dispose']));
-  const parent=f.parent,observe=f.observe,dispose=f.dispose;
-  if(typeof parent!=='function'||typeof observe!=='function'||typeof dispose!=='function')throw new BoundedReadError('invalid_input');
-  return Object.freeze({
-    parent(){
-      const b=Reflect.apply(parent,raw,[]);
-      if(!types.isUint8Array(b)||types.isProxy(b))throw new BoundedReadError('invalid_response');
-      const copy=new Uint8Array(Reflect.apply(typedLength,b,[]) as number);Reflect.apply(typedSet,copy,[b]);return copy;
-    },
-    async observe(signal:AbortSignal){
-      const v=pinDataObject(await Reflect.apply(observe,raw,[signal]),new Set(['purpose','status','cleanup']));
-      if(v.purpose!=='release'||(v.status!==403&&v.status!==404)||!['cancelled','no_body','unconfirmed'].includes(v.cleanup as string))throw new BoundedReadError('invalid_response');
-      return Object.freeze({purpose:'release' as const,status:v.status,cleanup:v.cleanup as StatusObservation['cleanup']});
-    },
-    dispose(){Reflect.apply(dispose,raw,[]);},
-  });
 }
 
 export class BoundedReadSession {
@@ -183,33 +153,6 @@ export class BoundedReadSession {
     return Object.freeze({ok:code===null,code,fake_io:true,draft:code===null?value??null:null,consumptions:progress.consumptions,
       accepted_before_close:code===null&&value!==undefined,binding:Object.freeze({same_core:progress.bound,same_source:progress.bound}),run_diagnostic:runDiagnostic,constructor_diagnostic:construction,
       budget:Object.freeze(session?.stats()??{requests:0,received_bytes:0,payload_bytes:0}),cleanup:'closed',reserved:0});
-  }
-
-  /** Fresh fake-only SA-02 probe, reachable only through the one-shot friend. No existing-session adoption or activation flag. */
-  static async #runStatusAcceptanceProbe(snapshot:ReadSnapshot,input:unknown,options:CompositionOptions&{fake:unknown}){
-    let session:BoundedReadSession|undefined,fake:StatusProbeFake|undefined;
-    try{
-      const fields=pinDataObject(options,new Set(['signal','limits','fake']));
-      fake=pinStatusProbeFake(fields.fake);
-      const signal=fields.signal as AbortSignal|undefined;
-      if(signal!==undefined){
-        if(Object.getPrototypeOf(signal)!==AbortSignal.prototype||['addEventListener','removeEventListener','aborted'].some(k=>Object.hasOwn(signal,k)))throw new BoundedReadError('invalid_input');
-        Reflect.apply(Object.getOwnPropertyDescriptor(AbortSignal.prototype,'aborted')!.get!,signal,[]);
-      }
-      const pinned=pinDataObject(snapshot,snapshotKeys);
-      const fixed=Object.freeze({...pinned,oauth:Object.freeze(pinDataObject(pinned.oauth,oauthKeys))}) as unknown as ReadSnapshot;
-      if(fixed.authMode!=='per-user')throw new BoundedReadError('invalid_input');
-      const parsed=parseBoundedSourceInput(input);
-      session=new BoundedReadSession(fixed,{signal,limits:fields.limits as BoundedReadOptions['limits'],fetch:()=>{throw new BoundedReadError('internal_review_error');}});
-      const value=await session.#probeStatusAcceptance(parsed,fake);
-      session.#checkComposition();
-      session.#close();
-      return Object.freeze({...value,fake_io:true as const,cleanup:'closed' as const,reserved:0 as const});
-    }catch(error){
-      const failure=error instanceof BoundedReadError?error:new BoundedReadError(session?'internal_review_error':'invalid_input');
-      if(session)session.stop(failure.code);throw failure;
-    }
-    finally{fake?.dispose();if(session)session.#close();}
   }
 
   async #probeStatusAcceptance(input:ReturnType<typeof parseBoundedSourceInput>,fake:StatusProbeFake|NativeStatusDriver,progress?:{bound:boolean;consumptions:number}){
@@ -316,7 +259,6 @@ export class BoundedReadSession {
 
   static {
     nativeStatusProbe=(snapshot,input,options)=>BoundedReadSession.#runNativeStatusProbe(snapshot,input,options);
-    statusProbe=(snapshot,input,options)=>BoundedReadSession.#runStatusAcceptanceProbe(snapshot,input,options);
     sourceConstructionClaim=(session:unknown,key:object,source:BoundedUpdateSetSource):boolean=>{
     if(!key||typeof key!=='object'||!session||typeof session!=='object'||types.isProxy(session)||!(#compositionKey in session)||!session.#compositionKey||session.#compositionKey!==key||session.#compositionSource||!session.#compositionStarted||session.disposed||session.#stopPropagated)return false;
     session.#compositionSource=source;return true;
