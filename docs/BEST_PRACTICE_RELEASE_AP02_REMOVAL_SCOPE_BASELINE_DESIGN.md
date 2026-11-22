@@ -1,7 +1,9 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.10 / Date: 2026-11-19。
-Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。ND・S02の撤去の実装と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+Version: release-ap02-removal-scope-baseline-draft-0.11 / Date: 2026-11-19。
+Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補での系列の実行は未承認。S02の撤去の実装と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+
+draft-0.11の決裁記録：記録時のHEADは`eb5db26`。2026-11-23、ユーザーがS01・S06のND側の撤去の範囲として、ND旧rootを丸ごと削除する案1を承認した。その実装（候補 `773c3bd`）を、Statusと§5に記録した。§1〜§4は変更していない。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`647a112`（修正時のHEADは`647a112`）。Statusの「他の単位の撤去・実装と旧試験の変更は未承認」が、S01・S06のSA側の撤去（2026-11-22、`e34bfd1`）と、残りの段階の順序の承認（§5）と食い違っていたため、Statusを改めた。§1〜§5は変更していない。
 
@@ -86,5 +88,16 @@ AP02-K04のscopeは、残すownerから作る内部継続だけ。別rootでの�
 
 1. **NDの段階（ED03）を先にする。** S01・S06のND側を撤去し、共有の `#probeStatusAcceptance` の中に休眠して残るSAの分岐と `StatusProbeFake` 型も整理する。SAの段階と同じ手順（検査器を先に作り、撤去の前の候補で見分けを確かめ、r・p・pdの3つの系列で事前実行し、照会する）で進める。最初の作業は、SL19の検査器とNDの変異の10行。
 2. **S02の段階（ED01・04・05・07）を後にする。** S02の撤去と、C07-Bの入口の拒否（`bounded-source` の第3引数の扱い）を実装し、S07の残りも扱う。S02の辺の不在の検査と、拒否の後の同じsessionの会計の検査は、NDの段階の後に設計する。
+
+**NDの段階の撤去の範囲（2026-11-23承認）。** 比較した3案（案1：ND旧rootを丸ごと削除、案2：ND旧rootを残してfriend・bridgeだけ削る、案3：friendだけ削りbridge引数を残す）のうち、ユーザーが案1を承認した。理由は、AP02-S06の「wrapperを旧試験で保持し、純粋診断・無bridge注入・resource所有はB-03に引き継ぐ」にそのまま合い、SAの段階（SA wrapperのsrcの削除）と同じ形になり、差分がほぼ削除だけになるため。案3は「optional bridgeで代替しない」に抵触するおそれがある。
+
+実装は、候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（tree `041c61d24c059a15fa2ed36ea938d66e744dd82e`、`e34bfd1` の上）。
+
+- bounded-readから、次を撤去した：取得口 `takeNativeStatusCompositionProbe`、slot `nativeStatusProbe` と `static {}` での登録、`#runNativeStatusProbe`、共有の `#probeStatusAcceptance`（休眠していたSAの分岐を含む）、`StatusObservation` と `StatusProbeFake`、NDだけが使う4つの型（`NativeStatusProbeScope`、`NativeStatusDriver`、`NativeStatusCompositionResult`、`NativeStatusProbe`）、それらだけが使っていた `StatusAcceptanceDraft` のimport。
+- 配布物から除外済みのND旧root（`abort-scope-evidence-native-diagnostic.ts`、1,717行）を削除した。
+- ND旧rootのhelperの3つのmodule（`-state`、`-facts`、`-pure-fixture`）はbounded-readに依存しないため残した。
+- `tsc --noEmit` は通る。src内に、上の名前とND旧rootへのimportは残っていない。
+- ND旧rootか取得口を読む旧試験は、この候補では失敗する見込みで、固定版の経路（`32a24ae`）で変更せずに保つ。失敗する旧試験の一覧は、まだ実測していない。
+- この候補には、SL18・SL19を含め、検査をまだ実行していない。実行には、系列の承認が要る。
 
 どちらの段階も、回復先行案の処遇は変えない。回復が確かめられない場合の扱いは、そのときに改めて判断する。最後に、すべての撤去を含む段階 `full` の候補で、AP05の候補検証（SL01〜SL22を1つの系列）を行う（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§14）。
