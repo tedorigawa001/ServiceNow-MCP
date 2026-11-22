@@ -4,7 +4,7 @@
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list
+//   node tests/candidate/mutate.mjs list [first|runtime]
 //   node tests/candidate/mutate.mjs plan  <root>          (locate every target, write nothing)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
 import { readFileSync, writeFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
@@ -66,9 +66,21 @@ function intoMethod(text, pick, stmt, where) {
 /** Embed one source text into a source map that carries no embedded sources yet. */
 function embed(text, content, where) {
   const map = JSON.parse(text);
-  if (!Array.isArray(map.sources) || map.sources.length !== 1) fail('target_not_unique', `${where}: sources x${map.sources?.length}`);
+  if (!Array.isArray(map.sources) || map.sources.length === 0) fail('target_missing', `${where}: no sources`);
+  if (map.sources.length !== 1) fail('target_not_unique', `${where}: sources x${map.sources.length}`);
   if (map.sourcesContent !== undefined) fail('target_not_unique', `${where}: sourcesContent already present`);
   return JSON.stringify({ ...map, sourcesContent: [content] });
+}
+/**
+ * Replace `anchor` inside the selected session member. The anchor must occur exactly once in the
+ * whole file and exactly once inside that member, so the edit lands on one logical position only.
+ */
+function inMember(text, pick, anchor, replacement, where) {
+  once(text, anchor, where);
+  const { member } = sessionMember(text, pick, where);
+  const rel = once(text.slice(member.start, member.end), anchor, `${where} (member)`);
+  const at = member.start + rel;
+  return text.slice(0, at) + replacement + text.slice(at + anchor.length);
 }
 const neutralMap = JSON.stringify({ version: 3, file: 'mutation', sources: ['mutation.ts'], names: [], mappings: '' });
 
@@ -93,6 +105,10 @@ const ROWS = [
     const at = once(t, a, w); return t.slice(0, at) + "from './review-composition-fake-io.js';" + t.slice(at + a.length);
   }]],
   ['MT10', 'SL16', 'fake_map_source_edge', ['edit', `${SESSION}.js.map`, (t, w) => embed(t, "import './review-composition-fake-io.js';\n", w)]],
+  // Runtime rows: one position in the compiled session is removed or changed (group 'runtime').
+  ['MT11', 'SL17', 'synthetic_early_guard_missing', ['edit', `${SESSION}.js`, (t, w) =>
+    inMember(t, isMethod('prepareNewReviewComposition', { isStatic: true }), "(k !== 'signal' && k !== 'limits')",
+      "(k !== 'signal' && k !== 'limits' && k !== 'synthetic_io')", w)], 'runtime'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -120,6 +136,13 @@ const ROWS = [
   ['MT43', 'SL20', 'legacy_time_declaration_map_present', ['edit', `${SESSION}.d.ts.map`, (t, w) => embed(t, 'type Mutation = ReleaseInputProjection;\n', w)]],
   ['MT44', 'SL11', 'required_time_kernel_missing', ['delete', 'dist/servicenow/review-kernel/release-time-handoff.js']],
   ['MT45', 'SL11', 'required_time_map_missing', ['delete', 'dist/servicenow/review-kernel/release-time-owner.d.ts.map']],
+  ['MT46', 'SL12', 'normal_stop_revoke_missing', ['edit', `${SESSION}.js`, (t, w) =>
+    inMember(t, isMethod('stop'), 'this.#runOwner.revoke(this.stopCode);', '', w)], 'runtime'],
+  ['MT47', 'SL12', 'normal_close_release_missing', ['edit', `${SESSION}.js`, (t, w) =>
+    inMember(t, isMethod('#rollbackConstruction'), "release('core', this.#budget ? () => this.#budget.writer.close() : undefined);", '', w)], 'runtime'],
+  ['MT48', 'SL12', 'normal_time_origin_changed', ['edit', `${SESSION}.js`, (t, w) =>
+    inMember(t, isMethod('constructor', { kind: 'constructor' }), 'this.startedAt = new Date().toISOString();',
+      'this.startedAt = new Date(Date.now() - 3600000).toISOString();', w)], 'runtime'],
   ['MT49', 'SL13', 'required_worker_entry_missing', ['delete', WORKER]],
   ['MT50', 'SL13', 'required_lifecycle_missing', ['delete', LIFECYCLE]],
   ['MT51', 'SL13', 'required_prod_dependency_missing', ['delete', 'node_modules/saxes/package.json']],
@@ -133,12 +156,12 @@ const ROWS = [
 ];
 
 /**
- * Rows of the stage-A PΔ series, in manifest order. `allow` lists the extra reasons the row may
- * carry besides `expect`; it is fixed before the run and is empty for every stage-A row (each
- * mutation was chosen so that it touches one checker rule only). MT11 and MT46..MT48 (runtime
- * edits of compiled JS) and the SA/ND rows MT13..MT31 are not part of this series.
+ * Rows of the stage-A PΔ series, in manifest order. `group` is 'first' for the 33 rows of the first
+ * series and 'runtime' for MT11 and MT46..MT48 (one position in the compiled session). `allow` lists
+ * the extra reasons the row may carry besides `expect`; it is fixed before the run and is empty for
+ * every stage-A row. The SA/ND rows MT13..MT31 are out of scope.
  */
-export const rows = ROWS.map(([id, slot, expect, op]) => ({ id, slot, expect, allow: [], op: op[0], path: op[1] }));
+export const rows = ROWS.map(([id, slot, expect, op, group = 'first']) => ({ id, group, slot, expect, allow: [], op: op[0], path: op[1] }));
 
 /** Build (and unless dryRun, write) the single mutation of `id` into the copy at `root`. */
 export function applyRow(root, id, { dryRun = false } = {}) {
@@ -176,7 +199,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [cmd, root, id] = process.argv.slice(2);
   const say = o => process.stdout.write(`${JSON.stringify(o)}\n`);
   try {
-    if (cmd === 'list') say(rows);
+    if (cmd === 'list') say(root ? rows.filter(r => r.group === root) : rows);
     else if (cmd === 'plan') say(rows.map(r => applyRow(root, r.id, { dryRun: true })));
     else if (cmd === 'apply') say(applyRow(root, id));
     else throw new Error('usage: list | plan <root> | apply <root> <MTxx>');

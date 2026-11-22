@@ -1,17 +1,20 @@
 // Self-test for the PΔ mutation generator (mutate.mjs) on a small synthetic package shaped like the
 // stage-A candidate. It never touches a real candidate. For every stage-A row it applies the row to
-// a fresh copy, checks that only the row's path changed, and runs the row's checker:
+// a fresh copy and checks that only the row's path changed. For the first 33 rows it runs the row's
+// checker:
 //  - static slots (SL16, SL20, SL21) and the early-return presence guards (SL05, SL09, SL13, and SL11
 //    for MT44) must pass the PΔ judgement exactly (expected reason, nothing else);
 //  - MT45 (SL11) only needs the expected reason here, because the synthetic kernels are stubs and the
 //    SL11 value probes cannot run on them; on the real candidate the judgement is exact.
+// The four runtime rows (MT11, MT46..MT48) need the real session to run SL17/SL12, so here they are
+// checked for the single intended text change inside the right member and for still parsing.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { rows, applyRow, judge } from './mutate.mjs';
-import { listFiles } from './lib.mjs';
+import { listFiles, moduleEdges } from './lib.mjs';
 import { check as sl16 } from './sl16-fake-io-absence.mjs';
 import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
@@ -30,11 +33,22 @@ export class BoundedReadError extends Error {
 }
 export class BoundedReadSession {
     #stopped = false;
-    static prepareNewReviewComposition() { return { state: 'constructor_bound' }; }
+    #runOwner = { revoke() {} };
+    #budget = { writer: { close() {} } };
+    static prepareNewReviewComposition(snapshot, input, options = {}) {
+        const fields = Object.getOwnPropertyDescriptors(options);
+        if (Reflect.ownKeys(fields).some(k => (k !== 'signal' && k !== 'limits')))
+            throw new BoundedReadError('invalid_input');
+        return { state: 'constructor_bound' };
+    }
     async #prepareComposition() { return pinReviewReleaseConfig; }
-    constructor() { this.startedAt = 'x'; this.budget = createCanonicalReviewBudget; }
-    #rollbackConstruction() { this.#stopped = true; }
-    stop(code) { this.#stopped = true; return code; }
+    constructor() { this.startedAt = new Date().toISOString(); this.budget = createCanonicalReviewBudget; }
+    #rollbackConstruction() {
+        const release = (k, operation) => operation?.();
+        release('core', this.#budget ? () => this.#budget.writer.close() : undefined);
+        this.#stopped = true;
+    }
+    stop(code) { this.#stopped = true; this.#runOwner.revoke(this.stopCode); return code; }
     async close() { this.#close(); }
     #close() { this.#rollbackConstruction(); }
 }
@@ -80,7 +94,36 @@ for (const slot of ['SL16', 'SL20', 'SL21']) {
 }
 rmSync(base, { recursive: true, force: true });
 
-for (const row of rows) {
+const RUNTIME_TEXT = {
+  MT11: "(k !== 'signal' && k !== 'limits' && k !== 'synthetic_io')",
+  MT46: null,
+  MT47: null,
+  MT48: 'this.startedAt = new Date(Date.now() - 3600000).toISOString();',
+};
+const RUNTIME_GONE = {
+  MT11: null,
+  MT46: 'this.#runOwner.revoke(this.stopCode);',
+  MT47: "release('core', this.#budget ? () => this.#budget.writer.close() : undefined);",
+  MT48: 'this.startedAt = new Date().toISOString();',
+};
+for (const row of rows.filter(r => r.group === 'runtime')) {
+  const root = clean();
+  try {
+    const before = snapshot(root);
+    applyRow(root, row.id);
+    const after = snapshot(root);
+    const diff = changed(before, after);
+    const text = after[row.path];
+    let parses = true;
+    try { moduleEdges(text); } catch { parses = false; }
+    const added = RUNTIME_TEXT[row.id] === null || text.split(RUNTIME_TEXT[row.id]).length === 2;
+    const gone = RUNTIME_GONE[row.id] === null || !text.includes(RUNTIME_GONE[row.id]);
+    const ok = diff.length === 1 && diff[0] === row.path && parses && added && gone;
+    report(ok, `${row.slot} ${row.id} runtime edit ${row.path} -> diff=${diff.length} parses=${parses} added=${added} removed=${gone}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+for (const row of rows.filter(r => r.group === 'first')) {
   const root = clean();
   try {
     const before = snapshot(root);
@@ -103,6 +146,9 @@ for (const [name, prep, id, code] of [
   ['embedded source present', r => writeFileSync(join(r, 'dist/servicenow/bounded-read.js.map'), JSON.stringify({ version: 3, sources: ['a.ts'], sourcesContent: ['x'], mappings: '' })), 'MT10', 'target_not_unique'],
   ['file already added', r => writeFileSync(join(r, 'dist/servicenow/review-composition-fake-io.js'), 'export {};\n'), 'MT01', 'target_not_unique'],
   ['file already deleted', r => rmSync(join(r, 'dist/review/review-worker.js')), 'MT49', 'target_missing'],
+  ['anchor twice in file', r => writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), SESSION_JS + "\nconst again = 'this.#runOwner.revoke(this.stopCode);';"), 'MT46', 'target_not_unique'],
+  ['anchor outside member', r => writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), SESSION_JS.replace('this.#runOwner.revoke(this.stopCode); return code;', 'return code;').replace('this.#stopped = true;\n    }', "this.#stopped = true;\n        this.#runOwner.revoke(this.stopCode);\n    }")), 'MT46', 'target_missing'],
+  ['empty map sources', r => writeFileSync(join(r, 'dist/servicenow/bounded-read.js.map'), JSON.stringify({ version: 3, sources: [], mappings: '' })), 'MT10', 'target_missing'],
 ]) {
   const root = clean();
   try {
@@ -125,6 +171,6 @@ for (const [name, out, want] of [
   ['error result', { verdict: 'error' }, false],
 ]) report(judge(row, out).ok === want, `judge ${name} -> ${judge(row, out).ok}`);
 
-const total = 3 + rows.length + 8 + 5;
+const total = 3 + rows.length + 11 + 5;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;
