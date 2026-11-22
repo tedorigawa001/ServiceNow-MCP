@@ -3,7 +3,7 @@
 //    row in scope it builds a fresh copy of a clean synthetic package, applies exactly one mutation,
 //    and expects that row's reason code.
 //  - SL12: the owner-at-stop judgement used for MT46 (ownerRevokedAtStop) on fixed status values.
-//  - Stage argument: run.mjs accepts A|B|full and records the stage; SL10 and SL17 refuse B.
+//  - Stage argument: run.mjs accepts A|B|C|full and records the stage; SL10 and SL17 refuse B and C.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -126,19 +126,24 @@ for (const [name, status, want] of stopCases) {
   if (!ok) failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} SL12 MT46 owner-at-stop ${name} -> ${ownerRevokedAtStop(status)}`);
 }
-// Stage B: run.mjs accepts it and records it; the stage-dependent slots refuse it before reading.
+// Stages B and C: run.mjs accepts them and records them; the stage-dependent slots refuse them before
+// reading. A stage outside A|B|C|full is refused with a usage error.
 const RUN = fileURLToPath(new URL('./run.mjs', import.meta.url));
 const empty = mkdtempSync(join(tmpdir(), 'candidate-stage-b-'));
 const stageCases = [];
 try {
-  const r = spawnSync(process.execPath, [RUN, 'SL18', empty, 'B'], { encoding: 'utf8' });
-  let out = {}; try { out = JSON.parse(r.stdout.trim()); } catch {}
-  stageCases.push(['run.mjs SL18 stage B accepted and recorded', r.status === 1 && out.stage === 'B' && out.slot === 'SL18']);
-  const u = spawnSync(process.execPath, [RUN, 'SL18', empty, 'C'], { encoding: 'utf8' });
-  stageCases.push(['run.mjs unknown stage refused', u.status === 2 && /A\|B\|full/.test(u.stderr)]);
+  for (const stage of ['B', 'C']) {
+    const r = spawnSync(process.execPath, [RUN, 'SL18', empty, stage], { encoding: 'utf8' });
+    let out = {}; try { out = JSON.parse(r.stdout.trim()); } catch {}
+    stageCases.push([`run.mjs SL18 stage ${stage} accepted and recorded`, r.status === 1 && out.stage === stage && out.slot === 'SL18']);
+  }
+  const u = spawnSync(process.execPath, [RUN, 'SL18', empty, 'no-such-stage'], { encoding: 'utf8' });
+  stageCases.push(['run.mjs unknown stage refused', u.status === 2 && /A\|B\|C\|full/.test(u.stderr)]);
   for (const [name, fn] of [['SL10', sl10], ['SL17', sl17]]) {
-    let refused = false; try { await fn(empty, { stage: 'B' }); } catch (e) { refused = /explicit stage: A or full/.test(String(e?.message)); }
-    stageCases.push([`${name} refuses stage B`, refused]);
+    for (const stage of ['B', 'C']) {
+      let refused = false; try { await fn(empty, { stage }); } catch (e) { refused = /explicit stage: A or full/.test(String(e?.message)); }
+      stageCases.push([`${name} refuses stage ${stage}`, refused]);
+    }
   }
 } finally { rm(empty, { recursive: true, force: true }); }
 for (const [name, ok] of stageCases) { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} stage ${name}`); }
