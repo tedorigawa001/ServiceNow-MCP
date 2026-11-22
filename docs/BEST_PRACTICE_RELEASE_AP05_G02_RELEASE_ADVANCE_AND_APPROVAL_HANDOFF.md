@@ -1,8 +1,10 @@
 # AP05 G02：限定リリースへの静的照合と最初の実施承認
 
-Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.39 / Date: 2026-11-20。
+Version: release-ap05-g02-release-advance-and-approval-handoff-draft-0.40 / Date: 2026-11-20。
 
 Status: **静的照合・承認の経過記録。ED02・ED06は非提供案、他の5件は回復先行案で承認済み（ED06は2026-11-22に回復先行案から変更。回復と、ED02・ED06の分離は未確認）。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み、G03・G04の段階Aの値は承認済み。ED06の外部資料は段階1で未指定、外部利用はUnknown、閲覧0。G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0も2026-11-22に事前実行として動かし、15本すべて合格した。PΔは先の33行を同日に事前実行として動かし、33行すべてで意図した失敗を検出した。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器でP+とP0、PΔの37行を動かし直して、すべて合格・検出した。SL22は段階Aでは動かさず、AP05の候補検証の系列に回す（2026-11-22承認）。公開不可。**
+
+draft-0.40の決裁記録：記録時のHEADは`e343eea`。次の段階のr系列の結果（2026-11-22）を、§3の経過記録に加えた。Status、§1の論点・§2の停止点は変更していない。
 
 draft-0.39の決裁記録：記録時のHEADは`041c29d`。次の段階のpinと時間枠の承認（2026-11-22）を、§3の経過記録に加えた。Status、§1の論点・§2の停止点は変更していない。
 
@@ -139,6 +141,7 @@ draft-0.4のレビュー修正：レビュー修正の基準HEADは`7eadf37`（�
 - 2026-11-22、系列s18で、段階Aの候補に対してSL18だけを動かした（検査器 `8a00460`）。SL18は、動かす前に決めた5つの理由ちょうどで不合格になり、実際の候補でSAの残りを見分けられることを確かめた。入口の照合・判定の前後の属性・終わりの読み直しはすべて一致、残ったコンテナは0、全体は6.5秒。記録はHDDの `20261122-s18/` で、`SHA256SUMS` に一時ファイルの行はない（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§16）。ユーザーによる照会は未実施。
 - 2026-11-22、ユーザーがSAの撤去の範囲として案Bを承認した。新しいbranch `candidate/ed02-ap02-stage-b` に、`7ea1102` の上のcommit `e34bfd1` として、SAの取得口・slot・登録・runner・SA専用の偽の入力の固定・SAの型と、旧wrapperのソースを消した。NDの経路と共有の `#probeStatusAcceptance` は残し、その中のSAの分岐は休眠したまま残る（NDの段階で整理する）。`tsc --noEmit` は通った。旧試験は変えない（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5、[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。候補のpin・時間枠・事前実行は未承認。
 - 2026-11-22、ユーザーが次の段階（SAだけの撤去）の候補のpinと時間枠を承認した。pinは段階Aと同じ形ですべて新しく行い（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§11）、検査器は段階 `B` を加えた `041c29d`。系列は段階Aと同じく、r系列（SL01〜04、`B_obs` 15分）、p系列（SL08・SL18、10分）、pd系列（SAの9行、15分）に分け、期待する結果を動かす前に決めた（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§17）。系列は未実行。
+- 2026-11-22、次の段階の候補 `e34bfd1` のr系列（SL01〜SL04）を動かした。Nodeイメージは、許可を得て同じdigestで再取得した（「No such image」は3回目）。期待どおりで、tarballのSHA-256を `9cdb73a65f22…`（437エントリ、619,928 byte）に固定した。本番用の依存のmanifestは段階Aと同じ値。全体30.0秒、残ったコンテナは0。記録はHDDの `candidate-e34bfd1/20261122-r1/`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§11、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§17）。ユーザーによる照会は未実施。
 - ED06の外部影響確認の段階1の再開条件は、許可された匿名メタ情報により、利用側の抜粋と旧版の実解決記録を同じ呼出し箇所・利用時点に結べること。外部照会・取得・本文閲覧を追加で許可したことにはならない。候補側の欠失対照・非介在観測も別に未充足のまま。
 
 今回の更新は本MDの経過記録のみ。通常経路・旧試験／期待値、正式発行口・C実行入口／body起動閉鎖、全体受付無効、調査保留・閲覧0・起動0を維持する。この更新にあたり外部照会・閲覧、実装・故障注入・試験実行・梱包、設定変更・コミット・公開・Pushは行わない。
