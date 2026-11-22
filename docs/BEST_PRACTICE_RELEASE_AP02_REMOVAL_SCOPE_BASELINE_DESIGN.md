@@ -1,7 +1,9 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.11 / Date: 2026-11-19。
+Version: release-ap02-removal-scope-baseline-draft-0.12 / Date: 2026-11-19。
 Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補での系列の実行は未承認。S02の撤去の実装と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+
+draft-0.12のレビュー修正：レビュー修正の基準HEADは`065f3bc`（修正時のHEADは`065f3bc`）。候補 `773c3bd` のレビューで、NDの撤去の後にbounded-readの中で休眠する、S02の範囲の部品が記録されていなかったため、§5のNDの段階の項に加えた。Status、§1〜§4は変更していない。
 
 draft-0.11の決裁記録：記録時のHEADは`eb5db26`。2026-11-23、ユーザーがS01・S06のND側の撤去の範囲として、ND旧rootを丸ごと削除する案1を承認した。その実装（候補 `773c3bd`）を、Statusと§5に記録した。§1〜§4は変更していない。
 
@@ -98,6 +100,7 @@ AP02-K04のscopeは、残すownerから作る内部継続だけ。別rootでの�
 - ND旧rootのhelperの3つのmodule（`-state`、`-facts`、`-pure-fixture`）はbounded-readに依存しないため残した。
 - `tsc --noEmit` は通る。src内に、上の名前とND旧rootへのimportは残っていない。
 - ND旧rootか取得口を読む旧試験は、この候補では失敗する見込みで、固定版の経路（`32a24ae`）で変更せずに保つ。失敗する旧試験の一覧は、まだ実測していない。
+- 撤去した `#probeStatusAcceptance` だけが書き込んだり渡したりしていた、S02の範囲の部品が、bounded-readの中で休眠して残る。`#compositionKey` は値が代入されなくなり（消す操作だけが残る）、そのため `sourceConstructionClaim`／`claimPrivateCompositionSource` は常に `false` を返し、bounded-sourceの第3引数（creation）の経路は常に `invalid_input` で止まる。`#openComposition` の `creation` 引数は、唯一の呼び出し元が渡さないため使われない。`#compositionRevoke` は代入されなくなり、`stop` での呼び出しと `#close` での条件は休眠する。どれも§1のAP02-S02の行に挙がっているため、NDの段階では残し、S02の段階で撤去する。creationの経路は、これまでprobeの実行中だけ通ったが、この候補では一度も通らないため、旧試験の失敗の原因になりうる。
 - この候補には、SL18・SL19を含め、検査をまだ実行していない。実行には、系列の承認が要る。
 
 どちらの段階も、回復先行案の処遇は変えない。回復が確かめられない場合の扱いは、そのときに改めて判断する。最後に、すべての撤去を含む段階 `full` の候補で、AP05の候補検証（SL01〜SL22を1つの系列）を行う（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§14）。
