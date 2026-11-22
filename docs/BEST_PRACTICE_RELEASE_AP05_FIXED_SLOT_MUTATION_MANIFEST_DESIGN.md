@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.10 / Date: 2026-11-19。
-Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）は、書き換える位置・判定・時間枠を2026-11-22に承認し、生成スクリプトに加えたが未実施（§8）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.11 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.11の決裁記録：記録時のHEADは`35356d7`。2026-11-22、PΔの残りの4行を動かし、SL12を直した検査器で37行を動かし直した。§9に結果を加え、Statusと冒頭の文、§8の末尾を改めた。§1〜§7と§8のその他の記述は変更していない。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`0f4bdb9`（修正時のHEADは`0f4bdb9`）。§8のMT47の行で、SL12の後半のsessionに影響しないことを事実のように書いていたが、コードを読んだうえでの見込みのため、そう明記した。§6の「範囲」の行の「改めて承認を受けて別の系列で動かす」にも、§7の末尾と同じく承認先（§8）を添えた。§1〜§5、§7は変更していない。
 
@@ -23,7 +25,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 
 [共通受入設計](BEST_PRACTICE_RELEASE_AP05_PK01_PK04_CANDIDATE_ACCEPTANCE_DESIGN.md)と[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)・[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)・[PK03／FX06](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)、[PK04現行検査](../tests/review/package-worker.mjs)を参照する。候補Pのみを対象とし、H／Dの元試験・成果物・期待値を変更しない。[AP02撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)と先行AP03の採用記録は候補仕様へ後日結合する。未コミット差分を現HEADへ合成して候補とみなさない。
 
-先行AP03の差分、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。draft-0.3までの作業は本MDの作成に限り、旧試験変更・実装・試験実行・build／梱包／展開・変異操作・process／保全操作・実接続・実通信・設定変更・公開は行わない範囲とした。draft-0.4では、段階AのPΔの生成スクリプトの実装（`f933326`）と、書込みなしの照合・合成パッケージでの自己試験を記録した（§6）。候補の複製に対する変異操作とPΔの実行は、draft-0.7で記録した（§7）。
+先行AP03の差分、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。draft-0.3までの作業は本MDの作成に限り、旧試験変更・実装・試験実行・build／梱包／展開・変異操作・process／保全操作・実接続・実通信・設定変更・公開は行わない範囲とした。draft-0.4では、段階AのPΔの生成スクリプトの実装（`f933326`）と、書込みなしの照合・合成パッケージでの自己試験を記録した（§6）。候補の複製に対する変異操作とPΔの実行は、draft-0.7（§7）とdraft-0.11（§9）で記録した。
 
 ## 1 依存と入場条件
 
@@ -209,4 +211,12 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 | MT47 | SL12、`normal_close_release_missing` | `#rollbackConstruction()` の `release('core', …)` を消す。`admission` の返却は残すので、SL12の後半で同じclientから作るsessionには影響しない見込み（コードを読んだうえでの見込みで、未確認） |
 | MT48 | SL12、`normal_time_origin_changed` | constructorの `this.startedAt = new Date().toISOString();` を、1時間前の時刻 `new Date(Date.now() - 3600000).toISOString()` に差し替える |
 
-生成スクリプト（`261f0b0`）に4行を `runtime` の群として加えた。書込みなしの照合で、固定した段階Aの候補について37行すべての対象がそれぞれ1か所に決まり、4行の変異を入れた後の `bounded-read.js` もJSとして読めることを確かめた。自己試験は56件すべて期待どおりだった（4行は、判定するslotが実際のsessionを要するため、意図した書き換えが1か所だけ入ることと、読めることを確かめる。拒否の例を3件加えた）。MT46は、stopで予算の停止と `controller.abort()` も動くため、SL12が失効の欠落を見分けられるかは動かすまで確かではない。PΔの残りの4行の実行は未実施。
+生成スクリプト（`261f0b0`）に4行を `runtime` の群として加えた。書込みなしの照合で、固定した段階Aの候補について37行すべての対象がそれぞれ1か所に決まり、4行の変異を入れた後の `bounded-read.js` もJSとして読めることを確かめた。自己試験は56件すべて期待どおりだった（4行は、判定するslotが実際のsessionを要するため、意図した書き換えが1か所だけ入ることと、読めることを確かめる。拒否の例を3件加えた）。MT46は、stopで予算の停止と `controller.abort()` も動くため、SL12が失効の欠落を見分けられるかは動かすまで確かではない。この時点では、PΔの残りの4行の実行は未実施（結果は§9）。
+
+## 9 段階AのPΔの結果（37行、SL12を直した検査器、2026-11-22）
+
+§8の4行を最初に系列pd2として動かしたところ、MT11は検出したが、MT46はSL12が `pass` を返して検出できず、承認どおりその場で止めた。SL12は、stopの後の失効を、session自身の停止の確認やcloseでの失効でも満たされる形でしか見ていなかった。ユーザーの承認で、SL12にstopの直後・closeの前のownerの状態の確認を加え（`35356d7`）、P+とP0、PΔの37行を、新しい検査器で動かし直した。詳細は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§9、値は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§10・§12。
+
+**37行すべてで、意図した失敗を検出した**（先の33行は系列pd3、4行は系列pd4）。どの行も、検査器の判定は `fail` で、理由は§3の期待した理由1つだけだった（許容一覧は空のまま）。変わったのは各行の対象1つだけで、対象が1か所に決まらずに止まった行はなかった。§7の結果（検査器 `fbaed8a`）は持ち越さない。
+
+これにより、段階Aの候補に対して、P0（SL16・SL17・SL20・SL21）の不在と拒否の確認、P+（SL05・SL09・SL11・SL12・SL13）の必須物と通常の時刻・停止・資源解放の確認が、該当する変異を所定の理由で検出できることを確かめた。MT46の経過は、検査器が候補の何重もの守りの外側だけを見ていると、変異を見逃しうることを示した。SAとNDの行（MT13〜MT31）は範囲外のまま。
