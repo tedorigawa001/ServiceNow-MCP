@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.24 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.25 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.25の決裁記録：記録時のHEADは`cb13eef`。2026-11-22、ユーザーが次の段階のSAの撤去の範囲（案B）を承認し、候補のcommit `e34bfd1` を作ったため、§5の末尾に記録した。Status、§1〜§4と、§5のその他の記述は変更していない。
 
 draft-0.24の決裁記録：記録時のHEADは`af2f545`。2026-11-22、ユーザーがED02の項目1の進め方を承認したため、§5の末尾に記録した。Status、§1〜§4と、§5のその他の記述は変更していない。
 
@@ -148,3 +150,5 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。
 
 2026-11-22、ユーザーがED02の項目1の進め方を承認した。先に、SL18の検査器と、SAの変異の9行（MT13・MT15・MT17・MT19・MT21〜MT24・MT29）を作り、段階Aの候補（SAが残る）に対してSL18が期待した理由で不合格になることを確かめる。続けて、AP02のS01・S06のうちSAの部分だけを撤去した次の段階の候補を作り、SL01〜SL04、SL08・SL18とSAの9行を事前実行する。NDの部分（ED03）は撤去しない。検査器と変異の行は `af2f545` で実装した（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。ED02の項目1は未記入。
+
+2026-11-22、ユーザーが、次の段階のSAの撤去の範囲として、案B（SL18の対象とbuildに要る最小限に、SA専用の型の削除を加える）を承認した。段階Aの候補 `7ea1102` の上に、新しいbranch `candidate/ed02-ap02-stage-b` を作り、commit `e34bfd1aa223d5dedbecc29301c2a4543535a101`（tree `eee8771deb2567587018e3bd39f6231f9a10ba83`）として積んだ。段階Aの候補用branchは変えていない。消したものは、`bounded-read.ts` のSAの取得口 `takeStatusAcceptanceProbe`、module上のslot `statusProbe` と `static {}` の中のSAの代入、private runner `#runStatusAcceptanceProbe`、SA専用の偽の入力の固定 `pinStatusProbeFake`（とそれだけが使う2つの補助）、exportしている型 `StatusAcceptanceProbe`・`StatusAcceptanceSummary`、配布物から外していた旧wrapperのソース `src/review/abort-scope-evidence-source-status-probe.ts`（取得口をimportしていたため）。NDの経路（ED03、回復先行案）は変えていない。NDと共有する `#probeStatusAcceptance` は残し、その中のSAの分岐と `StatusProbeFake` 型は、呼ぶ側のない状態で残る。これはNDの段階で共有のmethodを整理するときの残りとする。型の確認（`tsc --noEmit`、段階Aの候補用worktreeと同じlockの依存を一時的に借りた）は通った。消したSAの振る舞いを確かめる旧試験は変えず、このbranchでは失敗する前提で、固定版の経路（`32a24ae`）に残す（段階Aと同じ扱い）。新しい候補のpin（G03）・時間枠（G04）と、事前実行（SL01〜SL04、SL08・SL18、SAの9行）は、まだ承認を受けていない。（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）
