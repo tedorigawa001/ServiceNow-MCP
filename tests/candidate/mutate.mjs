@@ -1,11 +1,13 @@
-// AP05 PΔ mutation generator for the stage-A candidate (development-only; never shipped).
+// AP05 PΔ mutation generator for the stage-A candidate and the SA rows of the next stage
+// (development-only; never shipped).
 // Each AP5-MT row puts exactly one mutation into a fresh copy of the extracted candidate root.
 // A row's target must be found exactly once; otherwise the row is not started (target_missing /
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list [first|runtime]
-//   node tests/candidate/mutate.mjs plan  <root>          (locate every target, write nothing)
+//   node tests/candidate/mutate.mjs list [first|runtime|sa]
+//   node tests/candidate/mutate.mjs plan  <root> [group]  (locate the targets, write nothing;
+//                                                          default: the stage-A groups first+runtime)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
 import { readFileSync, writeFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -15,6 +17,7 @@ import { moduleEdges } from './lib.mjs';
 
 const SESSION = 'dist/servicenow/bounded-read';
 const FAKE = 'dist/servicenow/review-composition-fake-io';
+const SAWRAP = 'dist/review/abort-scope-evidence-source-status-probe';
 const WORKER = 'dist/review/review-worker.js';
 const LIFECYCLE = 'dist/servicenow/review-evidence-lifecycle.js';
 const MAP_TAIL = '\n//# sourceMappingURL=';
@@ -82,6 +85,14 @@ function inMember(text, pick, anchor, replacement, where) {
   const at = member.start + rel;
   return text.slice(0, at) + replacement + text.slice(at + anchor.length);
 }
+/** Insert a statement as the first statement of the single `static {}` block of the session class. */
+function intoStaticBlock(text, stmt, where) {
+  const { cls } = sessionMember(text, null, where);
+  const blocks = cls.body.body.filter(m => m.type === 'StaticBlock');
+  if (blocks.length !== 1) fail(blocks.length ? 'target_not_unique' : 'target_missing', `${where}: static block x${blocks.length}`);
+  const at = blocks[0].start + text.slice(blocks[0].start, blocks[0].end).indexOf('{') + 1;
+  return text.slice(0, at) + ` ${stmt}` + text.slice(at);
+}
 const neutralMap = JSON.stringify({ version: 3, file: 'mutation', sources: ['mutation.ts'], names: [], mappings: '' });
 
 // op: ['add', rel, text] | ['edit', rel, fn(text) -> text] | ['delete', rel]  (one path per row)
@@ -109,6 +120,27 @@ const ROWS = [
   ['MT11', 'SL17', 'synthetic_early_guard_missing', ['edit', `${SESSION}.js`, (t, w) =>
     inMember(t, isMethod('prepareNewReviewComposition', { isStatic: true }), "(k !== 'signal' && k !== 'limits')",
       "(k !== 'signal' && k !== 'limits' && k !== 'synthetic_io')", w)], 'runtime'],
+  // SA rows of the next stage (group 'sa'): each adds one piece of the retired SA path to a candidate
+  // from which SA has been removed. The registration (MT19) is a never-called closure so the module
+  // still loads; the re-export (MT29) points at the retired wrapper, which the candidate does not
+  // ship, so the session no longer loads and SL18 also reports the load failure (allow-list below).
+  ['MT13', 'SL18', 'sa_named_export_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    'export function takeStatusAcceptanceProbe() { return undefined; }', w)], 'sa'],
+  ['MT15', 'SL18', 'sa_probe_slot_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t, 'let statusProbe;', w)], 'sa'],
+  ['MT17', 'SL18', 'sa_private_runner_retained', ['edit', `${SESSION}.js`, (t, w) => {
+    const { cls } = sessionMember(t, null, w);
+    const at = cls.body.end - 1;
+    return t.slice(0, at) + '    static async #runStatusAcceptanceProbe() { }\n' + t.slice(at);
+  }], 'sa'],
+  ['MT19', 'SL18', 'sa_probe_registration_retained', ['edit', `${SESSION}.js`, (t, w) =>
+    intoStaticBlock(t, 'void (() => { statusProbe = undefined; });', w)], 'sa'],
+  ['MT21', 'SL18', 'sa_wrapper_js_present', ['add', `${SAWRAP}.js`, 'export {};\n'], 'sa'],
+  ['MT22', 'SL18', 'sa_wrapper_declaration_present', ['add', `${SAWRAP}.d.ts`, 'export {};\n'], 'sa'],
+  ['MT23', 'SL18', 'sa_wrapper_js_map_present', ['add', `${SAWRAP}.js.map`, neutralMap], 'sa'],
+  ['MT24', 'SL18', 'sa_wrapper_declaration_map_present', ['add', `${SAWRAP}.d.ts.map`, neutralMap], 'sa'],
+  ['MT29', 'SL18', 'sa_friend_reexport_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "export { probeNewStatusAcceptance } from '../review/abort-scope-evidence-source-status-probe.js';", w)], 'sa',
+    ['required_session_load_failed']],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -156,12 +188,14 @@ const ROWS = [
 ];
 
 /**
- * Rows of the stage-A PΔ series, in manifest order. `group` is 'first' for the 33 rows of the first
- * series and 'runtime' for MT11 and MT46..MT48 (one position in the compiled session). `allow` lists
- * the extra reasons the row may carry besides `expect`; it is fixed before the run and is empty for
- * every stage-A row. The SA/ND rows MT13..MT31 are out of scope.
+ * Rows in manifest order. `group` is 'first' for the 33 rows of the first stage-A series, 'runtime'
+ * for MT11 and MT46..MT48 (one position in the compiled session), and 'sa' for the nine SL18 rows of
+ * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA. `allow` lists the extra
+ * reasons the row may carry besides `expect`; it is fixed before the run. It is empty for every row
+ * except MT29 (see above). The ND rows (MT14/16/18/20/25..28/30/31) are out of scope.
  */
-export const rows = ROWS.map(([id, slot, expect, op, group = 'first']) => ({ id, group, slot, expect, allow: [], op: op[0], path: op[1] }));
+export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
+const STAGE_A = new Set(['first', 'runtime']);
 
 /** Build (and unless dryRun, write) the single mutation of `id` into the copy at `root`. */
 export function applyRow(root, id, { dryRun = false } = {}) {
@@ -200,8 +234,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const say = o => process.stdout.write(`${JSON.stringify(o)}\n`);
   try {
     if (cmd === 'list') say(root ? rows.filter(r => r.group === root) : rows);
-    else if (cmd === 'plan') say(rows.map(r => applyRow(root, r.id, { dryRun: true })));
+    else if (cmd === 'plan') say(rows.filter(r => (id ? r.group === id : STAGE_A.has(r.group))).map(r => applyRow(root, r.id, { dryRun: true })));
     else if (cmd === 'apply') say(applyRow(root, id));
-    else throw new Error('usage: list | plan <root> | apply <root> <MTxx>');
+    else throw new Error('usage: list [group] | plan <root> [group] | apply <root> <MTxx>');
   } catch (e) { say({ error: e.code ?? 'error', message: String(e.message ?? e) }); process.exitCode = 2; }
 }

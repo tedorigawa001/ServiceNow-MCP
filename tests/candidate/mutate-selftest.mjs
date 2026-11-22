@@ -8,6 +8,10 @@
 //    SL11 value probes cannot run on them; on the real candidate the judgement is exact.
 // The four runtime rows (MT11, MT46..MT48) need the real session to run SL17/SL12, so here they are
 // checked for the single intended text change inside the right member and for still parsing.
+// The nine SA rows (group 'sa', SL18) run on a second synthetic session shaped like a candidate from
+// which SA has been removed (one `static {}` block with the remaining ND registration): the clean
+// copy must pass SL18, a copy that still has the stage-A SA pieces must fail with exactly the five
+// reasons expected on the stage-A candidate, and every SA row must pass the PΔ judgement exactly.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
@@ -22,6 +26,7 @@ import { sl05 } from './sl05-sl08-pk01.mjs';
 import { check as sl09 } from './sl09-normal-binding.mjs';
 import { sl11 } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
+import { check as sl18 } from './sl18-sa-absence.mjs';
 
 const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
   'release-time-owner', 'release-time-handoff'];
@@ -57,6 +62,19 @@ const SESSION_DTS = `import { pinReviewReleaseConfig } from './review-release-co
 export declare class BoundedReadSession { stop(code: string): string; }
 export { pinReviewReleaseConfig };
 //# sourceMappingURL=bounded-read.d.ts.map`;
+
+// Session without SA (next stage): ND keeps its slot and registration in the single static block.
+const SESSION_B_JS = SESSION_JS
+  .replace('export class BoundedReadSession {', 'let nativeStatusProbe;\nexport function takeNativeStatusCompositionProbe() { const p = nativeStatusProbe; nativeStatusProbe = undefined; return p; }\nexport class BoundedReadSession {')
+  .replace('    #close() { this.#rollbackConstruction(); }\n}', '    #close() { this.#rollbackConstruction(); }\n    static async #runNativeStatusProbe() { }\n    static {\n        nativeStatusProbe = () => BoundedReadSession.#runNativeStatusProbe();\n    }\n}');
+// The same session with the stage-A SA pieces still in it.
+const SESSION_A_JS = SESSION_B_JS
+  .replace('let nativeStatusProbe;', 'let nativeStatusProbe;\nlet statusProbe;\nexport function takeStatusAcceptanceProbe() { const p = statusProbe; statusProbe = undefined; return p; }')
+  .replace('    static async #runNativeStatusProbe() { }', '    static async #runNativeStatusProbe() { }\n    static async #runStatusAcceptanceProbe() { }')
+  .replace('        nativeStatusProbe = () => BoundedReadSession.#runNativeStatusProbe();', '        nativeStatusProbe = () => BoundedReadSession.#runNativeStatusProbe();\n        statusProbe = () => BoundedReadSession.#runStatusAcceptanceProbe();');
+const SESSION_A_DTS = SESSION_DTS.replace('export { pinReviewReleaseConfig };', 'export declare function takeStatusAcceptanceProbe(): unknown;\nexport { pinReviewReleaseConfig };');
+const EXPECTED_STAGE_A_SL18 = ['sa_named_declaration_present', 'sa_named_export_present', 'sa_private_runner_retained',
+  'sa_probe_registration_retained', 'sa_probe_slot_present'];
 
 function clean() {
   const root = mkdtempSync(join(tmpdir(), 'candidate-mutate-selftest-'));
@@ -171,6 +189,66 @@ for (const [name, out, want] of [
   ['error result', { verdict: 'error' }, false],
 ]) report(judge(row, out).ok === want, `judge ${name} -> ${judge(row, out).ok}`);
 
-const total = 3 + rows.length + 11 + 5;
+// SA rows (SL18) on the session without SA.
+const cleanB = () => { const r = clean(); writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), SESSION_B_JS); return r; };
+{
+  const r = cleanB();
+  try { const out = await sl18(r); report(out.verdict === 'pass', `SL18 clean (no SA) -> ${out.verdict} ${out.reasons.join(',')}`); }
+  finally { rmSync(r, { recursive: true, force: true }); }
+}
+{
+  const r = clean();
+  writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), SESSION_A_JS);
+  writeFileSync(join(r, 'dist/servicenow/bounded-read.d.ts'), SESSION_A_DTS);
+  try {
+    const out = await sl18(r);
+    const same = JSON.stringify(out.reasons) === JSON.stringify(EXPECTED_STAGE_A_SL18);
+    report(out.verdict === 'fail' && same, `SL18 stage-A shape -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(r, { recursive: true, force: true }); }
+}
+for (const row of rows.filter(r => r.group === 'sa')) {
+  const root = cleanB();
+  try {
+    const before = snapshot(root);
+    const rec = applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const out = await sl18(root);
+    const j = judge(row, out);
+    report(diff.length === 1 && diff[0] === row.path && j.ok,
+      `SL18 ${row.id} ${rec.op} ${row.path} expect ${row.expect}${row.allow.length ? ` allow ${row.allow}` : ''} -> ${out.verdict} ${out.reasons.join(',')}${diff.length !== 1 ? ` diff=${diff}` : ''}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+for (const [name, text, id, code] of [
+  ['no static block', SESSION_JS, 'MT19', 'target_missing'],
+  ['two static blocks', SESSION_B_JS.replace('    static async #runNativeStatusProbe() { }', '    static async #runNativeStatusProbe() { }\n    static { }'), 'MT19', 'target_not_unique'],
+]) {
+  const root = clean();
+  try {
+    writeFileSync(join(root, 'dist/servicenow/bounded-read.js'), text);
+    const before = snapshot(root);
+    let got;
+    try { applyRow(root, id); got = 'applied'; } catch (e) { got = e.code; }
+    const untouched = changed(before, snapshot(root)).length === 0;
+    report(got === code && untouched, `refuse ${name} (${id}) -> ${got}${untouched ? '' : ' WROTE'}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+{
+  const root = cleanB();
+  try {
+    writeFileSync(join(root, 'dist/review/abort-scope-evidence-source-status-probe.js'), 'export {};\n');
+    const before = snapshot(root);
+    let got;
+    try { applyRow(root, 'MT21'); got = 'applied'; } catch (e) { got = e.code; }
+    const untouched = changed(before, snapshot(root)).length === 0;
+    report(got === 'target_not_unique' && untouched, `refuse wrapper already present (MT21) -> ${got}${untouched ? '' : ' WROTE'}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+const saRow = rows.find(r => r.id === 'MT29');
+for (const [name, out, want] of [
+  ['MT29 allowed load failure', { verdict: 'fail', reasons: ['required_session_load_failed', 'sa_friend_reexport_edge'] }, true],
+  ['MT29 load failure only', { verdict: 'fail', reasons: ['required_session_load_failed'] }, false],
+]) report(judge(saRow, out).ok === want, `judge ${name} -> ${judge(saRow, out).ok}`);
+
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;

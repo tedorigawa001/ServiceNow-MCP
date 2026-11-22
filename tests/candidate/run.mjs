@@ -1,6 +1,6 @@
 // Entry for the AP05 candidate-side checks. Development-only; not collected by vitest (no `.test.`
 // in the name) and not shipped. Usage:
-//   node tests/candidate/run.mjs <SL05..SL17|SL20|SL21> <extracted package root> <A|full>
+//   node tests/candidate/run.mjs <SL05..SL18|SL20|SL21> <extracted package root> <A|full>
 // stage (required, so a full candidate is never checked with stage-A scope by accident):
 //   A = AP02 stage A, ED06 units only; full = all AP02 units applied.
 // Prints one JSON result. Exit 0 = pass, 1 = fail (reasons listed), 2 = usage or checker error.
@@ -20,6 +20,7 @@ const SLOTS = {
   SL15: ['./sl13-sl15-pk04.mjs', 'sl15'],
   SL16: ['./sl16-fake-io-absence.mjs', 'check'],
   SL17: ['./sl17-entry-rejection.mjs', 'check'],
+  SL18: ['./sl18-sa-absence.mjs', 'check'],
   SL20: ['./sl20-legacy-time-absence.mjs', 'check'],
   SL21: ['./sl21-payload-boundary.mjs', 'check'],
 };
