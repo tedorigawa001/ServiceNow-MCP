@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.4 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.5 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。PΔは未実施。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`000a6b5`（修正時のHEADは`000a6b5`）。§1に「次の欄は未確定」が条件なしで残り、段階Aでは固定・承認済みとしたStatusと§6に食い違っていたため、範囲を段階A以外の候補に限り、段階Aの固定先を書き添えた。冒頭の「今回はMDのみ。……コミット・Pushは行わない」も、draft-0.3までの記述だとわかるように改め、draft-0.4で記録した実装と照合を書き添えた。§2〜§6の各行・判定は変更していない。
 
 draft-0.4の決裁記録：記録時のHEADは`f933326`。2026-11-22、ユーザーが段階AのPΔの進め方を承認した（範囲は先に33行、期待した理由は行ごとの許容一覧で判定、変異は生成スクリプトで作る、段階Aの事前実行）。§6を加え、Statusを今の状態に改めた。§1〜§5の各SL／MT／SP／SR行・判定は変更していない。
 
@@ -11,7 +13,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 
 [共通受入設計](BEST_PRACTICE_RELEASE_AP05_PK01_PK04_CANDIDATE_ACCEPTANCE_DESIGN.md)と[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)・[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)・[PK03／FX06](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)、[PK04現行検査](../tests/review/package-worker.mjs)を参照する。候補Pのみを対象とし、H／Dの元試験・成果物・期待値を変更しない。[AP02撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)と先行AP03の採用記録は候補仕様へ後日結合する。未コミット差分を現HEADへ合成して候補とみなさない。
 
-先行AP03の差分、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回はMDのみ。旧試験変更・実装・試験実行・build／梱包／展開・変異操作・process／保全操作・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
+先行AP03の差分、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。draft-0.3まではMDのみで、旧試験変更・実装・試験実行・build／梱包／展開・変異操作・process／保全操作・実接続・実通信・設定変更・公開・コミット・Pushは行っていない。draft-0.4では、段階AのPΔの生成スクリプトの実装（`f933326`）と、書込みなしの照合・合成パッケージでの自己試験を記録した（§6）。候補に対する変異操作とPΔの実行は行っていない。
 
 ## 1 依存と入場条件
 
@@ -20,7 +22,8 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 - 各番号の接頭辞は `AP5-`。表の実行順は案で、slotの分割・並行化・再試行は含めない。開始はAP5-G01〜04、同候補pin、固定entry、前slotの所定判定と独立終了、予算の承認に従う。前slotの欠落・予期しない理由・post-pin不一致・終端未確認で、残りは未開始。系列停止時は新しい通常slotへ進まず、[外側時間枠設計](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_OUTER_BUDGET_CUSTODY_DESIGN.md)の予約済みcleanupだけを行う将来条件とする。
 - **P+とP0は同じ未変更の候補展開物**を使う。通常import／正対照成立前の名前不在や依存解決エラーはP0に数えない。PΔは基準P+／P0を完了した同候補から、行ごとに新しい隔離コピーを作り**一変異だけ**適用する。他の変異を重ねず、完了後に次行へコピーを持ち越さない。
 - PΔでは、元候補pinと変異コピーpinを別に記録する。差分一致を検査してから指定の判定点へ進み、**対象・判定ID・期待理由・独立終端**が一致した場合だけ「意図した失敗を検出」とする。許可差分以外のdrift、別判定の先行失敗、非0終了、起動不能、依存解決不能だけでは代用不可。構造対照は静的な検査に限り、禁止経路・開発loader・旧friendを実行しない。
-- 次の欄は未確定：候補の完全commit／tree ID、承認記録、入力／toolchain／依存、build／tarball／展開物／検査器のdigest、各変異の正確な相対path・構文または生成位置・before／after digest、固定fixture／entry、操作site実体、各上限。論理対象から複数候補が見つかっても「最初の一致」では選ばない。固定対象を一意にできない行は開始不可であり、探索や別変異へfallbackしない。
+- 段階A以外の候補については、次の欄は未確定：候補の完全commit／tree ID、承認記録、入力／toolchain／依存、build／tarball／展開物／検査器のdigest、各変異の正確な相対path・構文または生成位置・before／after digest、固定fixture／entry、操作site実体、各上限。論理対象から複数候補が見つかっても「最初の一致」では選ばない。固定対象を一意にできない行は開始不可であり、探索や別変異へfallbackしない。
+- 段階A（`7ea1102`）では、候補のcommit／tree・入力・依存・build／tarball／展開物のdigestを[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5〜§7で、上限を[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§10で固定・承認した。検査器はP+とP0では`1a8e838`で固定し、PΔでは生成スクリプトを含むcommitで固定し直す。各変異の相対path・構文の位置は§6の生成スクリプトが一意に決め、変異の前後のdigestは実行のときに記録する。
 
 ## 2 固定slot案：準備・通常経路・不在・終端
 
