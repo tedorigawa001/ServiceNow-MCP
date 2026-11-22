@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.22 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.23 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.23の決裁記録：記録時のHEADは`5bdeed3`。2026-11-23、ユーザーが系列s19を照会し、合格と判断したため、§11の末尾を改めた。§1〜§10と、§11のその他の記述は変更していない。
 
 draft-0.22の決裁記録：記録時のHEADは`0abe856`。2026-11-23、SAだけの段階の候補に対するSL19の確認（系列s19）の結果を、§11の末尾に加え、見出しの「未実行」を外した。§1〜§10と、§11のその他の記述は変更していない。
 
@@ -274,4 +276,4 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 | 許容一覧 | 10行とも空 |
 | 自己試験 | `tests/candidate/mutate-selftest.mjs` を90件に広げ、すべて期待どおりだった。SAとNDを撤去した形の合成sessionではSL19が合格し、SAだけの段階の形（NDと共有のdriverのmethodが残る）の合成sessionでは、下の7つの理由で不合格になった。10行はどれもPΔの判定を満たした |
 
-SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動かしたときに期待する理由は、動かす前に次の7つと決めた。`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_named_declaration_present`、`nd_named_export_present`、`nd_private_runner_retained`、`nd_probe_registration_retained`、`nd_probe_slot_present`。旧ND rootは配布物にない（`package.json` の `files` で除外）ので、wrapperの理由は期待しない。この確認は、2026-11-22に承認を受け（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§18）、2026-11-23に系列s19で動かし、SL19は動かす前に決めた7つの理由ちょうどで不合格になった（照会は未実施）。NDの撤去の範囲、NDの段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
+SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動かしたときに期待する理由は、動かす前に次の7つと決めた。`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_named_declaration_present`、`nd_named_export_present`、`nd_private_runner_retained`、`nd_probe_registration_retained`、`nd_probe_slot_present`。旧ND rootは配布物にない（`package.json` の `files` で除外）ので、wrapperの理由は期待しない。この確認は、2026-11-22に承認を受け（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§18）、2026-11-23に系列s19で動かし、SL19は動かす前に決めた7つの理由ちょうどで不合格になった（この記録の照会は、同日にユーザーが行い、合格）。NDの撤去の範囲、NDの段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
