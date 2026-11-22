@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.6 / Date: 2026-11-19。
-Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。PΔは未実施。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.7 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）は未実施。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.7の決裁記録：記録時のHEADは`fbaed8a`。2026-11-22、ユーザーの指示でPΔの先の33行を段階Aの事前実行として動かした。§7に結果を加え、Statusと冒頭の文を改めた。§1〜§6は変更していない。
 
 draft-0.6のレビュー修正：レビュー修正の基準HEADは`e7a29fc`（修正時のHEADは`e7a29fc`）。draft-0.5で冒頭の文を「draft-0.3まではMDのみで、……コミット・Pushは行っていない」と過去の事実として書き換えたが、draft-0.1〜0.3の本書はコミットされており事実と合わないため、作業範囲の宣言として書き直し、コミットとPushには触れないようにした。§1の段階Aの項目で、上限の所在をG04§10だけとしていたため、G03§5（件数・byte数・読取り回数）とG04§6・§8・§10（時間枠）に改めた。あわせて、toolchain・固定fixture／entry・承認記録の段階Aでの所在と、操作site実体が段階Aでも未確定であることを書き添えた。§2〜§6の各行・判定は変更していない。
 
@@ -15,7 +17,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 
 [共通受入設計](BEST_PRACTICE_RELEASE_AP05_PK01_PK04_CANDIDATE_ACCEPTANCE_DESIGN.md)と[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)・[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)・[PK03／FX06](BEST_PRACTICE_RELEASE_AP05_PK03_FX06_VERIFICATION_SPLIT_DESIGN.md)、[PK04現行検査](../tests/review/package-worker.mjs)を参照する。候補Pのみを対象とし、H／Dの元試験・成果物・期待値を変更しない。[AP02撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)と先行AP03の採用記録は候補仕様へ後日結合する。未コミット差分を現HEADへ合成して候補とみなさない。
 
-先行AP03の差分、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。draft-0.3までの作業は本MDの作成に限り、旧試験変更・実装・試験実行・build／梱包／展開・変異操作・process／保全操作・実接続・実通信・設定変更・公開は行わない範囲とした。draft-0.4では、段階AのPΔの生成スクリプトの実装（`f933326`）と、書込みなしの照合・合成パッケージでの自己試験を記録した（§6）。候補に対する変異操作とPΔの実行は行っていない。
+先行AP03の差分、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。draft-0.3までの作業は本MDの作成に限り、旧試験変更・実装・試験実行・build／梱包／展開・変異操作・process／保全操作・実接続・実通信・設定変更・公開は行わない範囲とした。draft-0.4では、段階AのPΔの生成スクリプトの実装（`f933326`）と、書込みなしの照合・合成パッケージでの自己試験を記録した（§6）。候補の複製に対する変異操作とPΔの実行は、draft-0.7で記録した（§7）。
 
 ## 1 依存と入場条件
 
@@ -176,3 +178,9 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 - **MT51：** 本番依存 `saxes` の解決対象として、`node_modules/saxes/package.json` を1つ消す。
 
 生成スクリプトの書込みなしの照合（`plan`）で、固定した段階Aの候補（系列p2のroot）について、33行すべての対象がそれぞれ1か所に決まることを確かめた。合成パッケージによる自己試験（`tests/candidate/mutate-selftest.mjs`）は49件すべて期待どおりだった：変異のない場合の3件、33行（MT45は、合成のkernelでは値の検査が動かないため、期待した理由を含むことだけを確かめる）、対象がない・重複する場合の拒否8件、判定5件。PΔの実行は未実施。
+
+## 7 段階AのPΔの結果（先の33行、2026-11-22）
+
+§6の33行を、系列pd1として動かした。値は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§10、詳細は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§8。**33行すべてで、意図した失敗を検出した。** どの行も、検査器の判定は `fail` で、理由は§3の期待した理由1つだけだった（許容一覧は空のまま）。変わったのは各行の対象1つだけで、生成スクリプトが記録した変異の前後のSHA-256とも一致した。対象が1か所に決まらずに止まった行はなかった。
+
+これにより、段階Aの候補に対して、P0（SL16・SL20・SL21）の不在の確認と、P+（SL05・SL09・SL11・SL13）の必須物の確認が、該当する変異を所定の理由で検出できることを確かめた。残りの4行（MT11、MT46〜MT48）は、書き換える位置を固定してから、改めて承認を受けて動かす。
