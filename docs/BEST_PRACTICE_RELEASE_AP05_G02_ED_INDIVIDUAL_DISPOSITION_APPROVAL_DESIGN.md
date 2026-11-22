@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.20 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.21 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.21のレビュー修正：レビュー修正の基準HEADは`a0f847c`（修正時のHEADは`a0f847c`）。draft-0.20で、近い通常の対照のうち失効後の条件を「SL09では別に確かめておらず、段階Aでは未確認」とし、残りとしたが、誤りだった。SL12の検査器は、通常のstopによる失効の後（closeの前）に同じPermitで `listMetadata` を呼び、`resolved` にならず要求の数が増えないことを確かめており（`normal_stop_revoke_missing`）、p4で合格、この確認を外すMT46はpd4で検出している。2026-11-22、ユーザーの承認で、近い通常の対照の対応に、失効後の条件としてSL12を加えた（slot表のSL12の定義「通常stop／owner失効」と検査器のコードから決めたもの）。§5の末尾の表の行と、§5の表のED06の項目1の欄を改め、表の後の「残りとする」の文を消した。Status、§1〜§4と、§5のその他の記述は変更していない。
 
 draft-0.20のレビュー修正：レビュー修正の基準HEADは`56a87e6`（修正時のHEADは`56a87e6`）。§5の末尾のED06の項目1の表で、近い通常の対照を「別のsessionのPermitで取得へ進まない、close後に使えない」の2つで書き、「SL09の合格に含まれる」としていたが、この対照の定義（[経過記録](BEST_PRACTICE_RELEASE_AP05_G02_RELEASE_ADVANCE_AND_APPROVAL_HANDOFF.md)§3、ED06の処遇の変更の項目）は「別sourceのPermit・close後・失効後」の3つで、SL09の検査器は失効後を別に確かめていない。対応表を作るときに定義の3つ目と照らし合わせていなかった見落としのため、表の行に3つの条件と、失効後は段階Aでは未確認であることを書き、表の後にその扱いを加えた。Status、§1〜§4と、§5のその他の記述は変更していない。
 
@@ -103,7 +105,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 | 項目 | ED02／SA-26 | ED06／ACK-36 |
 |---|---|---|
-| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（SL09の検査の中で実装、`2e0e51a`）、PΔのguardの位置。記入は§5の末尾（段階Aの事前実行の結果） |
+| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（SL09の検査の中で実装、`2e0e51a`。失効後の条件はSL12）、PΔのguardの位置。記入は§5の末尾（段階Aの事前実行の結果） |
 | 2 責任の持ち主 | 役割：SAのslotとwrapperの持ち主、配布審査。人としての責任の持ち主はユーザー（担当はほかにいない）。 | 役割：session・source・Permit・port・登録readyの持ち主、AP04の結果差の担当、旧fixture（H）の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
 | 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く（下の文案）。版の番号は公開の判断（AP06）で決める | 同左。ED06の結果差（後段のPromise拒否から、入口の同期の `invalid_input` へ）を書く |
 | 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 | 同左 |
@@ -134,7 +136,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 | 結合が `resolveRelease` の中で同期的に行われる | [G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5（静的な照合、slotなし） | 2026-11-21に照合済み | — | — |
 | SL09の正対照 | SL09 | 合格 | MT32（SL09） | 検出 |
 | SL17の入口での拒否 | SL17 | 合格 | MT11（SL17） | 検出 |
-| 近い通常の対照（別sourceのPermit・close後・失効後に取得へ進まない） | SL09の検査の中の対照（`tests/candidate/sl09-normal-binding.mjs`） | 別のsessionのPermitで取得へ進まないこと（metadataの要求が出ない）と、close後に同じPermitが `closed` で拒否されることは、SL09の合格に含まれる。失効後（closeを伴わない失効の後）に取得へ進まないことは、SL09では別に確かめておらず、段階Aでは未確認 | — | — |
+| 近い通常の対照（別sourceのPermit・close後・失効後に取得へ進まない） | 別source・close後はSL09の検査の中の対照（`tests/candidate/sl09-normal-binding.mjs`）。失効後はSL12（`tests/candidate/sl11-sl12-pk03.mjs`） | 別のsessionのPermitで取得へ進まないこと（metadataの要求が出ない）と、close後に同じPermitが `closed` で拒否されることは、SL09の合格に含まれる。失効後（closeを伴わない、通常のstopによる失効の後）に同じPermitで取得へ進まないこと（`listMetadata` が `resolved` にならず、要求の数が増えない）は、SL12の合格に含まれる | MT46（SL12） | 検出 |
 | PΔのguardの位置 | MT11（`prepareNewReviewComposition` の許可するキーの条件） | — | MT11（SL17） | 検出 |
 
-近い通常の対照のうち失効後の条件は、closeの確認で代えず、AP05の候補検証までに確かめ方を決める残りとする。Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。
+Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。
