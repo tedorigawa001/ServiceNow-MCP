@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.26 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.27 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.27のレビュー修正：レビュー修正の基準HEADは`65d095a`（修正時のHEADは`65d095a`）。§5のED02の項目1の表で、撤去の前の数を「2・7・2か所」としていたが、名前を部分一致で探して行を数えたもので、`StatusAcceptanceProbe` の7は取得口・runnerの名前を含む行まで数えていた。単語として数え直し、2・3・2か所と、数え方を明記した。e34bfd1で0か所であることは変わらない。Status、§1〜§4と、§5のその他の記述は変更していない。
 
 draft-0.26の決裁記録：記録時のHEADは`e8293a8`。2026-11-22、ユーザーがED02の項目1の対応表（承認済みの文言のSL18・SL08に、段階Aとの対照と、SL18の対象外の部品の静的な確認を加えた案）を承認したため、§5の末尾にED02の項目1の記入を加え、§5の表のED02の項目1の欄と、未記入とした文を改めた。Status、§1〜§4と、§5のその他の記述は変更していない。
 
@@ -164,6 +166,6 @@ Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証
 | SAの専用経路がないこと | SL18（段階 `B`、e34bfd1のp1） | 合格 | MT13・MT15・MT17・MT19・MT21〜MT24・MT29（e34bfd1のpd2） | 9行とも検出（MT29は許容一覧の理由を含む） |
 | 通常のfactory・close・lifecycleが正しいこと | SL08（段階 `B`、e34bfd1のp1） | 合格 | ― | ― |
 | 撤去の前と後の差（対照） | SL18（段階Aの候補 `7ea1102`、系列s18、段階Aの事前実行） | 動かす前に決めた5つの理由ちょうどで不合格（`sa_named_declaration_present`・`sa_named_export_present`・`sa_private_runner_retained`・`sa_probe_registration_retained`・`sa_probe_slot_present`） | ― | ― |
-| SL18の対象外の部品（`pinStatusProbeFake`、exportしていたSAの型 `StatusAcceptanceProbe`・`StatusAcceptanceSummary`） | 候補のcommit `e34bfd1` の差分（静的な確認で、slotの結果ではない） | 差分で消してあり、e34bfd1のソース（`src/`）には、この3つの名前も、取得口・runnerの名前も残っていない（撤去の前の `7ea1102` では2・7・2か所） | ― | ― |
+| SL18の対象外の部品（`pinStatusProbeFake`、exportしていたSAの型 `StatusAcceptanceProbe`・`StatusAcceptanceSummary`） | 候補のcommit `e34bfd1` の差分（静的な確認で、slotの結果ではない） | 差分で消してあり、e34bfd1のソース（`src/`）には、この3つの名前も、取得口・runnerの名前も残っていない（撤去の前の `7ea1102` では、単語として数えて、`pinStatusProbeFake` 2か所・`StatusAcceptanceProbe` 3か所・`StatusAcceptanceSummary` 2か所。どれも `src/servicenow/bounded-read.ts` の行の数） | ― | ― |
 
 撤去の前と後の差は、段階Aの候補での結果を対照として使ったもので、次の段階の結果とは別の系列・候補である。NDと共有する `#probeStatusAcceptance` の中のSAの分岐と `StatusProbeFake` 型は、呼ぶ側のない状態で残っており、NDの段階で整理する残り（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。
