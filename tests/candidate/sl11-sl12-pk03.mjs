@@ -63,6 +63,16 @@ export async function sl11(root) {
   return result('SL11', reasons, checks);
 }
 
+/**
+ * The run owner itself is revoked by the normal stop: read right after stop and before close, its
+ * status is `stopped` with the stop code as the primary failure. Later effects (metadata refused,
+ * release status refused after close) are also produced by the session's own stop check and by
+ * close, so they cannot show this link alone (AP5-MT46).
+ */
+export function ownerRevokedAtStop(status, code = 'cancelled') {
+  return !!status && !status.error && status.state === 'stopped' && status.primary?.code === code;
+}
+
 export async function sl12(root) {
   const reasons = [], checks = {};
   for (const rel of ['dist/servicenow/client.js', 'dist/review/bounded-source.js', 'dist/servicenow/bounded-read.js'])
@@ -91,7 +101,7 @@ export async function sl12(root) {
     assert(Number.isInteger(deadline) && deadline > 0, 'deadline is not a positive integer');
     assert(policy && typeof policy === 'object', 'release policy not pinned');
   });
-  let source, permit, afterStop;
+  let source, permit, afterStop, statusAtStop;
   await session.run(async () => {
     source = new BoundedUpdateSetSource(session, parseBoundedSourceInput({ update_set_sys_id: updateSet }));
     await source.readParent();
@@ -100,10 +110,14 @@ export async function sl12(root) {
     permit = release.permit;
     assert.equal(session.startedAt, started); assert.equal(session.deadlineMs, deadline); assert.equal(session.releasePolicy, policy);
     session.stop('cancelled');
+    try {
+      const s = session.reviewRunStatus();
+      statusAtStop = { state: s?.state, primary: s?.primary ?? null, transport_state: s?.transport_state };
+    } catch (e) { statusAtStop = { error: e?.code ?? String(e) }; }
     afterStop = await source.listMetadata(permit).then(() => 'resolved', e => e?.code);
   }).catch(e => { checks.run_error = e?.code ?? String(e); });
-  checks.after_stop = afterStop; checks.requests_served = served;
-  if (afterStop === 'resolved' || served !== 2) reasons.push('normal_stop_revoke_missing');
+  checks.after_stop = afterStop; checks.requests_served = served; checks.status_at_stop = statusAtStop;
+  if (afterStop === 'resolved' || served !== 2 || !ownerRevokedAtStop(statusAtStop)) reasons.push('normal_stop_revoke_missing');
   // A request in flight when the session stops: its signal must abort and the read must not succeed.
   // (Signals of requests that already finished are detached by design and are not checked.)
   let inflight, called = false;

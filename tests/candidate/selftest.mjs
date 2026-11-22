@@ -9,7 +9,7 @@ import { check as sl16 } from './sl16-fake-io-absence.mjs';
 import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
 import { sl05 } from './sl05-sl08-pk01.mjs';
-import { sl11 } from './sl11-sl12-pk03.mjs';
+import { sl11, ownerRevokedAtStop } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { rmSync as rm } from 'node:fs';
 
@@ -105,5 +105,19 @@ for (const [slot, row, code, mutate] of cases) {
   } finally { rmSync(c.root, { recursive: true, force: true }); }
 }
 rmSync(base.root, { recursive: true, force: true });
-console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3} cases ok`);
+// SL12 needs the real session; only its owner-at-stop criterion (AP5-MT46) is exercised here.
+const stopCases = [
+  ['revoked by stop', { state: 'stopped', primary: { stage: 'owner', code: 'cancelled' }, transport_state: 'revoked' }, true],
+  ['owner still ready', { state: 'ready', primary: null, transport_state: 'bound' }, false],
+  ['owner still running', { state: 'running', primary: null }, false],
+  ['stopped by another failure', { state: 'stopped', primary: { stage: 'owner', code: 'internal_review_error' } }, false],
+  ['status read failed', { error: 'internal_review_error' }, false],
+  ['no status', undefined, false],
+];
+for (const [name, status, want] of stopCases) {
+  const ok = ownerRevokedAtStop(status) === want;
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} SL12 MT46 owner-at-stop ${name} -> ${ownerRevokedAtStop(status)}`);
+}
+console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length} cases ok`);
 process.exitCode = failed ? 1 : 0;
