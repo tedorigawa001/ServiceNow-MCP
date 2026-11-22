@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.25 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.26 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED06は非提供案（ED06は2026-11-22に回復先行案から変更）、ED01・03・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.26の決裁記録：記録時のHEADは`e8293a8`。2026-11-22、ユーザーがED02の項目1の対応表（承認済みの文言のSL18・SL08に、段階Aとの対照と、SL18の対象外の部品の静的な確認を加えた案）を承認したため、§5の末尾にED02の項目1の記入を加え、§5の表のED02の項目1の欄と、未記入とした文を改めた。Status、§1〜§4と、§5のその他の記述は変更していない。
 
 draft-0.25の決裁記録：記録時のHEADは`cb13eef`。2026-11-22、ユーザーが次の段階のSAの撤去の範囲（案B）を承認し、候補のcommit `e34bfd1` を作ったため、§5の末尾に記録した。Status、§1〜§4と、§5のその他の記述は変更していない。
 
@@ -113,7 +115,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 | 項目 | ED02／SA-26 | ED06／ACK-36 |
 |---|---|---|
-| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（SL09の検査の中で実装、`2e0e51a`。失効後の条件はSL12）、PΔのguardの位置。記入は§5の末尾（段階Aの事前実行の結果） |
+| 1 通常経路から切り離せることの説明 | 次の段階（AP02のS01・S06）の候補検証で説明する。使う証拠は、SAの専用経路がないこと（SL18）と、通常のfactory・close・lifecycleが正しいこと（SL08）。段階Aでは揃わない。記入は§5の末尾（次の段階の事前実行の結果） | 段階A（`7ea1102`）の候補検証（P+とP0）の結果で説明する。使う証拠は、結合が `resolveRelease` の中で同期的に行われること（[G01照合表](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§5）、SL09の正対照、SL17の入口での拒否、近い通常の対照（SL09の検査の中で実装、`2e0e51a`。失効後の条件はSL12）、PΔのguardの位置。記入は§5の末尾（段階Aの事前実行の結果） |
 | 2 責任の持ち主 | 役割：SAのslotとwrapperの持ち主、配布審査。人としての責任の持ち主はユーザー（担当はほかにいない）。 | 役割：session・source・Permit・port・登録readyの持ち主、AP04の結果差の担当、旧fixture（H）の担当。人としての責任の持ち主はユーザー（担当はほかにいない）。 |
 | 3 外部向けの説明 | 公開するときに、CHANGELOGとREADMEに書く（下の文案）。版の番号は公開の判断（AP06）で決める | 同左。ED06の結果差（後段のPromise拒否から、入口の同期の `invalid_input` へ）を書く |
 | 4 将来の回復条件 | 外部利用が分かった場合（利用者の申し出、ED06の外部資料の確認で見つかった場合など）は、審査を開き直す。その場合も旧friendや旧専用の口は戻さず、通常経路の上で同等の保証を提供する設計を新しく審査する。期限は付けない。 | 同左 |
@@ -149,6 +151,19 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証の結果ではないため、項目1には入れない。処遇審査の補助の材料として、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)に残る。
 
-2026-11-22、ユーザーがED02の項目1の進め方を承認した。先に、SL18の検査器と、SAの変異の9行（MT13・MT15・MT17・MT19・MT21〜MT24・MT29）を作り、段階Aの候補（SAが残る）に対してSL18が期待した理由で不合格になることを確かめる。続けて、AP02のS01・S06のうちSAの部分だけを撤去した次の段階の候補を作り、SL01〜SL04、SL08・SL18とSAの9行を事前実行する。NDの部分（ED03）は撤去しない。検査器と変異の行は `af2f545` で実装した（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。ED02の項目1は未記入。
+2026-11-22、ユーザーがED02の項目1の進め方を承認した。先に、SL18の検査器と、SAの変異の9行（MT13・MT15・MT17・MT19・MT21〜MT24・MT29）を作り、段階Aの候補（SAが残る）に対してSL18が期待した理由で不合格になることを確かめる。続けて、AP02のS01・S06のうちSAの部分だけを撤去した次の段階の候補を作り、SL01〜SL04、SL08・SL18とSAの9行を事前実行する。NDの部分（ED03）は撤去しない。検査器と変異の行は `af2f545` で実装した（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。ED02の項目1は、次の段階の事前実行の後に記入した（§5の末尾）。
 
 2026-11-22、ユーザーが、次の段階のSAの撤去の範囲として、案B（SL18の対象とbuildに要る最小限に、SA専用の型の削除を加える）を承認した。段階Aの候補 `7ea1102` の上に、新しいbranch `candidate/ed02-ap02-stage-b` を作り、commit `e34bfd1aa223d5dedbecc29301c2a4543535a101`（tree `eee8771deb2567587018e3bd39f6231f9a10ba83`）として積んだ。段階Aの候補用branchは変えていない。消したものは、`bounded-read.ts` のSAの取得口 `takeStatusAcceptanceProbe`、module上のslot `statusProbe` と `static {}` の中のSAの代入、private runner `#runStatusAcceptanceProbe`、SA専用の偽の入力の固定 `pinStatusProbeFake`（とそれだけが使う2つの補助）、exportしている型 `StatusAcceptanceProbe`・`StatusAcceptanceSummary`、配布物から外していた旧wrapperのソース `src/review/abort-scope-evidence-source-status-probe.ts`（取得口をimportしていたため）。NDの経路（ED03、回復先行案）は変えていない。NDと共有する `#probeStatusAcceptance` は残し、その中のSAの分岐と `StatusProbeFake` 型は、呼ぶ側のない状態で残る。これはNDの段階で共有のmethodを整理するときの残りとする。型の確認（`tsc --noEmit`、段階Aの候補用worktreeと同じlockの依存を一時的に借りた）は通った。消したSAの振る舞いを確かめる旧試験は変えず、このbranchでは失敗する前提で、固定版の経路（`32a24ae`）に残す（段階Aと同じ扱い）。新しい候補のpin（G03）・時間枠（G04）と、事前実行（SL01〜SL04、SL08・SL18、SAの9行）は、まだ承認を受けていない。（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）
+
+### ED02の項目1の記入（2026-11-22、次の段階の事前実行）
+
+次の段階の事前実行の結果（候補 `e34bfd1`：段階Aの候補 `7ea1102` の上に、AP02のS01・S06のうちSAの部分だけを撤去したもの。検査器 `041c29d`、段階 `B`。SL01〜SL04はe34bfd1のr1、SL08・SL18はe34bfd1のp1、SAの9行はe34bfd1のpd2。どの系列もユーザーの照会で合格、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§11・§12、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§17）。G01・G02は未充足で、AP05の候補検証の入場ではない。slotの「合格」は `pass`、PΔの「検出」は、判定が `fail` で、期待した理由を含み、ほかの理由は許容一覧（MT29だけが `required_session_load_failed`）の中だけだったことを指す（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。証拠とslot・PΔの行の対応は、2026-11-22にユーザーが、承認済みの文言・slot表・変異manifestの定義から結果を見る前に決めたものを承認した。処遇の確定は、AP05の候補検証の結果で、個別再審査として行う。
+
+| 証拠 | 対応するもの | 結果 | 対応するPΔの行 | 結果 |
+|---|---|---|---|---|
+| SAの専用経路がないこと | SL18（段階 `B`、e34bfd1のp1） | 合格 | MT13・MT15・MT17・MT19・MT21〜MT24・MT29（e34bfd1のpd2） | 9行とも検出（MT29は許容一覧の理由を含む） |
+| 通常のfactory・close・lifecycleが正しいこと | SL08（段階 `B`、e34bfd1のp1） | 合格 | ― | ― |
+| 撤去の前と後の差（対照） | SL18（段階Aの候補 `7ea1102`、系列s18、段階Aの事前実行） | 動かす前に決めた5つの理由ちょうどで不合格（`sa_named_declaration_present`・`sa_named_export_present`・`sa_private_runner_retained`・`sa_probe_registration_retained`・`sa_probe_slot_present`） | ― | ― |
+| SL18の対象外の部品（`pinStatusProbeFake`、exportしていたSAの型 `StatusAcceptanceProbe`・`StatusAcceptanceSummary`） | 候補のcommit `e34bfd1` の差分（静的な確認で、slotの結果ではない） | 差分で消してあり、e34bfd1のソース（`src/`）には、この3つの名前も、取得口・runnerの名前も残っていない（撤去の前の `7ea1102` では2・7・2か所） | ― | ― |
+
+撤去の前と後の差は、段階Aの候補での結果を対照として使ったもので、次の段階の結果とは別の系列・候補である。NDと共有する `#probeStatusAcceptance` の中のSAの分岐と `StatusProbeFake` 型は、呼ぶ側のない状態で残っており、NDの段階で整理する残り（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）。
