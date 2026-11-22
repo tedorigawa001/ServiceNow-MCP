@@ -31,7 +31,7 @@ draft-0.7のレビュー修正：レビュー修正の基準HEADは`a191bfd`（�
 
 [C05／C07の採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)で、外側Proxyの反射前拒否／非Proxyのown-only維持と、C07のJS明示undefinedの例外を採用した。C02〜04／06は後続の採用記録を参照し、撤去・旧試験処遇・配布判定は別審査。
 
-[AP02の撤去範囲基準 draft-0.9](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)に、実名の撤去境界・残す通常結合と、PK01〜03／FX03〜06の現行期待との衝突を記録した。対象patch・AP05の処遇・配布結果は未実施。入口7件の旧試験・保証分類を変更しない。
+[AP02の撤去範囲基準 draft-0.10](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)に、実名の撤去境界・残す通常結合と、PK01〜03／FX03〜06の現行期待との衝突を記録した。対象patch・AP05の処遇・配布結果は未実施。入口7件の旧試験・保証分類を変更しない。
 
 ## 3 判断の記録
 
