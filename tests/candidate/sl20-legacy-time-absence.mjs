@@ -33,8 +33,9 @@ export function check(root) {
     else reasons.push('legacy_time_import_edge');
   }
   // Member-level edges, attributed to the session method that holds them. A legacy field used in a
-  // method is reported both as the method edge and as a retained runner member (see AP5-MT33);
-  // whether PΔ needs the expected reason alone is decided with PΔ.
+  // method is reported both as the method edge and as a retained runner member when the field is
+  // also declared. PΔ judges each row against a fixed allow-list (mutate.mjs); the stage-A MT33
+  // mutation uses an undeclared legacy member, so only the constructor edge is expected.
   const classes = [];
   const walk = (n, fn) => {
     if (!n || typeof n.type !== 'string') return;

@@ -1,0 +1,184 @@
+// AP05 PΔ mutation generator for the stage-A candidate (development-only; never shipped).
+// Each AP5-MT row puts exactly one mutation into a fresh copy of the extracted candidate root.
+// A row's target must be found exactly once; otherwise the row is not started (target_missing /
+// target_not_unique) and no file is written. The judge accepts a row only when the checker fails
+// with the row's expected reason and every other reason is on the row's allow-list.
+// Usage:
+//   node tests/candidate/mutate.mjs list
+//   node tests/candidate/mutate.mjs plan  <root>          (locate every target, write nothing)
+//   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
+import { readFileSync, writeFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { moduleEdges } from './lib.mjs';
+
+const SESSION = 'dist/servicenow/bounded-read';
+const FAKE = 'dist/servicenow/review-composition-fake-io';
+const WORKER = 'dist/review/review-worker.js';
+const LIFECYCLE = 'dist/servicenow/review-evidence-lifecycle.js';
+const MAP_TAIL = '\n//# sourceMappingURL=';
+
+const sha = b => createHash('sha256').update(b).digest('hex');
+const p = (root, rel) => join(root, ...rel.split('/'));
+const fail = (code, detail) => { const e = new Error(`${code}: ${detail}`); e.code = code; throw e; };
+
+/** Exactly one occurrence of `anchor` in `text`. */
+function once(text, anchor, where) {
+  const first = text.indexOf(anchor);
+  if (first < 0) fail('target_missing', `${where}: ${JSON.stringify(anchor)}`);
+  if (text.indexOf(anchor, first + 1) >= 0) fail('target_not_unique', `${where}: ${JSON.stringify(anchor)}`);
+  return first;
+}
+/** Insert before the trailing source-map comment, which must occur exactly once. */
+function beforeMapComment(text, insert, where) {
+  const at = once(text, MAP_TAIL, where);
+  return text.slice(0, at) + '\n' + insert.replace(/\n$/, '') + text.slice(at);
+}
+/** The single BoundedReadSession class and the single member matching `pick`. */
+function sessionMember(text, pick, where) {
+  const { ast } = moduleEdges(text);
+  const classes = [];
+  const walk = n => {
+    if (!n || typeof n.type !== 'string') return;
+    if ((n.type === 'ClassDeclaration' || n.type === 'ClassExpression') && n.id?.name === 'BoundedReadSession') classes.push(n);
+    for (const k of Object.keys(n)) {
+      const v = n[k];
+      if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object' && typeof v.type === 'string') walk(v);
+    }
+  };
+  walk(ast);
+  if (classes.length !== 1) fail(classes.length ? 'target_not_unique' : 'target_missing', `${where}: BoundedReadSession x${classes.length}`);
+  if (!pick) return { cls: classes[0] };
+  const hits = classes[0].body.body.filter(pick);
+  if (hits.length !== 1) fail(hits.length ? 'target_not_unique' : 'target_missing', `${where}: member x${hits.length}`);
+  return { cls: classes[0], member: hits[0] };
+}
+const key = m => m.key?.type === 'PrivateIdentifier' ? `#${m.key.name}` : m.key?.name;
+const isMethod = (name, { isStatic = false, kind = 'method' } = {}) => m =>
+  m.type === 'MethodDefinition' && m.kind === kind && !!m.static === isStatic && key(m) === name;
+/** Insert a statement as the first statement of the selected method body. */
+function intoMethod(text, pick, stmt, where) {
+  const { member } = sessionMember(text, pick, where);
+  const at = member.value.body.start + 1;
+  return text.slice(0, at) + ` ${stmt}` + text.slice(at);
+}
+/** Embed one source text into a source map that carries no embedded sources yet. */
+function embed(text, content, where) {
+  const map = JSON.parse(text);
+  if (!Array.isArray(map.sources) || map.sources.length !== 1) fail('target_not_unique', `${where}: sources x${map.sources?.length}`);
+  if (map.sourcesContent !== undefined) fail('target_not_unique', `${where}: sourcesContent already present`);
+  return JSON.stringify({ ...map, sourcesContent: [content] });
+}
+const neutralMap = JSON.stringify({ version: 3, file: 'mutation', sources: ['mutation.ts'], names: [], mappings: '' });
+
+// op: ['add', rel, text] | ['edit', rel, fn(text) -> text] | ['delete', rel]  (one path per row)
+const ROWS = [
+  ['MT01', 'SL16', 'fake_js_present', ['add', `${FAKE}.js`, 'export {};\n']],
+  ['MT02', 'SL16', 'fake_declaration_present', ['add', `${FAKE}.d.ts`, 'export {};\n']],
+  ['MT03', 'SL16', 'fake_js_map_present', ['add', `${FAKE}.js.map`, neutralMap]],
+  ['MT04', 'SL16', 'fake_declaration_map_present', ['add', `${FAKE}.d.ts.map`, neutralMap]],
+  ['MT05', 'SL16', 'fake_static_edge', ['edit', `${SESSION}.js`, (t, w) => {
+    const a = "from './review-release-config.js';";
+    const at = once(t, a, w); return t.slice(0, at) + "from './review-composition-fake-io.js';" + t.slice(at + a.length);
+  }]],
+  ['MT06', 'SL16', 'fake_aliased_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "const mutationFakeIoModule = './review-composition-' + 'fake-io.js';\nexport const mutationLoadFakeIo = () => import(mutationFakeIoModule);", w)]],
+  ['MT07', 'SL16', 'fake_reexport_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "export { mutationFakeIo } from './review-composition-fake-io.js';", w)]],
+  ['MT08', 'SL16', 'fake_dynamic_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "export const mutationLoadFakeIo = () => import('./review-composition-fake-io.js');", w)]],
+  ['MT09', 'SL16', 'fake_type_edge', ['edit', `${SESSION}.d.ts`, (t, w) => {
+    const a = "from './review-release-config.js';";
+    const at = once(t, a, w); return t.slice(0, at) + "from './review-composition-fake-io.js';" + t.slice(at + a.length);
+  }]],
+  ['MT10', 'SL16', 'fake_map_source_edge', ['edit', `${SESSION}.js.map`, (t, w) => embed(t, "import './review-composition-fake-io.js';\n", w)]],
+  ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
+  ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
+  ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
+    intoMethod(t, isMethod('constructor', { kind: 'constructor' }), 'this.releaseObservation = undefined;', w)]],
+  ['MT34', 'SL20', 'legacy_time_stop_edge', ['edit', `${SESSION}.js`, (t, w) =>
+    intoMethod(t, isMethod('stop'), 'this.clearReleaseComparison?.();', w)]],
+  ['MT35', 'SL20', 'legacy_time_rollback_edge', ['edit', `${SESSION}.js`, (t, w) =>
+    intoMethod(t, isMethod('#rollbackConstruction'), 'this.releaseObservation?.close?.();', w)]],
+  ['MT36', 'SL20', 'legacy_time_prepare_edge', ['edit', `${SESSION}.js`, (t, w) =>
+    intoMethod(t, isMethod('prepareNewReviewComposition', { isStatic: true }), 'void createReleaseTimeHandoff;', w)]],
+  ['MT37', 'SL20', 'legacy_time_aliased_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "const mutationObservationModule = './review-kernel/' + 'release-observation.js';\nexport const mutationLoadObservation = () => import(mutationObservationModule);", w)]],
+  ['MT38', 'SL20', 'legacy_time_reexport_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "export * from './review-kernel/release-time-handoff.js';", w)]],
+  ['MT39', 'SL20', 'legacy_time_dynamic_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    "export const mutationLoadHandoff = () => import('./review-kernel/release-time-handoff.js');", w)]],
+  ['MT40', 'SL20', 'legacy_time_runner_retained', ['edit', `${SESSION}.js`, (t, w) => {
+    const { cls } = sessionMember(t, null, w);
+    const at = cls.body.end - 1;
+    return t.slice(0, at) + '    async #prepareCompositionIO() { }\n' + t.slice(at);
+  }]],
+  ['MT41', 'SL20', 'legacy_time_declaration_present', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
+    'declare type ReleaseInputProjection = { readonly mutation: true };', w)]],
+  ['MT42', 'SL20', 'legacy_time_js_map_present', ['edit', `${SESSION}.js.map`, (t, w) => embed(t, 'createReleaseTimeHandoff();\n', w)]],
+  ['MT43', 'SL20', 'legacy_time_declaration_map_present', ['edit', `${SESSION}.d.ts.map`, (t, w) => embed(t, 'type Mutation = ReleaseInputProjection;\n', w)]],
+  ['MT44', 'SL11', 'required_time_kernel_missing', ['delete', 'dist/servicenow/review-kernel/release-time-handoff.js']],
+  ['MT45', 'SL11', 'required_time_map_missing', ['delete', 'dist/servicenow/review-kernel/release-time-owner.d.ts.map']],
+  ['MT49', 'SL13', 'required_worker_entry_missing', ['delete', WORKER]],
+  ['MT50', 'SL13', 'required_lifecycle_missing', ['delete', LIFECYCLE]],
+  ['MT51', 'SL13', 'required_prod_dependency_missing', ['delete', 'node_modules/saxes/package.json']],
+  ['MT52', 'SL21', 'dev_loader_boundary_violation', ['edit', WORKER, (t, w) => beforeMapComment(t, "import 'tsx/esm';", w)]],
+  ['MT53', 'SL21', 'foreign_dist_boundary_violation', ['edit', WORKER, (t, w) => beforeMapComment(t,
+    "import '../../../other/dist/review/payload-review.js';", w)]],
+  ['MT54', 'SL21', 'dev_output_in_payload', ['add', 'tests/review/stale.js', 'export {};\n']],
+  ['MT55', 'SL21', 'dev_bootstrap_in_payload', ['add', 'dist/review/dev-worker-bootstrap.mjs', 'export {};\n']],
+  ['MT56', 'SL21', 'fixture_authority_retained', ['edit', LIFECYCLE, (t, w) => beforeMapComment(t,
+    'export function registerPreparedFixtureSource() { }', w)]],
+];
+
+/**
+ * Rows of the stage-A PΔ series, in manifest order. `allow` lists the extra reasons the row may
+ * carry besides `expect`; it is fixed before the run and is empty for every stage-A row (each
+ * mutation was chosen so that it touches one checker rule only). MT11 and MT46..MT48 (runtime
+ * edits of compiled JS) and the SA/ND rows MT13..MT31 are not part of this series.
+ */
+export const rows = ROWS.map(([id, slot, expect, op]) => ({ id, slot, expect, allow: [], op: op[0], path: op[1] }));
+
+/** Build (and unless dryRun, write) the single mutation of `id` into the copy at `root`. */
+export function applyRow(root, id, { dryRun = false } = {}) {
+  const row = ROWS.find(r => r[0] === id);
+  if (!row) fail('unknown_row', id);
+  const [, , , [op, rel, arg]] = row;
+  const file = p(root, rel), where = `${id} ${rel}`;
+  const had = existsSync(file);
+  const before = had ? readFileSync(file) : null;
+  let after = null;
+  if (op === 'add') { if (had) fail('target_not_unique', `${where}: already present`); after = Buffer.from(arg); }
+  else if (!had) fail('target_missing', where);
+  else if (op === 'edit') {
+    const next = arg(before.toString('utf8'), where);
+    if (next === before.toString('utf8')) fail('target_missing', `${where}: no change`);
+    after = Buffer.from(next);
+  }
+  if (!dryRun) {
+    if (op === 'delete') rmSync(file);
+    else { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, after); }
+  }
+  return { id, op, path: rel, before_sha256: before && sha(before), after_sha256: after && sha(after),
+    before_bytes: before?.length ?? null, after_bytes: after?.length ?? null };
+}
+
+/** PΔ judgement for one row: the checker must fail with `expect`, and nothing outside `allow`. */
+export function judge(row, out) {
+  const reasons = Array.isArray(out?.reasons) ? out.reasons : [];
+  const extra = reasons.filter(r => r !== row.expect && !row.allow.includes(r));
+  const ok = out?.verdict === 'fail' && reasons.includes(row.expect) && !extra.length;
+  return { ok, verdict: out?.verdict ?? null, expect: row.expect, reasons, extra };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [cmd, root, id] = process.argv.slice(2);
+  const say = o => process.stdout.write(`${JSON.stringify(o)}\n`);
+  try {
+    if (cmd === 'list') say(rows);
+    else if (cmd === 'plan') say(rows.map(r => applyRow(root, r.id, { dryRun: true })));
+    else if (cmd === 'apply') say(applyRow(root, id));
+    else throw new Error('usage: list | plan <root> | apply <root> <MTxx>');
+  } catch (e) { say({ error: e.code ?? 'error', message: String(e.message ?? e) }); process.exitCode = 2; }
+}
