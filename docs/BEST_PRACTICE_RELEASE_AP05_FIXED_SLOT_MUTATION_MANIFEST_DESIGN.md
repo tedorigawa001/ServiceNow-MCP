@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.23 / Date: 2026-11-19。
-Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.24 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.24の決裁記録：記録時のHEADは`33ae345`。2026-11-23、NDの段階の候補 `773c3bd` に対してNDの10行を系列pd1で動かし、ユーザーがその記録を照会して合格と判断したため、§11の末尾に結果と照会を加えた。Statusに§11（SL19とNDの10行、系列s19、pd1）が書かれていなかったため、あわせて改めた。§1〜§10と、§11のその他の記述は変更していない。
 
 draft-0.23の決裁記録：記録時のHEADは`5bdeed3`。2026-11-23、ユーザーが系列s19を照会し、合格と判断したため、§11の末尾を改めた。§1〜§10と、§11のその他の記述は変更していない。
 
@@ -277,3 +279,5 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 | 自己試験 | `tests/candidate/mutate-selftest.mjs` を90件に広げ、すべて期待どおりだった。SAとNDを撤去した形の合成sessionではSL19が合格し、SAだけの段階の形（NDと共有のdriverのmethodが残る）の合成sessionでは、下の7つの理由で不合格になった。10行はどれもPΔの判定を満たした |
 
 SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動かしたときに期待する理由は、動かす前に次の7つと決めた。`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_named_declaration_present`、`nd_named_export_present`、`nd_private_runner_retained`、`nd_probe_registration_retained`、`nd_probe_slot_present`。旧ND rootは配布物にない（`package.json` の `files` で除外）ので、wrapperの理由は期待しない。この確認は、2026-11-22に承認を受け（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§18）、2026-11-23に系列s19で動かし、SL19は動かす前に決めた7つの理由ちょうどで不合格になった（この記録の照会は、同日にユーザーが行い、合格）。NDの撤去の範囲、NDの段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
+
+2026-11-23、NDの段階の候補 `773c3bd` に対して、NDの10行を系列pd1で動かし、10行すべてで意図した失敗を検出した（SL19、段階 `C`、検査器 `1f90886`）。どの行も、判定は `fail`、理由は期待した1つちょうどで、許容一覧（空）の外の理由は出なかった（MT14が `nd_named_export_present`、MT16が `nd_probe_slot_present`、MT18が `nd_private_runner_retained`、MT20が `nd_probe_registration_retained`、MT25が `nd_wrapper_js_present`、MT26が `nd_wrapper_declaration_present`、MT27が `nd_wrapper_js_map_present`、MT28が `nd_wrapper_declaration_map_present`、MT30が `nd_friend_dynamic_edge`、MT31が `nd_friend_type_edge`）。結果の詳細は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15、時間枠は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§20。同日、ユーザーがこの記録を照会し、合格と判断した。
