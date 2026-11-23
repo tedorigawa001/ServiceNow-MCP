@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.15 / Date: 2026-11-20。
-Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。ED01・03・04・05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.16 / Date: 2026-11-20。
+Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.16の決裁記録：記録時のHEADは`359c9e6`。2026-11-23、ユーザーがED03の行の照合の範囲を承認し、その範囲でsourceを照合したため、§7として加え、Statusを改めた。§1〜§6は変更していない（§6の末尾の「ED03は、NDの撤去の段階まで残る」は、当時の記録として残す）。
 
 draft-0.15のレビュー修正：レビュー修正の基準HEADは`3d38f2f`（修正時のHEADは`3d38f2f`）。§6の表のC1は、欄が「export」なのに、撤去の前の3行には旧wrapperの中のimportと呼出しの2行を含んでいたため、内訳を書き添えた。§1〜§5と、§6のその他の記述は変更していない。
 
@@ -126,3 +128,31 @@ sourceでは決められない辺は、次の段階の事前実行の記録を�
 §2の「H側にSA wrapper／旧試験を残す」は、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae`）に、旧wrapper（`src/review/abort-scope-evidence-source-status-probe.ts`）と旧試験（`tests/review/source-status-binding.test.ts`）が残っていることを、読むだけで確かめた。
 
 これで、ED02の行は、切る辺が消え、残す辺が残ることをsourceで確かめ、配布層と動的な辺は事前実行の記録で確かめた。G01は、ED01・03・04・05・07の行が残り、未充足のまま。ED03（ND、回復先行案）は、NDの撤去の段階まで残る。
+
+## 7 NDの段階（`773c3bd`）のED03の行：sourceの静的照合（2026-11-23）
+
+2026-11-23、ユーザーが、ED03の行をNDの段階の候補でsourceの静的照合により確かめることと、その照合の範囲を承認した。照合の範囲は、§2のED03の行と、[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01・S06（ND側）とS02の定義から、結果を見る前に決めたもの。対象は候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd83fa1d8b0374d73a041cec9304e0f9718`／tree `041c61d24c059a15fa2ed36ea938d66e744dd82e` で、撤去の前のSAだけの段階の候補 `e34bfd1` と比べた。数は `src/` の中で、名前を単語として数えた行の数（`#` で始まる名前と、`=` や型の注釈を含む形は、文字列として数えた）。
+
+| 区分 | 照合した辺 | 結果（`e34bfd1` → `773c3bd`） |
+|---|---|---|
+| 切る辺C1（S01） | NDの取得口 `takeNativeStatusCompositionProbe` のexport | 3 → 0（撤去の前は、`bounded-read.ts` の定義とND旧rootのimport・評価時の取得） |
+| 切る辺C2（S01） | module上のslot `nativeStatusProbe` | 3 → 0 |
+| 切る辺C3（S01） | `static {}` の中のNDの登録の代入（`nativeStatusProbe=` を含む行） | 2 → 0（撤去の前の2行は、登録の代入と、取得口の中の消去） |
+| 切る辺C4（S01） | private runner `#runNativeStatusProbe` | 2 → 0 |
+| 切る辺C5（S01、driver） | 共有の `#probeStatusAcceptance`、その中の `native.begin`／`native.run`、NDの型 `NativeStatusProbeScope`・`NativeStatusDriver`・`NativeStatusCompositionResult`・`NativeStatusProbe`、`StatusProbeFake`、`StatusObservation` | 2・2・6・4・4・3・3・4 → すべて0（`NativeStatusProbeScope` の6行には、ND旧rootの行を含む） |
+| 切る辺C6（S06） | ND旧root（`src/review/abort-scope-evidence-native-diagnostic.ts`）、そのexport `probeNativeStatusComposition`、`src` からND旧rootへのimport | ND旧rootのファイルはあり → なし。`probeNativeStatusComposition` は1 → 0。`src` からND旧rootを指すimportは、どちらも0（ND旧rootは入口で、`src` のほかのmoduleからは参照されていなかった） |
+| 残す辺R1（K01） | 通常のconstructor（`bounded-read.ts`）、通常のfactory `createBoundedReadSession`、`close()` | すべて残る。constructorは311行目 → 195行目、`close()` は516行目 → 400行目（撤去で行が詰まった）。factoryは4行 → 4行 |
+| 残す辺R2（K04） | lifecycleの通常の `claimStatusBinding`（`review-evidence-lifecycle.ts` の定義と、sessionとworkflowからの呼出し） | 3行 → 3行で残る |
+| 残す辺R3（S02の範囲、休眠） | `sourceConstructionClaim`・`claimPrivateCompositionSource`・`#compositionKey`・`#compositionRevoke`・`#openComposition` の `creation` 引数（`creation?:CompositionSourceConstruction`） | どれも残る（3 → 3、3 → 3、8 → 4、6 → 4、2 → 2）。`#compositionKey`・`#compositionRevoke` で消えた行は、撤去した `#probeStatusAcceptance` の中で書き込んでいた行で、残りは消去・参照の行（[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§5のとおり休眠し、S02の段階で撤去する） |
+| 残す辺R4（B-03の範囲） | ND旧rootのhelper（`-state`・`-facts`・`-pure-fixture`） | 3つのファイルとも残る |
+
+sourceでは決められない辺は、NDの段階の事前実行の記録を参照した（どの系列もユーザーの照会で合格。[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§20）。
+
+| 区分 | 辺 | 参照した記録 |
+|---|---|---|
+| D1 | 残る `bounded-read` の正常なload、namedとnamespaceの区別、別名・動的な辺、JS・宣言・map、休眠した登録・runner・driver | SL19が段階 `C` で合格（773c3bdのp1）。NDの10行はすべて、期待した1つの理由ちょうどで検出（773c3bdのpd1） |
+| D2 | ND wrapperのdeep解決（配布物にないこと） | 773c3bdのr1で、`dist` はe34bfd1のr1よりND旧rootの4つ（JS・宣言・2つのmap）だけ少なく、tarball（437エントリ）にも含まれない。SL19の記録の `wrapper_deep_resolution` は `not_found` |
+
+§2の「Hの旧試験を維持」は、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae`、変更なし）に、ND旧root（`src/review/abort-scope-evidence-native-diagnostic.ts`）、旧ND-30（`tests/review/native-session-composition.test.ts` の「keeps the entry out of the runtime class and consumes the fresh-fake friend only once」）、FX03（`tests/review/fixtures/compiled-native-session-composition.mjs`、旧版の `package-http-classification.mjs` から実行）が残っていることを、読むだけで確かめた。
+
+これで、ED03の行は、切る辺が消え、残す辺が残ることをsourceで確かめ、配布層と動的な辺は事前実行の記録で確かめた。旧再取得の拒否を候補の不在と同一視しない（§2）ため、その保証の扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のとおり個別再審査で決める。G01は、ED01・04・05・07の行が残り、未充足のまま。
