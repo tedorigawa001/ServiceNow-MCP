@@ -1,8 +1,10 @@
 # AP05 G02：ED03／ND-30の回復先行案・受入条件
 
-Version: release-ap05-g02-ed03-nd30-recovery-acceptance-draft-0.3 / Date: 2026-11-20。
+Version: release-ap05-g02-ed03-nd30-recovery-acceptance-draft-0.4 / Date: 2026-11-20。
 
-Status: **設計のみ。ED03の処遇は本書の回復先行案で承認した（2026-11-21）が、2026-11-23に非提供案へ変更した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。本書の受入れの条件は、項目1の対応表（同§6）の根拠として残す。Hは固定版の経路で保持する。処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `01fb5f7` は現行文書・source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED03の処遇は本書の回復先行案で承認した（2026-11-21）が、2026-11-23に非提供案へ変更した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。本書の受入れの条件は、項目1の対応表（同§6）の根拠として残す。Hは固定版の経路で保持する。2026-11-24の個別再審査で、段階 `full` の候補での再確認を条件に、非提供案を確定した（同§7）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `01fb5f7` は現行文書・source／旧testの読取り用で、製品候補ではない。
+
+draft-0.4の決裁記録：記録時のHEADは`7a660f7`。2026-11-24、ED03の個別再審査で非提供案を条件付きで確定したため、Statusを改めた。§1〜§4は変更していない。
 
 draft-0.3の決裁記録：記録時のHEADは`65e239c`。2026-11-23、ユーザーがED03の処遇を非提供案へ変更したため、Statusと§4の末尾に変更を書き足した。受入れの条件（§1〜§4）の中身は変更していない。
 
