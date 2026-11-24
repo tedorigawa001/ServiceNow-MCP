@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.24 / Date: 2026-11-19。
-Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.25 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。S02の段階（段階 `full`）に向けて、新しいslot SL23とSL17の拡張、変異の10行（MT57〜MT66）の設計を2026-11-24に承認し、検査器と変異の行を実装した（§12。候補への実行は未承認）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.25の決裁記録：記録時のHEADは`7b0fce0`。2026-11-24、ユーザーがS02の段階の検査器の設計（SL23の新設、SL17の拡張、MT57〜MT66）を承認し、`7b0fce0` で実装したため、§12として加え、Statusを改めた。MT66の作りは承認した文言と違うため、ユーザーの判断を待つ（§12）。§1〜§11は変更していない。
 
 draft-0.24の決裁記録：記録時のHEADは`33ae345`。2026-11-23、NDの段階の候補 `773c3bd` に対してNDの10行を系列pd1で動かし、ユーザーがその記録を照会して合格と判断したため、§11の末尾に結果と照会を加えた。Statusに§11（SL19とNDの10行、系列s19、pd1）が書かれていなかったため、あわせて改めた。§1〜§10と、§11のその他の記述は変更していない。
 
@@ -281,3 +283,26 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9d9033a`（�
 SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動かしたときに期待する理由は、動かす前に次の7つと決めた。`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_named_declaration_present`、`nd_named_export_present`、`nd_private_runner_retained`、`nd_probe_registration_retained`、`nd_probe_slot_present`。旧ND rootは配布物にない（`package.json` の `files` で除外）ので、wrapperの理由は期待しない。この確認は、2026-11-22に承認を受け（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§18）、2026-11-23に系列s19で動かし、SL19は動かす前に決めた7つの理由ちょうどで不合格になった（この記録の照会は、同日にユーザーが行い、合格）。NDの撤去の範囲、NDの段階の候補のpin（G03）と時間枠（G04）は、まだ承認を受けていない。
 
 2026-11-23、NDの段階の候補 `773c3bd` に対して、NDの10行を系列pd1で動かし、10行すべてで意図した失敗を検出した（SL19、段階 `C`、検査器 `1f90886`）。どの行も、判定は `fail`、理由は期待した1つちょうどで、許容一覧（空）の外の理由は出なかった（MT14が `nd_named_export_present`、MT16が `nd_probe_slot_present`、MT18が `nd_private_runner_retained`、MT20が `nd_probe_registration_retained`、MT25が `nd_wrapper_js_present`、MT26が `nd_wrapper_declaration_present`、MT27が `nd_wrapper_js_map_present`、MT28が `nd_wrapper_declaration_map_present`、MT30が `nd_friend_dynamic_edge`、MT31が `nd_friend_type_edge`）。結果の詳細は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15、時間枠は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§20。同日、ユーザーがこの記録を照会し、合格と判断した。
+
+## 12 S02の段階のSL23・SL17の拡張と、S02の10行（2026-11-24承認）
+
+2026-11-24、ユーザーが、S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）と、その検査器の設計を承認した。固定slotの表のSL01〜SL22には、S02の辺の不在と、拒否の後の同じsessionの会計（ED04）を受け持つslotがなかったため、slotを1つ新しく足し、SL17を広げた。実装は `7b0fce0`。
+
+| 項目 | 内容 |
+|---|---|
+| SL23（新設、P0） | `tests/candidate/sl23-s02-absence.mjs`。残るsessionとsourceのmoduleを正常にloadした上で、次を確かめる。claimのexport（`s02_claim_export_present`）、module上のclaimのslot（`s02_claim_slot_present`）、`static {}` の中のclaimの登録（`s02_claim_registration_retained`）、配布物のmoduleが名前でclaimに届くこと（`s02_claim_import_edge`）、sourceのconstructorの引数が2つでないこと（JSと宣言、`s02_creation_parameter_retained`）、宣言の `CompositionSourceConstruction`（`s02_creation_type_present`）と `StatusAcceptanceDraft`（`s02_status_draft_type_present`）、観測callback（`s02_observe_callback_retained`）、sessionの `#compositionKey`・`#compositionSource`・`#compositionRevoke`（`s02_composition_field_retained`）。段階を使わない。旧creationの入口は起動しない |
+| SL17の拡張 | 段階 `full` で、C07-Bの拒否の後に、同じsessionで `chargePayload('x')` がpayloadを1 byteちょうど増やすこと（`post_rejection_accounting_lost`、ED04）。段階Aでは範囲外のまま |
+| S02の行 | MT57〜MT65（SL23、旧い部品を1つずつ戻す）とMT66（SL17）。生成スクリプトの群 `s02`。許容一覧は10行とも空 |
+| 自己試験 | `tests/candidate/mutate-selftest.mjs` を104件に広げ、すべて期待どおりだった。段階 `full` の形の合成パッケージではSL23が合格し、段階Cの形では下の9つの理由ちょうどで不合格になった。SL23の9行はどれもPΔの判定を満たした。MT66は、sourceのconstructorの中の1か所だけが変わり、構文として読めることを確かめた（SL17は実際のsessionが要る）。`tests/candidate/selftest.mjs` は50件すべて期待どおり |
+
+MT66の作りは、承認した文言（「拒否の後にsessionを止めてしまう変異」）と違う。sessionを `run()` の中で止めると、`run()` が拒否され、SL17は `post_rejection_accounting_lost` に加えて必ず `normal_session_failed` も出すため、許容一覧が空のままでは判定を満たせない。そこで、拒否された第3引数・第4引数のときに、そのsessionの `chargePayload` を何もしない関数に差し替える変異にした（sessionは止めない）。この違いはユーザーの判断を待つ。
+
+撤去の前の候補（`773c3bd`、段階 `C`。S02は残る）に段階 `full` で当てたときに期待する結果は、動かす前に次のとおりと決めた（設計の承認のとき）。
+
+| slot | 期待 |
+|---|---|
+| SL23 | `fail`。理由は次の9つちょうど：`s02_claim_export_present`、`s02_claim_import_edge`、`s02_claim_registration_retained`、`s02_claim_slot_present`、`s02_composition_field_retained`、`s02_creation_parameter_retained`、`s02_creation_type_present`、`s02_observe_callback_retained`、`s02_status_draft_type_present` |
+| SL17 | `fail`。理由は `source_extra_argument_accepted` だけ（nullの第3引数と第4引数が通る。objectの第3引数はclaimが `false` のため `invalid_input` で拒否される。拒否の後の会計は通る見込み） |
+| SL10 | `fail`。理由は `source_declared_arity_mismatch` だけ（宣言の引数が3つ） |
+
+この確認の系列（撤去の前の候補に当てる系列）は、まだ承認されていない。AP05の候補検証の系列には、SL23がSL22の前に加わる（SL22は系列の末尾のまま）。
