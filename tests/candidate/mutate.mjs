@@ -199,8 +199,11 @@ const ROWS = [
   // S02 rows of the stage-full candidate (group 's02'): each adds one piece of the retired creation /
   // private-claim path (and the session's composition continuation, S07) to a candidate from which they
   // have been removed. The registration (MT59) and the claim reads (MT60, MT64) sit in closures that are
-  // never called, so both modules still load. MT66 is a runtime row for SL17: after a rejected third
-  // argument the same session's payload charge becomes a no-op, without stopping the session.
+  // never called, so both modules still load. MT66 and MT68 are runtime rows for SL17. MT66 stops the
+  // session at the last rejection SL17 makes (a fourth argument): SL17 runs its constructor checks inside
+  // session.run(), which then rejects as well, so `normal_session_failed` is on MT66's allow-list (fixed from
+  // the shape of run(), before any run). MT68 keeps the session running but makes its payload charge a
+  // no-op after a rejected third or fourth argument.
   ['MT57', 'SL23', 's02_claim_export_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
     'export function claimPrivateCompositionSource() { return false; }', w)], 's02'],
   ['MT58', 'SL23', 's02_claim_slot_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t, 'let sourceConstructionClaim;', w)], 's02'],
@@ -224,9 +227,11 @@ const ROWS = [
     return t.slice(0, at) + '    #compositionKey;\n' + t.slice(at);
   }], 's02'],
   ['MT66', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
-    intoSourceConstructor(t, 'if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) session.chargePayload = () => {};', w)], 's02'],
+    intoSourceConstructor(t, "if (arguments.length > 3) session.stop('closed');", w)], 's02', ['normal_session_failed']],
   ['MT67', 'SL23', 's02_claim_declaration_present', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
     'export declare function claimPrivateCompositionSource(): boolean;', w)], 's02'],
+  ['MT68', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, 'if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) session.chargePayload = () => {};', w)], 's02'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -278,9 +283,9 @@ const ROWS = [
  * for MT11 and MT46..MT48 (one position in the compiled session), and 'sa' for the nine SL18 rows of
  * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA, and 'nd' for the ten SL19
  * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
- * ten SL23 rows and the SL17 row of the stage-full candidate (MT57..MT67), which need a candidate without
- * S02. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before the run. It
- * is empty for every row except MT29 (see above).
+ * ten SL23 rows and the two SL17 rows of the stage-full candidate (MT57..MT68), which need a candidate
+ * without S02. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before the
+ * run. It is empty for every row except MT29 and MT66 (see above).
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
 const STAGE_A = new Set(['first', 'runtime']);

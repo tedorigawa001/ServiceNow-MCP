@@ -16,13 +16,13 @@
 // SA and ND have been removed (one `static {}` block with a remaining unrelated registration): the clean
 // copy must pass SL19, the session of the SA-only stage (ND and the shared driver probe still present) must
 // fail with exactly the seven reasons expected on that candidate, and every ND row must pass the judgement.
-// The eleven S02 rows (group 's02') run on a fourth synthetic package shaped like the stage-full candidate
+// The twelve S02 rows (group 's02') run on a fourth synthetic package shaped like the stage-full candidate
 // (session without SA, ND, the claim and the composition-continuation fields; a two-argument source):
 // the clean copy must pass SL23, the stage-C shape (claim export/slot/registration, the composition
 // fields, the claim declaration, a three-argument source with the creation type, the status draft and the
 // observation callbacks) must fail with exactly the ten expected reasons, and every SL23 row must pass the
-// judgement. MT66 (SL17) needs the real session, so here it is checked for the single intended text
-// change in the source constructor and for still parsing.
+// judgement. MT66 and MT68 (SL17) need the real session, so here they are checked for the single intended
+// text change in the source constructor and for still parsing, and MT66's allow-list is checked in the judge.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
@@ -283,7 +283,7 @@ for (const [name, text] of [
 {
   let unknown;
   try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
-  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 11
+  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 12
     && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
   report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} unknown=${unknown}`);
@@ -418,21 +418,27 @@ for (const row of rows.filter(r => r.group === 's02' && r.slot === 'SL23')) {
       `SL23 ${row.id} ${rec.op} ${row.path} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}${diff.length !== 1 ? ` diff=${diff}` : ''}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
-{
+for (const [id, marker] of [['MT66', "session.stop('closed');"], ['MT68', 'session.chargePayload = () => {};']]) {
   const root = cleanD();
   try {
     const before = snapshot(root);
-    applyRow(root, 'MT66');
+    applyRow(root, id);
     const after = snapshot(root);
     const diff = changed(before, after);
     const text = after['dist/review/bounded-source.js'];
     let parses = true;
     try { moduleEdges(text); } catch { parses = false; }
-    const added = text.split('session.chargePayload = () => {};').length === 2;
+    const added = text.split(marker).length === 2;
     report(diff.length === 1 && diff[0] === 'dist/review/bounded-source.js' && parses && added,
-      `SL17 MT66 runtime edit dist/review/bounded-source.js -> diff=${diff.length} parses=${parses} added=${added}`);
+      `SL17 ${id} runtime edit dist/review/bounded-source.js -> diff=${diff.length} parses=${parses} added=${added}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
+const mt66 = rows.find(r => r.id === 'MT66'), mt68 = rows.find(r => r.id === 'MT68');
+for (const [name, row, out, want] of [
+  ['MT66 with the allowed run failure', mt66, { verdict: 'fail', reasons: ['normal_session_failed', 'post_rejection_accounting_lost'] }, true],
+  ['MT66 run failure only', mt66, { verdict: 'fail', reasons: ['normal_session_failed'] }, false],
+  ['MT68 with a run failure', mt68, { verdict: 'fail', reasons: ['normal_session_failed', 'post_rejection_accounting_lost'] }, false],
+]) report(judge(row, out).ok === want, `judge ${name} -> ${judge(row, out).ok}`);
 // A missing session or source class is not passed silently.
 for (const [name, js] of [['no source class', SOURCE_D_JS.replace('class BoundedUpdateSetSource', 'class OtherSource')],
   ['two source classes', SOURCE_D_JS + '\nexport const Other = class BoundedUpdateSetSource { constructor(s, i) { } };']]) {
@@ -456,6 +462,6 @@ for (const [name, js, id, code] of [
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2;
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2 + 3;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;
