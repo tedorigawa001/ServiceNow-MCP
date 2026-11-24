@@ -1,11 +1,12 @@
-// AP05 PΔ mutation generator for the stage-A candidate and the SA rows of the next stage
+// AP05 PΔ mutation generator for the stage-A candidate, the SA rows of the next stage, the ND rows of
+// the ND stage and the S02 rows of the stage-full candidate
 // (development-only; never shipped).
 // Each AP5-MT row puts exactly one mutation into a fresh copy of the extracted candidate root.
 // A row's target must be found exactly once; otherwise the row is not started (target_missing /
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd]
+//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02]
 //   node tests/candidate/mutate.mjs plan  <root> [group]  (locate the targets, write nothing;
 //                                                          default: the stage-A groups first+runtime)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
@@ -19,6 +20,7 @@ const SESSION = 'dist/servicenow/bounded-read';
 const FAKE = 'dist/servicenow/review-composition-fake-io';
 const SAWRAP = 'dist/review/abort-scope-evidence-source-status-probe';
 const NDROOT = 'dist/review/abort-scope-evidence-native-diagnostic';
+const SOURCE = 'dist/review/bounded-source';
 const WORKER = 'dist/review/review-worker.js';
 const LIFECYCLE = 'dist/servicenow/review-evidence-lifecycle.js';
 const MAP_TAIL = '\n//# sourceMappingURL=';
@@ -57,6 +59,37 @@ function sessionMember(text, pick, where) {
   const hits = classes[0].body.body.filter(pick);
   if (hits.length !== 1) fail(hits.length ? 'target_not_unique' : 'target_missing', `${where}: member x${hits.length}`);
   return { cls: classes[0], member: hits[0] };
+}
+/** The single BoundedUpdateSetSource class and its single constructor. */
+function sourceConstructor(text, where) {
+  const { ast } = moduleEdges(text);
+  const classes = [];
+  const walk = n => {
+    if (!n || typeof n.type !== 'string') return;
+    if ((n.type === 'ClassDeclaration' || n.type === 'ClassExpression') && n.id?.name === 'BoundedUpdateSetSource') classes.push(n);
+    for (const k of Object.keys(n)) {
+      const v = n[k];
+      if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object' && typeof v.type === 'string') walk(v);
+    }
+  };
+  walk(ast);
+  if (classes.length !== 1) fail(classes.length ? 'target_not_unique' : 'target_missing', `${where}: BoundedUpdateSetSource x${classes.length}`);
+  const ctors = classes[0].body.body.filter(m => m.type === 'MethodDefinition' && m.kind === 'constructor');
+  if (ctors.length !== 1) fail(ctors.length ? 'target_not_unique' : 'target_missing', `${where}: constructor x${ctors.length}`);
+  return ctors[0].value;
+}
+/** Insert a statement as the first statement of the source constructor. */
+function intoSourceConstructor(text, stmt, where) {
+  const fn = sourceConstructor(text, where);
+  const at = fn.body.start + 1;
+  return text.slice(0, at) + ` ${stmt}` + text.slice(at);
+}
+/** Append one parameter to the source constructor. */
+function addSourceParameter(text, name, where) {
+  const fn = sourceConstructor(text, where);
+  if (!fn.params.length) fail('target_missing', `${where}: constructor without parameters`);
+  const at = fn.params.at(-1).end;
+  return text.slice(0, at) + `, ${name}` + text.slice(at);
 }
 const key = m => m.key?.type === 'PrivateIdentifier' ? `#${m.key.name}` : m.key?.name;
 const isMethod = (name, { isStatic = false, kind = 'method' } = {}) => m =>
@@ -163,6 +196,35 @@ const ROWS = [
     "export const mutationLoadNative = () => import('../review/abort-scope-evidence-native-diagnostic.js');", w)], 'nd'],
   ['MT31', 'SL19', 'nd_friend_type_edge', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
     "declare type MutationNativeInput = import('../review/abort-scope-evidence-native-diagnostic.js').NativeInput;", w)], 'nd'],
+  // S02 rows of the stage-full candidate (group 's02'): each adds one piece of the retired creation /
+  // private-claim path (and the session's composition continuation, S07) to a candidate from which they
+  // have been removed. The registration (MT59) and the claim reads (MT60, MT64) sit in closures that are
+  // never called, so both modules still load. MT66 is a runtime row for SL17: after a rejected third
+  // argument the same session's payload charge becomes a no-op, without stopping the session.
+  ['MT57', 'SL23', 's02_claim_export_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    'export function claimPrivateCompositionSource() { return false; }', w)], 's02'],
+  ['MT58', 'SL23', 's02_claim_slot_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t, 'let sourceConstructionClaim;', w)], 's02'],
+  ['MT59', 'SL23', 's02_claim_registration_retained', ['edit', `${SESSION}.js`, (t, w) => {
+    const { cls } = sessionMember(t, null, w);
+    const at = cls.body.end - 1;
+    return t.slice(0, at) + '    static { void (() => { sourceConstructionClaim = undefined; }); }\n' + t.slice(at);
+  }], 's02'],
+  ['MT60', 'SL23', 's02_claim_import_edge', ['edit', `${SOURCE}.js`, (t, w) => beforeMapComment(t,
+    "import * as mutationSession from '../servicenow/bounded-read.js';\nexport const mutationClaim = () => mutationSession.claimPrivateCompositionSource;", w)], 's02'],
+  ['MT61', 'SL23', 's02_creation_parameter_retained', ['edit', `${SOURCE}.js`, (t, w) => addSourceParameter(t, 'creation', w)], 's02'],
+  ['MT62', 'SL23', 's02_creation_type_present', ['edit', `${SOURCE}.d.ts`, (t, w) => beforeMapComment(t,
+    'export interface CompositionSourceConstruction { readonly key: object; }', w)], 's02'],
+  ['MT63', 'SL23', 's02_status_draft_type_present', ['edit', `${SOURCE}.d.ts`, (t, w) => beforeMapComment(t,
+    'export type StatusAcceptanceDraft = { readonly state: string };', w)], 's02'],
+  ['MT64', 'SL23', 's02_observe_callback_retained', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, 'void (() => input.observeReleaseUtc);', w)], 's02'],
+  ['MT65', 'SL23', 's02_composition_field_retained', ['edit', `${SESSION}.js`, (t, w) => {
+    const { cls } = sessionMember(t, null, w);
+    const at = cls.body.end - 1;
+    return t.slice(0, at) + '    #compositionKey;\n' + t.slice(at);
+  }], 's02'],
+  ['MT66', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, 'if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) session.chargePayload = () => {};', w)], 's02'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -213,9 +275,10 @@ const ROWS = [
  * Rows in manifest order. `group` is 'first' for the 33 rows of the first stage-A series, 'runtime'
  * for MT11 and MT46..MT48 (one position in the compiled session), and 'sa' for the nine SL18 rows of
  * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA, and 'nd' for the ten SL19
- * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND. `allow` lists the
- * extra reasons the row may carry besides `expect`; it is fixed before the run. It is empty for every row
- * except MT29 (see above).
+ * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
+ * nine SL23 rows and the SL17 row of the stage-full candidate (MT57..MT66), which need a candidate without
+ * S02. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before the run. It
+ * is empty for every row except MT29 (see above).
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
 const STAGE_A = new Set(['first', 'runtime']);

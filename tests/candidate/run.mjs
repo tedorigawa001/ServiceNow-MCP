@@ -1,6 +1,6 @@
 // Entry for the AP05 candidate-side checks. Development-only; not collected by vitest (no `.test.`
 // in the name) and not shipped. Usage:
-//   node tests/candidate/run.mjs <SL05..SL21> <extracted package root> <A|B|C|full>
+//   node tests/candidate/run.mjs <SL05..SL21|SL23> <extracted package root> <A|B|C|full>
 // stage (required, so a full candidate is never checked with stage-A scope by accident):
 //   A = AP02 stage A, ED06 units only; B = stage A plus the SA part of S01/S06 (ND kept);
 //   C = stage B plus the ND part of S01/S06 (S02 kept); full = all AP02 units applied. The record
@@ -28,6 +28,7 @@ const SLOTS = {
   SL19: ['./sl19-nd-absence.mjs', 'check'],
   SL20: ['./sl20-legacy-time-absence.mjs', 'check'],
   SL21: ['./sl21-payload-boundary.mjs', 'check'],
+  SL23: ['./sl23-s02-absence.mjs', 'check'],
 };
 
 const [slot, rootArg, stage] = process.argv.slice(2);

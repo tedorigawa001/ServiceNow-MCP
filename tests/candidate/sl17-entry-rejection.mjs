@@ -4,6 +4,9 @@
 // (explicit undefined accepted, any other third value or a fourth argument rejected).
 // C07-B lands with the AP02 S02 stage; for stage A (ED06 units only) those constructor checks are
 // recorded as out of scope instead of run, because the stage-A source still has the old branch.
+// With the constructor checks, the same session must keep accounting after the rejections: one
+// `chargePayload('x')` adds exactly one payload byte (ED04; `post_rejection_accounting_lost`, AP5-MT66,
+// approved 2026-11-24 with the SL23 design).
 // Runtime check against the extracted candidate only. Reason code for a missing early guard
 // follows AP5-MT11.
 import { pathToFileURL } from 'node:url';
@@ -81,11 +84,16 @@ export async function check(root, { stage } = {}) {
     ctor.object_third = await attempt(() => new BoundedUpdateSetSource(session, parsed, {}));
     ctor.null_third = await attempt(() => new BoundedUpdateSetSource(session, parsed, null));
     ctor.fourth_argument = await attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, undefined, undefined]));
+    // Same session after the rejections: one more payload charge is metered exactly once.
+    const before = session.stats().payload_bytes;
+    ctor.post_rejection_charge = await attempt(() => session.chargePayload('x'));
+    ctor.post_rejection_payload = session.stats().payload_bytes - before;
   }).catch(e => { ctor.run_error = e?.code ?? String(e); });
   checks.source_constructor = ctor;
   if (ctor.explicit_undefined?.threw) reasons.push('explicit_undefined_rejected');
   for (const k of ['object_third', 'null_third', 'fourth_argument'])
     if (ctor[k]?.code !== 'invalid_input') reasons.push('source_extra_argument_accepted');
+  if (ctor.post_rejection_charge?.threw || ctor.post_rejection_payload !== 1) reasons.push('post_rejection_accounting_lost');
   if (ctor.run_error) reasons.push('normal_session_failed');
   return result('SL17', reasons, checks);
 }

@@ -16,6 +16,13 @@
 // SA and ND have been removed (one `static {}` block with a remaining unrelated registration): the clean
 // copy must pass SL19, the session of the SA-only stage (ND and the shared driver probe still present) must
 // fail with exactly the seven reasons expected on that candidate, and every ND row must pass the judgement.
+// The ten S02 rows (group 's02') run on a fourth synthetic package shaped like the stage-full candidate
+// (session without SA, ND, the claim and the composition-continuation fields; a two-argument source):
+// the clean copy must pass SL23, the stage-C shape (claim export/slot/registration, the composition
+// fields, a three-argument source with the creation type, the status draft and the observation
+// callbacks) must fail with exactly the nine expected reasons, and every SL23 row must pass the
+// judgement. MT66 (SL17) needs the real session, so here it is checked for the single intended text
+// change in the source constructor and for still parsing.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
@@ -32,6 +39,7 @@ import { sl11 } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { check as sl18 } from './sl18-sa-absence.mjs';
 import { check as sl19 } from './sl19-nd-absence.mjs';
+import { check as sl23 } from './sl23-s02-absence.mjs';
 
 const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
   'release-time-owner', 'release-time-handoff'];
@@ -275,9 +283,10 @@ for (const [name, text] of [
 {
   let unknown;
   try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
-  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('first').length === 33
+  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 10
+    && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
-  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} unknown=${unknown}`);
+  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} unknown=${unknown}`);
 }
 const saRow = rows.find(r => r.id === 'MT29');
 for (const [name, out, want] of [
@@ -333,6 +342,110 @@ for (const row of rows.filter(r => r.group === 'nd')) {
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1;
+// S02 rows (SL23, and MT66 for SL17) on a package shaped like the stage-full candidate.
+const SESSION_D_JS = SESSION_JS;
+const SOURCE_D_JS = `import { BoundedReadError } from '../servicenow/bounded-read.js';
+export class BoundedUpdateSetSource {
+    #session;
+    constructor(session, input) {
+        if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw new BoundedReadError('invalid_input');
+        this.#session = session; this.input = input;
+    }
+    async #observeRelease(readRows = () => [], guard = () => undefined) { guard(); return readRows(); }
+    release() { return this.#observeRelease(); }
+}
+export function parseBoundedSourceInput(raw) { return raw; }
+//# sourceMappingURL=bounded-source.js.map`;
+const SOURCE_D_DTS = `import type { BoundedReadSession } from '../servicenow/bounded-read.js';
+export declare class BoundedUpdateSetSource {
+    #private;
+    constructor(session: BoundedReadSession, input: unknown);
+    release(): Promise<unknown>;
+}
+export declare function parseBoundedSourceInput(raw: unknown): unknown;
+//# sourceMappingURL=bounded-source.d.ts.map`;
+// The stage-C shape: the claim, its registration and the composition fields in the session, and the
+// creation branch, its types and the observation callbacks in the source.
+const SESSION_S02_JS = SESSION_C_JS.replace('    #stopped = false;', '    #stopped = false;\n    #compositionKey;\n    #compositionSource;\n    #compositionRevoke;');
+const SOURCE_S02_JS = SOURCE_D_JS
+  .replace("import { BoundedReadError } from '../servicenow/bounded-read.js';", "import { BoundedReadError, claimPrivateCompositionSource } from '../servicenow/bounded-read.js';")
+  .replace(`    constructor(session, input) {
+        if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw new BoundedReadError('invalid_input');
+        this.#session = session; this.input = input;
+    }`, `    constructor(session, input, creation) {
+        this.#session = session; this.input = input;
+        if (creation) { if (!claimPrivateCompositionSource(session, creation.key, this)) throw new BoundedReadError('invalid_input'); void creation.observeReleaseUtc; }
+    }`)
+  .replace('async #observeRelease(readRows = () => [], guard = () => undefined) {', 'async #observeRelease(readRows = () => [], guard = () => undefined, observeUtc, acceptObservation) {');
+const SOURCE_S02_DTS = SOURCE_D_DTS
+  .replace('    constructor(session: BoundedReadSession, input: unknown);', '    constructor(session: BoundedReadSession, input: unknown, creation?: CompositionSourceConstruction);')
+  .replace('export declare function parseBoundedSourceInput', 'export type StatusAcceptanceDraft = { readonly state: string };\nexport interface CompositionSourceConstruction { readonly key: object; }\nexport declare function parseBoundedSourceInput');
+const EXPECTED_STAGE_C_SL23 = ['s02_claim_export_present', 's02_claim_import_edge', 's02_claim_registration_retained', 's02_claim_slot_present',
+  's02_composition_field_retained', 's02_creation_parameter_retained', 's02_creation_type_present', 's02_observe_callback_retained',
+  's02_status_draft_type_present'];
+const withSource = (r, js, dts, session) => {
+  writeFileSync(join(r, 'dist/servicenow/bounded-read.js'), session);
+  writeFileSync(join(r, 'dist/review/bounded-source.js'), js);
+  writeFileSync(join(r, 'dist/review/bounded-source.d.ts'), dts);
+  writeFileSync(join(r, 'dist/review/bounded-source.js.map'), map('../../src/review/bounded-source.ts'));
+  writeFileSync(join(r, 'dist/review/bounded-source.d.ts.map'), map('../../src/review/bounded-source.ts'));
+  return r;
+};
+const cleanD = () => withSource(clean(), SOURCE_D_JS, SOURCE_D_DTS, SESSION_D_JS);
+{
+  const r = cleanD();
+  try { const out = await sl23(r); report(out.verdict === 'pass', `SL23 clean (no S02) -> ${out.verdict} ${out.reasons.join(',')}`); }
+  finally { rmSync(r, { recursive: true, force: true }); }
+}
+{
+  const r = withSource(clean(), SOURCE_S02_JS, SOURCE_S02_DTS, SESSION_S02_JS);
+  try {
+    const out = await sl23(r);
+    report(out.verdict === 'fail' && JSON.stringify(out.reasons) === JSON.stringify(EXPECTED_STAGE_C_SL23), `SL23 stage-C shape -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(r, { recursive: true, force: true }); }
+}
+for (const row of rows.filter(r => r.group === 's02' && r.slot === 'SL23')) {
+  const root = cleanD();
+  try {
+    const before = snapshot(root);
+    const rec = applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const out = await sl23(root);
+    const j = judge(row, out);
+    report(diff.length === 1 && diff[0] === row.path && j.ok,
+      `SL23 ${row.id} ${rec.op} ${row.path} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}${diff.length !== 1 ? ` diff=${diff}` : ''}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+{
+  const root = cleanD();
+  try {
+    const before = snapshot(root);
+    applyRow(root, 'MT66');
+    const after = snapshot(root);
+    const diff = changed(before, after);
+    const text = after['dist/review/bounded-source.js'];
+    let parses = true;
+    try { moduleEdges(text); } catch { parses = false; }
+    const added = text.split('session.chargePayload = () => {};').length === 2;
+    report(diff.length === 1 && diff[0] === 'dist/review/bounded-source.js' && parses && added,
+      `SL17 MT66 runtime edit dist/review/bounded-source.js -> diff=${diff.length} parses=${parses} added=${added}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+for (const [name, js, id, code] of [
+  ['no source class', SOURCE_D_JS.replace('class BoundedUpdateSetSource', 'class OtherSource'), 'MT61', 'target_missing'],
+  ['two source classes', SOURCE_D_JS + '\nexport const Other = class BoundedUpdateSetSource { constructor(s, i) { } };', 'MT66', 'target_not_unique'],
+]) {
+  const root = cleanD();
+  try {
+    writeFileSync(join(root, 'dist/review/bounded-source.js'), js);
+    const before = snapshot(root);
+    let got;
+    try { applyRow(root, id); got = 'applied'; } catch (e) { got = e.code; }
+    const untouched = changed(before, snapshot(root)).length === 0;
+    report(got === code && untouched, `refuse ${name} (${id}) -> ${got}${untouched ? '' : ' WROTE'}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;
