@@ -5,8 +5,9 @@
 // C07-B lands with the AP02 S02 stage; for stage A (ED06 units only) those constructor checks are
 // recorded as out of scope instead of run, because the stage-A source still has the old branch.
 // With the constructor checks, the same session must keep accounting after the rejections: one
-// `chargePayload('x')` adds exactly one payload byte (ED04; `post_rejection_accounting_lost`, AP5-MT66,
-// approved 2026-11-24 with the SL23 design).
+// `chargePayload('x')` adds exactly one payload byte (ED04; `post_rejection_accounting_lost`, AP5-MT66 and
+// AP5-MT68, approved 2026-11-24 with the SL23 design). The judgement waits for the check body itself, not only
+// for `run()`: a stopped session rejects `run()`, and that may happen before the body has recorded its results.
 // Runtime check against the extracted candidate only. Reason code for a missing early guard
 // follows AP5-MT11.
 import { pathToFileURL } from 'node:url';
@@ -79,7 +80,8 @@ export async function check(root, { stage } = {}) {
   const session = client.createBoundedReadSession({ fetch: async () => { throw new Error('no dispatch in SL17'); } });
   const parsed = parseBoundedSourceInput(input);
   const ctor = {};
-  await session.run(async () => {
+  let body;
+  await session.run(() => body = (async () => {
     ctor.explicit_undefined = await attempt(() => new BoundedUpdateSetSource(session, parsed, undefined));
     ctor.object_third = await attempt(() => new BoundedUpdateSetSource(session, parsed, {}));
     ctor.null_third = await attempt(() => new BoundedUpdateSetSource(session, parsed, null));
@@ -88,7 +90,8 @@ export async function check(root, { stage } = {}) {
     const before = session.stats().payload_bytes;
     ctor.post_rejection_charge = await attempt(() => session.chargePayload('x'));
     ctor.post_rejection_payload = session.stats().payload_bytes - before;
-  }).catch(e => { ctor.run_error = e?.code ?? String(e); });
+  })()).catch(e => { ctor.run_error = e?.code ?? String(e); });
+  await body?.catch(() => undefined);
   checks.source_constructor = ctor;
   if (ctor.explicit_undefined?.threw) reasons.push('explicit_undefined_rejected');
   for (const k of ['object_third', 'null_third', 'fourth_argument'])

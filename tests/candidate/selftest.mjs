@@ -5,6 +5,8 @@
 //  - SL12: the owner-at-stop judgement used for MT46 (ownerRevokedAtStop) on fixed status values.
 //  - Stage argument: run.mjs accepts A|B|C|full and records the stage; SL10 and SL17 refuse B and C.
 //  - SL23 is registered in run.mjs.
+//  - SL17 at stage full on a stub package: the result does not depend on when `run()` settles (a stub whose
+//    `run()` rejects at once when the session stops), and a silent charge is still found.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -152,6 +154,52 @@ try {
     }
   }
 } finally { rm(empty, { recursive: true, force: true }); }
+// SL17 at stage full on a stub package (not the real session). `run()` of the stub rejects as soon as the session
+// stops, before the check body has finished, so the judgement must wait for the body.
+const SL17_SESSION = `import { types } from 'node:util';
+const fail = code => Object.assign(new Error(code), { code });
+export class BoundedReadSession {
+  bytes = 0;
+  static prepareNewReviewComposition(snapshot, input, options) {
+    if (options !== undefined && (types.isProxy(options) || Object.hasOwn(options, 'synthetic_io'))) throw fail('invalid_input');
+    return { state: 'constructor_bound' };
+  }
+  run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }); }
+  stop(code) { this.stopped = code; this.abort(fail(code)); }
+  stats() { return { payload_bytes: this.bytes }; }
+  chargePayload(text) { if (this.stopped) throw fail(this.stopped); this.bytes += text.length; }
+}
+`;
+const sl17Source = onReject => `export const parseBoundedSourceInput = input => input;
+export class BoundedUpdateSetSource {
+  constructor(session, input) {
+    if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) {
+      ${onReject}
+      throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });
+    }
+  }
+}
+`;
+const sl17Cases = [
+  ['clean', '', []],
+  ['stop at the first rejection', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
+  ['stop at the fourth argument', "if (arguments.length > 3) session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
+  ['no-op charge', 'session.chargePayload = () => {};', ['post_rejection_accounting_lost']],
+];
+for (const [name, onReject, want] of sl17Cases) {
+  const root = mkdtempSync(join(tmpdir(), 'candidate-sl17-'));
+  try {
+    const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
+    put('package.json', JSON.stringify({ name: 'synthetic', type: 'module' }));
+    put('dist/servicenow/bounded-read.js', SL17_SESSION);
+    put('dist/servicenow/client.js', "import { BoundedReadSession } from './bounded-read.js';\nexport class ServiceNowClient { createBoundedReadSession() { return new BoundedReadSession(); } }\n");
+    put('dist/review/bounded-source.js', sl17Source(onReject));
+    const out = await sl17(root, { stage: 'full' });
+    const ok = out.verdict === (want.length ? 'fail' : 'pass') && JSON.stringify(out.reasons) === JSON.stringify(want);
+    if (!ok) failed++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} SL17 stub ${name} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rm(root, { recursive: true, force: true }); }
+}
 for (const [name, ok] of stageCases) { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} stage ${name}`); }
-console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + stageCases.length} cases ok`);
+console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + stageCases.length + sl17Cases.length} cases ok`);
 process.exitCode = failed ? 1 : 0;
