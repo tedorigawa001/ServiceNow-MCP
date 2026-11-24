@@ -1,12 +1,15 @@
 // AP5-SL23 (P0, AP02 S02 and the rest of S07): the remaining session and source modules load
-// normally, and the old creation / private-claim path is gone from them: no exported claim function,
+// normally, and the old creation / private-claim path is gone from them: no exported or declared claim
+// function,
 // no module-level claim slot, no claim registration in `static {}`, no shipped module reaching the claim
 // by name, no third (creation) parameter on the source constructor (JS or declaration), no creation type
 // or status-draft type in the source declaration, no observation callbacks on the source's release
 // observation, and none of the session's composition-continuation fields (`#compositionKey`,
 // `#compositionSource`, `#compositionRevoke`). Kept by design and not judged here: `#compositionStarted`,
 // `#checkComposition`, the normal two-argument source and its release observation (S02/S07 rows of the
-// AP02 removal scope). Reason codes follow AP5-MT57..MT65 (approved 2026-11-24 with the SL23 design).
+// AP02 removal scope). Reason codes follow AP5-MT57..MT65 and MT67 (approved 2026-11-24 with the SL23
+// design; MT67 and `s02_claim_declaration_present` were added at its review). Exactly one session class and
+// one source class must be found; otherwise the check reports `required_session_missing`.
 // The old creation entry is never started (SP07): only the module surface, the class shapes and the
 // declarations are read.
 import { listFiles, read, exists, moduleEdges, importFrom, probe, result, ts } from './lib.mjs';
@@ -63,6 +66,7 @@ export async function check(root) {
   if (exported.has(CLAIM)) reasons.push('s02_claim_export_present');
   const sessions = classNamed(sessionAst, 'BoundedReadSession');
   checks.session_classes = sessions.length;
+  if (sessions.length !== 1) reasons.push('required_session_missing');
   const fields = [];
   for (const cls of sessions)
     for (const m of cls.body.body)
@@ -74,6 +78,7 @@ export async function check(root) {
   const { ast: sourceAst } = moduleEdges(read(root, `${SOURCE}.js`));
   const sources = classNamed(sourceAst, 'BoundedUpdateSetSource');
   checks.source_classes = sources.length;
+  if (sources.length !== 1) reasons.push('required_session_missing');
   const ctorParams = [], callbacks = [];
   for (const cls of sources) {
     for (const m of cls.body.body) {
@@ -103,6 +108,10 @@ export async function check(root) {
         reasons.push('s02_claim_import_edge');
     });
   }
+
+  // Declaration layer of the session module: the claim must not be declared there either.
+  if (exists(root, `${SESSION}.d.ts`) && new RegExp(`\\b${CLAIM}\\b`).test(read(root, `${SESSION}.d.ts`)))
+    reasons.push('s02_claim_declaration_present');
 
   // Declaration layer of the source module: constructor parameters and the two retired types.
   if (exists(root, `${SOURCE}.d.ts`)) {

@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.25 / Date: 2026-11-19。
-Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。S02の段階（段階 `full`）に向けて、新しいslot SL23とSL17の拡張、変異の10行（MT57〜MT66）の設計を2026-11-24に承認し、検査器と変異の行を実装した（§12。候補への実行は未承認）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.26 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。S02の段階（段階 `full`）に向けて、新しいslot SL23とSL17の拡張、変異の行（MT57〜MT67）の設計を2026-11-24に承認し、検査器と変異の行を実装した（§12。候補への実行は未承認）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.26のレビュー修正：レビュー修正の基準HEADは`7b0fce0`（修正時のHEADは`4c7b249`）。`7b0fce0` のレビューで、SL23がsessionの宣言（`bounded-read.d.ts`）に残るclaimの宣言を見ていなかったこと（設計の抜け）、sessionやsourceのclassが見つからないときに黙って通ること、run.mjsへのSL23の登録を自己試験で確かめていなかったことが分かった。ユーザーの指示で直し（理由 `s02_claim_declaration_present` と変異の行MT67を足し、classがちょうど1つでなければ `required_session_missing` にし、selftestにrun.mjsでSL23を呼ぶ1件を足した）、§12とStatusを改めた。撤去の前の候補でのSL23の期待は、9つから10の理由になった。§1〜§11は変更していない。
 
 draft-0.25の決裁記録：記録時のHEADは`7b0fce0`。2026-11-24、ユーザーがS02の段階の検査器の設計（SL23の新設、SL17の拡張、MT57〜MT66）を承認し、`7b0fce0` で実装したため、§12として加え、Statusを改めた。MT66の作りは承認した文言と違うため、ユーザーの判断を待つ（§12）。§1〜§11は変更していない。
 
@@ -290,10 +292,10 @@ SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動か
 
 | 項目 | 内容 |
 |---|---|
-| SL23（新設、P0） | `tests/candidate/sl23-s02-absence.mjs`。残るsessionとsourceのmoduleを正常にloadした上で、次を確かめる。claimのexport（`s02_claim_export_present`）、module上のclaimのslot（`s02_claim_slot_present`）、`static {}` の中のclaimの登録（`s02_claim_registration_retained`）、配布物のmoduleが名前でclaimに届くこと（`s02_claim_import_edge`）、sourceのconstructorの引数が2つでないこと（JSと宣言、`s02_creation_parameter_retained`）、宣言の `CompositionSourceConstruction`（`s02_creation_type_present`）と `StatusAcceptanceDraft`（`s02_status_draft_type_present`）、観測callback（`s02_observe_callback_retained`）、sessionの `#compositionKey`・`#compositionSource`・`#compositionRevoke`（`s02_composition_field_retained`）。段階を使わない。旧creationの入口は起動しない |
+| SL23（新設、P0） | `tests/candidate/sl23-s02-absence.mjs`。残るsessionとsourceのmoduleを正常にloadした上で、次を確かめる。claimのexport（`s02_claim_export_present`）、sessionの宣言の中のclaim（`s02_claim_declaration_present`、レビューで追加）、module上のclaimのslot（`s02_claim_slot_present`）、`static {}` の中のclaimの登録（`s02_claim_registration_retained`）、配布物のmoduleが名前でclaimに届くこと（`s02_claim_import_edge`）、sourceのconstructorの引数が2つでないこと（JSと宣言、`s02_creation_parameter_retained`）、宣言の `CompositionSourceConstruction`（`s02_creation_type_present`）と `StatusAcceptanceDraft`（`s02_status_draft_type_present`）、観測callback（`s02_observe_callback_retained`）、sessionの `#compositionKey`・`#compositionSource`・`#compositionRevoke`（`s02_composition_field_retained`）。sessionとsourceのclassがちょうど1つでなければ `required_session_missing`（レビューで追加）。段階を使わない。旧creationの入口は起動しない |
 | SL17の拡張 | 段階 `full` で、C07-Bの拒否の後に、同じsessionで `chargePayload('x')` がpayloadを1 byteちょうど増やすこと（`post_rejection_accounting_lost`、ED04）。段階Aでは範囲外のまま |
-| S02の行 | MT57〜MT65（SL23、旧い部品を1つずつ戻す）とMT66（SL17）。生成スクリプトの群 `s02`。許容一覧は10行とも空 |
-| 自己試験 | `tests/candidate/mutate-selftest.mjs` を104件に広げ、すべて期待どおりだった。段階 `full` の形の合成パッケージではSL23が合格し、段階Cの形では下の9つの理由ちょうどで不合格になった。SL23の9行はどれもPΔの判定を満たした。MT66は、sourceのconstructorの中の1か所だけが変わり、構文として読めることを確かめた（SL17は実際のsessionが要る）。`tests/candidate/selftest.mjs` は50件すべて期待どおり |
+| S02の行 | MT57〜MT65とMT67（SL23、旧い部品を1つずつ戻す。MT67はレビューで追加）とMT66（SL17）。生成スクリプトの群 `s02` の11行。許容一覧は11行とも空 |
+| 自己試験 | `tests/candidate/mutate-selftest.mjs` を107件に広げ（レビューの修正の後）、すべて期待どおりだった。段階 `full` の形の合成パッケージではSL23が合格し、段階Cの形では下の10の理由ちょうどで不合格になった。SL23の10行はどれもPΔの判定を満たした。sourceのclassがない場合と2つある場合は `required_session_missing` になった。MT66は、sourceのconstructorの中の1か所だけが変わり、構文として読めることを確かめた（SL17は実際のsessionが要る）。`tests/candidate/selftest.mjs` は51件すべて期待どおり（run.mjsでSL23を呼ぶ1件を含む） |
 
 MT66の作りは、承認した文言（「拒否の後にsessionを止めてしまう変異」）と違う。sessionを `run()` の中で止めると、`run()` が拒否され、SL17は `post_rejection_accounting_lost` に加えて必ず `normal_session_failed` も出すため、許容一覧が空のままでは判定を満たせない。そこで、拒否された第3引数・第4引数のときに、そのsessionの `chargePayload` を何もしない関数に差し替える変異にした（sessionは止めない）。この違いはユーザーの判断を待つ。
 
@@ -301,7 +303,7 @@ MT66の作りは、承認した文言（「拒否の後にsessionを止めてし
 
 | slot | 期待 |
 |---|---|
-| SL23 | `fail`。理由は次の9つちょうど：`s02_claim_export_present`、`s02_claim_import_edge`、`s02_claim_registration_retained`、`s02_claim_slot_present`、`s02_composition_field_retained`、`s02_creation_parameter_retained`、`s02_creation_type_present`、`s02_observe_callback_retained`、`s02_status_draft_type_present` |
+| SL23 | `fail`。理由は次の10ちょうど（レビューで `s02_claim_declaration_present` を追加）：`s02_claim_declaration_present`、`s02_claim_export_present`、`s02_claim_import_edge`、`s02_claim_registration_retained`、`s02_claim_slot_present`、`s02_composition_field_retained`、`s02_creation_parameter_retained`、`s02_creation_type_present`、`s02_observe_callback_retained`、`s02_status_draft_type_present` |
 | SL17 | `fail`。理由は `source_extra_argument_accepted` だけ（nullの第3引数と第4引数が通る。objectの第3引数はclaimが `false` のため `invalid_input` で拒否される。拒否の後の会計は通る見込み） |
 | SL10 | `fail`。理由は `source_declared_arity_mismatch` だけ（宣言の引数が3つ） |
 

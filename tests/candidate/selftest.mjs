@@ -4,6 +4,7 @@
 //    and expects that row's reason code.
 //  - SL12: the owner-at-stop judgement used for MT46 (ownerRevokedAtStop) on fixed status values.
 //  - Stage argument: run.mjs accepts A|B|C|full and records the stage; SL10 and SL17 refuse B and C.
+//  - SL23 is registered in run.mjs.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -139,6 +140,11 @@ try {
   }
   const u = spawnSync(process.execPath, [RUN, 'SL18', empty, 'no-such-stage'], { encoding: 'utf8' });
   stageCases.push(['run.mjs unknown stage refused', u.status === 2 && /A\|B\|C\|full/.test(u.stderr)]);
+  // SL23 is registered in run.mjs: on an empty root it runs, reports the missing session and records the stage.
+  const s23 = spawnSync(process.execPath, [RUN, 'SL23', empty, 'full'], { encoding: 'utf8' });
+  let o23 = {}; try { o23 = JSON.parse(s23.stdout.trim()); } catch {}
+  stageCases.push(['run.mjs SL23 registered', s23.status === 1 && o23.slot === 'SL23' && o23.stage === 'full'
+    && JSON.stringify(o23.reasons) === '["required_session_missing"]']);
   for (const [name, fn] of [['SL10', sl10], ['SL17', sl17]]) {
     for (const stage of ['B', 'C']) {
       let refused = false; try { await fn(empty, { stage }); } catch (e) { refused = /explicit stage: A or full/.test(String(e?.message)); }
