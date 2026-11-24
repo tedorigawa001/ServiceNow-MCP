@@ -181,8 +181,13 @@ export class BoundedUpdateSetSource {
   }
 }
 `;
-const STOPPED_STATS = SL17_SESSION.replace('stats() {', 'stats() { if (this.stopped) throw fail(this.stopped);');
-if (STOPPED_STATS === SL17_SESSION) throw new Error('SL17 stub: stats() not found');
+const sl17Session = (from, to) => {
+  if (SL17_SESSION.split(from).length !== 2) throw new Error(`SL17 stub: expected one "${from}"`);
+  return SL17_SESSION.replace(from, to);
+};
+const STOPPED_STATS = sl17Session('stats() {', 'stats() { if (this.stopped) throw fail(this.stopped);');
+// `run()` fulfils at the stop, so only the unfinished body can give `normal_session_failed`.
+const RUN_FULFILS = sl17Session('this.abort = rej;', 'this.abort = () => res();');
 const sl17Cases = [
   ['clean', '', []],
   ['stop at the first rejection', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
@@ -191,6 +196,8 @@ const sl17Cases = [
   ['body fails after the stop', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost'], STOPPED_STATS],
   ['body never finishes after the stop', "session.stop('closed'); return { then() {} };",
     ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], SL17_SESSION, true],
+  ['run fulfils but the body never finishes', "session.stop('closed'); return { then() {} };",
+    ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], RUN_FULFILS, true],
 ];
 for (const [name, onReject, want, session = SL17_SESSION, unsettled = false] of sl17Cases) {
   const root = mkdtempSync(join(tmpdir(), 'candidate-sl17-'));
