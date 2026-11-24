@@ -7,7 +7,7 @@
 //  - SL23 is registered in run.mjs.
 //  - SL17 at stage full on a stub package: the result does not depend on when `run()` settles (a stub whose
 //    `run()` rejects at once when the session stops), a silent charge is still found, and a check body that
-//    fails or never finishes still gives a verdict.
+//    fails or never finishes still gives a verdict. Each C07-B argument judgement is also found on its own.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -171,9 +171,10 @@ export class BoundedReadSession {
   chargePayload(text) { if (this.stopped) throw fail(this.stopped); this.bytes += text.length; }
 }
 `;
-const sl17Source = onReject => `export const parseBoundedSourceInput = input => input;
+const sl17Source = (onReject, before = '') => `export const parseBoundedSourceInput = input => input;
 export class BoundedUpdateSetSource {
   constructor(session, input) {
+    ${before}
     if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) {
       ${onReject}
       throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });
@@ -198,15 +199,20 @@ const sl17Cases = [
     ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], SL17_SESSION, true],
   ['run fulfils but the body never finishes', "session.stop('closed'); return { then() {} };",
     ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], RUN_FULFILS, true],
+  ['only an object third argument accepted', 'if (arguments.length === 3 && arguments[2] !== null) return;', ['source_extra_argument_accepted']],
+  ['only a null third argument accepted', 'if (arguments.length === 3 && arguments[2] === null) return;', ['source_extra_argument_accepted']],
+  ['only a fourth argument accepted', 'if (arguments.length > 3) return;', ['source_extra_argument_accepted']],
+  ['explicit undefined rejected', '', ['explicit_undefined_rejected'], SL17_SESSION, false,
+    "if (arguments.length === 3 && arguments[2] === undefined) throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });"],
 ];
-for (const [name, onReject, want, session = SL17_SESSION, unsettled = false] of sl17Cases) {
+for (const [name, onReject, want, session = SL17_SESSION, unsettled = false, before = ''] of sl17Cases) {
   const root = mkdtempSync(join(tmpdir(), 'candidate-sl17-'));
   try {
     const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
     put('package.json', JSON.stringify({ name: 'synthetic', type: 'module' }));
     put('dist/servicenow/bounded-read.js', session);
     put('dist/servicenow/client.js', "import { BoundedReadSession } from './bounded-read.js';\nexport class ServiceNowClient { createBoundedReadSession() { return new BoundedReadSession(); } }\n");
-    put('dist/review/bounded-source.js', sl17Source(onReject));
+    put('dist/review/bounded-source.js', sl17Source(onReject, before));
     const out = await sl17(root, { stage: 'full' });
     const ok = out.verdict === (want.length ? 'fail' : 'pass') && JSON.stringify(out.reasons) === JSON.stringify(want)
       && (out.checks.source_constructor?.body_unsettled === true) === unsettled;
