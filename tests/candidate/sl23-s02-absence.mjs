@@ -1,8 +1,7 @@
 // AP5-SL23 (P0, AP02 S02 and the rest of S07): the remaining session and source modules load
 // normally, and the old creation / private-claim path is gone from them: no exported or declared claim
-// function,
-// no module-level claim slot, no claim registration in `static {}`, no shipped module reaching the claim
-// by name, no third (creation) parameter on the source constructor (JS or declaration), no creation type
+// function, no module-level claim slot, no claim registration in `static {}`, no shipped module reaching
+// the claim by name, no third (creation) parameter on the source constructor (JS or declaration), no creation type
 // or status-draft type in the source declaration, no observation callbacks on the source's release
 // observation, and none of the session's composition-continuation fields (`#compositionKey`,
 // `#compositionSource`, `#compositionRevoke`). Kept by design and not judged here: `#compositionStarted`,

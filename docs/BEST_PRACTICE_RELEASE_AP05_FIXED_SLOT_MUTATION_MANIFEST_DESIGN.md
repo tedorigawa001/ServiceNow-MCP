@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.26 / Date: 2026-11-19。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.27 / Date: 2026-11-19。
 Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。S02の段階（段階 `full`）に向けて、新しいslot SL23とSL17の拡張、変異の行（MT57〜MT67）の設計を2026-11-24に承認し、検査器と変異の行を実装した（§12。候補への実行は未承認）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.27のレビュー修正：レビュー修正の基準HEADは`3964746`（修正時のHEADは`3964746`）。§12の見出しが「S02の10行」のままで、MT67を足した後の11行と食い違っていたため直した。あわせて、生成スクリプトの行の順番を番号順（MT57〜MT67）に直した（`mutate.mjs`）。Status、§1〜§11と、§12の本文は変更していない。
 
 draft-0.26のレビュー修正：レビュー修正の基準HEADは`7b0fce0`（修正時のHEADは`4c7b249`）。`7b0fce0` のレビューで、SL23がsessionの宣言（`bounded-read.d.ts`）に残るclaimの宣言を見ていなかったこと（設計の抜け）、sessionやsourceのclassが見つからないときに黙って通ること、run.mjsへのSL23の登録を自己試験で確かめていなかったことが分かった。ユーザーの指示で直し（理由 `s02_claim_declaration_present` と変異の行MT67を足し、classがちょうど1つでなければ `required_session_missing` にし、selftestにrun.mjsでSL23を呼ぶ1件を足した）、§12とStatusを改めた。撤去の前の候補でのSL23の期待は、9つから10の理由になった。§1〜§11は変更していない。
 
@@ -286,7 +288,7 @@ SAだけの段階の候補（`e34bfd1`、NDが残る）に対してSL19を動か
 
 2026-11-23、NDの段階の候補 `773c3bd` に対して、NDの10行を系列pd1で動かし、10行すべてで意図した失敗を検出した（SL19、段階 `C`、検査器 `1f90886`）。どの行も、判定は `fail`、理由は期待した1つちょうどで、許容一覧（空）の外の理由は出なかった（MT14が `nd_named_export_present`、MT16が `nd_probe_slot_present`、MT18が `nd_private_runner_retained`、MT20が `nd_probe_registration_retained`、MT25が `nd_wrapper_js_present`、MT26が `nd_wrapper_declaration_present`、MT27が `nd_wrapper_js_map_present`、MT28が `nd_wrapper_declaration_map_present`、MT30が `nd_friend_dynamic_edge`、MT31が `nd_friend_type_edge`）。結果の詳細は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15、時間枠は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§20。同日、ユーザーがこの記録を照会し、合格と判断した。
 
-## 12 S02の段階のSL23・SL17の拡張と、S02の10行（2026-11-24承認）
+## 12 S02の段階のSL23・SL17の拡張と、S02の11行（2026-11-24承認）
 
 2026-11-24、ユーザーが、S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）と、その検査器の設計を承認した。固定slotの表のSL01〜SL22には、S02の辺の不在と、拒否の後の同じsessionの会計（ED04）を受け持つslotがなかったため、slotを1つ新しく足し、SL17を広げた。実装は `7b0fce0`。
 

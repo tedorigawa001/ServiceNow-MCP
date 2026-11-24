@@ -223,10 +223,10 @@ const ROWS = [
     const at = cls.body.end - 1;
     return t.slice(0, at) + '    #compositionKey;\n' + t.slice(at);
   }], 's02'],
-  ['MT67', 'SL23', 's02_claim_declaration_present', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
-    'export declare function claimPrivateCompositionSource(): boolean;', w)], 's02'],
   ['MT66', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
     intoSourceConstructor(t, 'if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) session.chargePayload = () => {};', w)], 's02'],
+  ['MT67', 'SL23', 's02_claim_declaration_present', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
+    'export declare function claimPrivateCompositionSource(): boolean;', w)], 's02'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
