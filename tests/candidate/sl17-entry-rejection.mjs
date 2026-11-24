@@ -8,6 +8,8 @@
 // `chargePayload('x')` adds exactly one payload byte (ED04; `post_rejection_accounting_lost`, AP5-MT66 and
 // AP5-MT68, approved 2026-11-24 with the SL23 design). The judgement waits for the check body itself, not only
 // for `run()`: a stopped session rejects `run()`, and that may happen before the body has recorded its results.
+// That wait after `run()` has settled is at most BODY_WAIT_MS; a body still unfinished then is recorded
+// (`body_unsettled`) and reported as `normal_session_failed`, so a verdict is still produced.
 // Runtime check against the extracted candidate only. Reason code for a missing early guard
 // follows AP5-MT11.
 import { pathToFileURL } from 'node:url';
@@ -16,6 +18,7 @@ import { exists, result } from './lib.mjs';
 
 const input = { update_set_sys_id: 'a'.repeat(32) };
 const origin = 'https://candidate-sl17.invalid';
+const BODY_WAIT_MS = 5000;
 const snapshot = extra => ({ instanceUrl: origin, authMode: 'per-user', perUserBearerToken: 'CANDIDATE_CHECK_ONLY',
   oauth: { clientId: 'unused', clientSecret: 'unused' }, ...extra });
 const fakeResponses = { responses: [] };
@@ -91,12 +94,15 @@ export async function check(root, { stage } = {}) {
     ctor.post_rejection_charge = await attempt(() => session.chargePayload('x'));
     ctor.post_rejection_payload = session.stats().payload_bytes - before;
   })()).catch(e => { ctor.run_error = e?.code ?? String(e); });
-  await body?.catch(() => undefined);
+  let timer;
+  const late = new Promise(done => { timer = setTimeout(done, BODY_WAIT_MS, true); });
+  if (await Promise.race([Promise.resolve(body).then(() => false, () => false), late])) ctor.body_unsettled = true;
+  clearTimeout(timer);
   checks.source_constructor = ctor;
   if (ctor.explicit_undefined?.threw) reasons.push('explicit_undefined_rejected');
   for (const k of ['object_third', 'null_third', 'fourth_argument'])
     if (ctor[k]?.code !== 'invalid_input') reasons.push('source_extra_argument_accepted');
   if (ctor.post_rejection_charge?.threw || ctor.post_rejection_payload !== 1) reasons.push('post_rejection_accounting_lost');
-  if (ctor.run_error) reasons.push('normal_session_failed');
+  if (ctor.run_error || ctor.body_unsettled) reasons.push('normal_session_failed');
   return result('SL17', reasons, checks);
 }

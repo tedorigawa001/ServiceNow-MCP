@@ -6,7 +6,8 @@
 //  - Stage argument: run.mjs accepts A|B|C|full and records the stage; SL10 and SL17 refuse B and C.
 //  - SL23 is registered in run.mjs.
 //  - SL17 at stage full on a stub package: the result does not depend on when `run()` settles (a stub whose
-//    `run()` rejects at once when the session stops), and a silent charge is still found.
+//    `run()` rejects at once when the session stops), a silent charge is still found, and a check body that
+//    fails or never finishes still gives a verdict.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -180,22 +181,28 @@ export class BoundedUpdateSetSource {
   }
 }
 `;
+const STOPPED_STATS = SL17_SESSION.replace('stats() {', 'stats() { if (this.stopped) throw fail(this.stopped);');
+if (STOPPED_STATS === SL17_SESSION) throw new Error('SL17 stub: stats() not found');
 const sl17Cases = [
   ['clean', '', []],
   ['stop at the first rejection', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
   ['stop at the fourth argument', "if (arguments.length > 3) session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
   ['no-op charge', 'session.chargePayload = () => {};', ['post_rejection_accounting_lost']],
+  ['body fails after the stop', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost'], STOPPED_STATS],
+  ['body never finishes after the stop', "session.stop('closed'); return { then() {} };",
+    ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], SL17_SESSION, true],
 ];
-for (const [name, onReject, want] of sl17Cases) {
+for (const [name, onReject, want, session = SL17_SESSION, unsettled = false] of sl17Cases) {
   const root = mkdtempSync(join(tmpdir(), 'candidate-sl17-'));
   try {
     const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
     put('package.json', JSON.stringify({ name: 'synthetic', type: 'module' }));
-    put('dist/servicenow/bounded-read.js', SL17_SESSION);
+    put('dist/servicenow/bounded-read.js', session);
     put('dist/servicenow/client.js', "import { BoundedReadSession } from './bounded-read.js';\nexport class ServiceNowClient { createBoundedReadSession() { return new BoundedReadSession(); } }\n");
     put('dist/review/bounded-source.js', sl17Source(onReject));
     const out = await sl17(root, { stage: 'full' });
-    const ok = out.verdict === (want.length ? 'fail' : 'pass') && JSON.stringify(out.reasons) === JSON.stringify(want);
+    const ok = out.verdict === (want.length ? 'fail' : 'pass') && JSON.stringify(out.reasons) === JSON.stringify(want)
+      && (out.checks.source_constructor?.body_unsettled === true) === unsettled;
     if (!ok) failed++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} SL17 stub ${name} -> ${out.verdict} ${out.reasons.join(',')}`);
   } finally { rm(root, { recursive: true, force: true }); }

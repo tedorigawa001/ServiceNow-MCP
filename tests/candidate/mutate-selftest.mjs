@@ -342,7 +342,7 @@ for (const row of rows.filter(r => r.group === 'nd')) {
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-// S02 rows (SL23, and MT66 for SL17) on a package shaped like the stage-full candidate.
+// S02 rows (SL23, and MT66 and MT68 for SL17) on a package shaped like the stage-full candidate.
 const SESSION_D_JS = SESSION_JS;
 const SOURCE_D_JS = `import { BoundedReadError } from '../servicenow/bounded-read.js';
 export class BoundedUpdateSetSource {
