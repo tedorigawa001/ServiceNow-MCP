@@ -1,7 +1,7 @@
 /** Fixed BP-5 acquisition with C-mode release admission; no analysis or MCP registration. */
 import { z } from 'zod';
 import type { ServiceNowClient } from '../servicenow/client.js';
-import { BoundedReadError, claimPrivateCompositionSource, type BoundedReadSession, type BoundedReadOptions } from '../servicenow/bounded-read.js';
+import { BoundedReadError, type BoundedReadSession, type BoundedReadOptions } from '../servicenow/bounded-read.js';
 import { releaseEvidenceStructure, releaseMatchForEvidence, type ReleaseEvidence } from './result-schema-v2.js';
 import { bp5RuleIdsSchema } from './result-schema-v2.js';
 import { candidatePolicy, selectionModeSchema } from './target-selection.js';
@@ -32,19 +32,9 @@ export type ReleasePermit = { readonly [permitBrand]: true };
 export type ReleaseDecision = { instance_release: ReleaseEvidence; limitations: readonly string[] } & (
   { release_match: 'matched'; permit: ReleasePermit } | { release_match: 'unknown' | 'mismatched'; permit?: never }
 );
-const statusPermissions=Object.freeze({dispatch:false,read_body:false,retry:false,fallback:false,body_ack:false,release_permit:false,formal_issuance:false} as const);
-export type StatusAcceptanceDraft=Readonly<{state:'status_accepted_closed_gate';status:403|404;cleanup_kind:'cancelled'|'no_body';fallback:'disabled';evidence_issuance:'disabled';release_permit:'unavailable';permissions:typeof statusPermissions}>;
-/** A creator-only continuation, authenticated by the fresh session's private construction key. */
-export interface CompositionSourceConstruction {
- readonly key:object;check():void;take(ack:object,purpose:'parent'|'release'):unknown;
- takeStatus?(terminal:object):unknown;
- rejectStatus?(code:'invalid_state'|'evidence_binding_mismatch'):never;
- observeReleaseUtc?():string;
- acceptReleaseObservation?(ack:object,rows:readonly {build_name:string|null}[],observedAt:string):void;
- capture(consumer:Readonly<{parent(ack:object):void;release(ack:object):Promise<ReleaseDecision>;status(terminal:object):StatusAcceptanceDraft;revoke():void}>):void;
-}
 
 export class BoundedUpdateSetSource {
+  private readonly input: z.infer<typeof inputSchema>;
   private parent?: ReturnType<typeof parseSourceParent>;
   private metadata?: ReviewMetadata[];
   private readonly attempted = new Set<string>();
@@ -55,39 +45,11 @@ export class BoundedUpdateSetSource {
   readonly #session:BoundedReadSession;
   #releaseSnapshot?:ReviewSourceReleaseSnapshot;
   #releasePort?:ReviewSourceReleasePort;
-  constructor(session: BoundedReadSession, private readonly input: z.infer<typeof inputSchema>,creation?:CompositionSourceConstruction) {
+  constructor(session: BoundedReadSession, input: z.infer<typeof inputSchema>) {
+    // C07-B: only an explicit undefined third argument is compatible; other extra arguments are rejected first.
+    if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw new BoundedReadError('invalid_input');
     this.#session=session;
-    if(creation){
-      if(!claimPrivateCompositionSource(session,creation.key,this))throw new BoundedReadError('invalid_input');
-      const check=creation.check,take=creation.take,takeStatus=creation.takeStatus,acceptObservation=creation.acceptReleaseObservation;let state:'parent'|'release'|'consuming'|'done'|'accepted_status'|'closed'='parent';
-      const requireState=(expected:typeof state)=>{check();if(state!==expected)throw new BoundedReadError('internal_review_error');state='consuming';};
-      creation.capture(Object.freeze({
-        parent:(ack:object)=>{
-          requireState('parent');const value=take(ack,'parent');
-          const parent=checkedParent(value,input.update_set_sys_id);
-          check();this.parent=structuredClone(parent);state='release';
-        },
-        release:async(ack:object)=>{
-          requireState('release');const value=take(ack,'release');this.releaseRead=true;
-          this.#decision=this.#observeRelease(async()=>{
-            if(!value||typeof value!=='object'||!('result' in value)||!Array.isArray(value.result)||value.result.length>21)throw new BoundedReadError('invalid_response');
-            return this.#projectReleaseRows(value.result);
-          },check,creation.observeReleaseUtc,acceptObservation?(rows,observedAt)=>acceptObservation(ack,rows,observedAt):undefined);
-          const decision=await this.#decision;check();state='done';return decision;
-        },
-        status:(terminal:object)=>{
-          check();if(state!=='release')creation.rejectStatus?.('invalid_state');
-          requireState('release');
-          if(!takeStatus)throw new BoundedReadError('invalid_input');
-          const parsed=z.strictObject({purpose:z.literal('release'),status:z.union([z.literal(403),z.literal(404)]),cleanup:z.enum(['cancelled','no_body'])}).safeParse(takeStatus(terminal));
-          if(!parsed.success)throw new BoundedReadError('invalid_response');
-          const draft:StatusAcceptanceDraft=Object.freeze({state:'status_accepted_closed_gate',status:parsed.data.status,cleanup_kind:parsed.data.cleanup,
-            fallback:'disabled',evidence_issuance:'disabled',release_permit:'unavailable',permissions:statusPermissions});
-          check();this.releaseRead=true;state='accepted_status';return draft;
-        },
-        revoke:()=>{state='closed';this.parent=undefined;this.#permit=undefined;this.#releaseSnapshot=undefined;this.#releasePort=undefined;this.#decision=undefined;},
-      }));
-    }
+    this.input=input;
   }
   /** No raw registration. A copied/proxy/foreign source cannot satisfy the private-field check. */
   static releasePortFor(source:unknown,session:BoundedReadSession,permit:object):ReviewSourceReleasePort|undefined{
@@ -143,8 +105,7 @@ export class BoundedUpdateSetSource {
     this.#decision ??= this.#observeRelease();
     return this.#decision;
   }
-  async #observeRelease(readRows=()=>this.#readReleaseRows(),guard=()=>this.#session.assertActive(),observeUtc?:()=>string,
-    acceptObservation?:(rows:readonly {build_name:string|null}[],observedAt:string)=>void): Promise<ReleaseDecision> {
+  async #observeRelease(): Promise<ReleaseDecision> {
     const unknown = (reason: Extract<ReleaseEvidence, { source: 'none' }>['reason']): ReleaseDecision => Object.freeze<ReleaseDecision>({
       release_match: 'unknown', instance_release: { source: 'none', resolution_status: 'unknown', family: null,
         visibility_scope: 'unavailable', reason }, limitations: Object.freeze([reason, 'release_unknown']),
@@ -158,7 +119,7 @@ export class BoundedUpdateSetSource {
         'release_config_may_be_stale', 'release_observation_unavailable']);
     };
     let rows: { build_name: string | null }[];
-    try { rows = await readRows(); }
+    try { rows = await this.#readReleaseRows(); }
     catch (error) {
       if (error instanceof BoundedReadError) {
         if (['access_denied', 'not_found_or_not_visible', 'upstream_unavailable'].includes(error.code)) return fallback();
@@ -166,10 +127,7 @@ export class BoundedUpdateSetSource {
       }
       throw error;
     }
-    guard();
-    const observedAt=observeUtc?.();
-    if(observeUtc)guard();
-    if(acceptObservation){if(observedAt===undefined)throw new BoundedReadError('internal_review_error');acceptObservation(rows,observedAt);guard();}
+    this.#session.assertActive();
     if (rows.length > 20) return unknown('observation_limit');
     if (!rows.length || rows.every(row => !row.build_name?.trim())) return fallback();
     if (rows.some(row => !row.build_name?.trim())) return unknown('observation_incomplete');
@@ -179,15 +137,15 @@ export class BoundedUpdateSetSource {
     const families = [...new Set(values.filter(f => f !== undefined))];
     if (families.length > 1) return Object.freeze<ReleaseDecision>({ release_match: 'unknown', instance_release: {
       source: 'conflict', resolution_status: 'unknown', family: null, visibility_scope: 'caller_acl',
-      observed_families: families, configured_family: policy.assertion?.family ?? null, observed_at: observedAt??new Date().toISOString(),
+      observed_families: families, configured_family: policy.assertion?.family ?? null, observed_at: new Date().toISOString(),
     }, limitations: Object.freeze(['release_evidence_conflict', 'release_unknown']) });
     if (policy.assertion && policy.assertion.family !== families[0]) return Object.freeze<ReleaseDecision>({
       release_match: 'unknown', instance_release: { source: 'conflict', resolution_status: 'unknown', family: null,
         visibility_scope: 'caller_acl', observed_families: families, configured_family: policy.assertion.family,
-        observed_at: observedAt??new Date().toISOString() }, limitations: Object.freeze(['release_evidence_conflict', 'release_unknown']),
+        observed_at: new Date().toISOString() }, limitations: Object.freeze(['release_evidence_conflict', 'release_unknown']),
     });
     const evidence: ReleaseEvidence = { source: 'sys_cluster_state.build_name', resolution_status: 'resolved',
-      family: families[0], raw_buildname: rows[0].build_name!.trim(), visibility_scope: 'caller_acl', observed_at: observedAt??new Date().toISOString() };
+      family: families[0], raw_buildname: rows[0].build_name!.trim(), visibility_scope: 'caller_acl', observed_at: new Date().toISOString() };
     return this.#completeRelease(evidence, ['release_visible_nodes_only', ...(policy.issue ? [policy.issue] : [])]);
   }
   #completeRelease(evidence: ReleaseEvidence, limitations: string[]): ReleaseDecision {

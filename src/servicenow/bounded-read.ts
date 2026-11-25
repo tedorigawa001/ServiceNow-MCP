@@ -4,7 +4,7 @@ import { types } from 'node:util';
 import type { ServiceNowConfig } from './types.js';
 import { pinReviewReleaseConfig } from './review-release-config.js';
 import { registerReviewEvidenceSession, type ReviewRunBudgetLease } from './review-evidence-lifecycle.js';
-import {BoundedUpdateSetSource,parseBoundedSourceInput,type CompositionSourceConstruction} from '../review/bounded-source.js';
+import {BoundedUpdateSetSource,parseBoundedSourceInput} from '../review/bounded-source.js';
 import {createCanonicalReviewBudget,CanonicalBudgetError} from './review-canonical-budget.js';
 import {createConstructionState,normalizeConstructionReason as constructionCode,type ConstructionPublicCode,type ConstructionStage,type ConstructionResource,type ConstructionDiagnostic} from './review-kernel/construction-state.js';
 
@@ -60,9 +60,6 @@ function pinDataObject(raw: unknown, keys: Set<string>): Record<string, unknown>
   }
   return pinned;
 }
-let sourceConstructionClaim:(session:unknown,key:object,source:BoundedUpdateSetSource)=>boolean=()=>false;
-/** Immutable ESM friend function: boolean consumption only, never a registration or mutable-port getter. */
-export function claimPrivateCompositionSource(session:unknown,key:object,source:BoundedUpdateSetSource){return sourceConstructionClaim(session,key,source);}
 
 export class BoundedReadSession {
   readonly #construction=createConstructionShell();
@@ -90,9 +87,6 @@ export class BoundedReadSession {
   readonly #budget!:ReturnType<typeof createCanonicalReviewBudget>;
   #stopPropagated=false;
   #compositionStarted=false;
-  #compositionKey?:object;
-  #compositionSource?:BoundedUpdateSetSource;
-  #compositionRevoke?:()=>void;
   private get stopCode(){return this.#budget.view.failure()??undefined;}
   private disposed = false;
   private busy = false;
@@ -142,13 +136,6 @@ export class BoundedReadSession {
     }finally{if(session)session.#close();}
   }
 
-  static {
-    sourceConstructionClaim=(session:unknown,key:object,source:BoundedUpdateSetSource):boolean=>{
-    if(!key||typeof key!=='object'||!session||typeof session!=='object'||types.isProxy(session)||!(#compositionKey in session)||!session.#compositionKey||session.#compositionKey!==key||session.#compositionSource||!session.#compositionStarted||session.disposed||session.#stopPropagated)return false;
-    session.#compositionSource=source;return true;
-    };
-  }
-
   #prepareComposition(input:ReturnType<typeof parseBoundedSourceInput>){
     const scope=this.#openComposition(input);
     try{
@@ -159,7 +146,7 @@ export class BoundedReadSession {
         transport_claim:'claimed' as const,budget:this.#budget.view.stats(),phase_reserve_ms:this.reserveMs,dispatch:'unavailable' as const});
     }catch(error){throw this.#adopt(error);}finally{scope.accounting.release();}
   }
-  #openComposition(input:ReturnType<typeof parseBoundedSourceInput>,creation?:CompositionSourceConstruction){
+  #openComposition(input:ReturnType<typeof parseBoundedSourceInput>){
     if(this.#compositionStarted)throw new BoundedReadError('internal_review_error');
     this.#compositionStarted=true;
     let accounting:ReturnType<ReturnType<typeof createCanonicalReviewBudget>['construction']['takeBootstrapAccounting']>|undefined;
@@ -167,7 +154,7 @@ export class BoundedReadSession {
       this.#checkComposition();
       // One phase value, not a second bootstrap cutoff. No I/O phase timer is armed in this stage.
       this.reserveMs=Math.min(10000,this.limits.deadlineMs/6);
-      const source=creation===undefined?new BoundedUpdateSetSource(this,input):new BoundedUpdateSetSource(this,input,creation);
+      const source=new BoundedUpdateSetSource(this,input);
       const claim=this.#runOwner.transportConstructor.claim(this.#snapshot,this.#runLease);
       if(!claim.ok){this.#syncRunFailure();throw new BoundedReadError(this.stopCode??'internal_review_error');}
       const bound=this.#runOwner.transportConstructor.bindInitialSource(claim.value,this.#snapshot,this.#runLease,source);
@@ -291,7 +278,7 @@ export class BoundedReadSession {
       this.#construction.release(k,confirmed,operation!==undefined);
       if(!confirmed)this.#construction.fail('close','internal_review_error');
     };
-    release('source_transport',this.#compositionRevoke);this.#compositionRevoke=undefined;this.#compositionKey=undefined;this.#compositionSource=undefined;
+    release('source_transport',undefined);
     release('registered_owner',this.#runOwner?()=>this.#runOwner.close(this.stopCode??this.#construction.failure()?.code??'closed'):undefined);
     release('core',this.#budget?()=>this.#budget.writer.close():undefined);
     release('abort_listener',this.removeExternal);
@@ -366,11 +353,9 @@ export class BoundedReadSession {
     if(this.#stopPropagated)return;
     this.#stopPropagated=true;
     this.#runOwner.revoke(this.stopCode!);
-    this.#compositionRevoke?.();
     this.controller.abort();
   }
   private check() {
-    if(this.#compositionKey){this.#checkComposition();return;}
     this.#syncRunFailure();
     if (performance.now() - this.started >= this.limits.deadlineMs) this.stop('deadline_exceeded');
     if (this.stopCode) throw new BoundedReadError(this.stopCode);
@@ -403,7 +388,6 @@ export class BoundedReadSession {
   #close() {
     if (this.disposed) return;
     if(this.#constructing){this.stop('closed');return;}
-    if(this.#compositionRevoke){this.#construction.attempt('source_transport');this.#construction.held('source_transport');}
     if(this.phaseTimer!==undefined){this.#construction.attempt('phase_timer');this.#construction.held('phase_timer');}
     this.#rollbackConstruction();
   }
