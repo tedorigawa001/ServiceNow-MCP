@@ -25,6 +25,8 @@
 // text change in the source constructor and for still parsing, and MT66's allow-list is checked in the judge.
 // MT69..MT74 (SL17) are checked the same way (MT74 in the session's normal preparation) and are also judged by
 // SL17 on a stub package (not the real session); the clean stub must pass.
+// The nine SA rows and the ten ND rows are also judged on the stage-full shape, whose session has no `static {}`
+// block (MT19 and MT20 then add one); the clean stage-full shape must pass SL18 and SL19.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
