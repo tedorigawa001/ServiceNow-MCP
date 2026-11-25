@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.17 / Date: 2026-11-20。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.18 / Date: 2026-11-20。
 Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は2026-11-25に段階 `full` の候補 `9ad7d6d` でsourceを照合済みで、配布層と実行時の一部は追加の系列で確かめる（§8）。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.18のレビュー修正：レビュー修正の基準HEADは`a8d68cb`（修正時のHEADは`a8d68cb`）。§8の末尾の「配布層と実行時では、次が残る」の列挙に抜け（ED04のcallbackと明示の `undefined` の後の利用、ED01の `requests=0`、旧creationの拒否、部分的とした点など）があり、ほかの点は済んだように読めたため、EDごとの表に改めた。D3に、承認した案のSL03・SL04に加えてSL02も参照したことを書いた。照合の結果と期待、Status、§1〜§7と、§8のほかの記述は変更していない。
 
 draft-0.17の決裁記録：記録時のHEADは`a8aa913`。2026-11-25、ユーザーがED01・04・05・07の行の照合の範囲と、その実行を承認し、その範囲でsourceを照合したため、§8として加え、Statusを改めた。§1〜§7は変更していない（§7の末尾の「G01は、ED01・04・05・07の行が残り」は、当時の記録として残す）。
 
@@ -198,9 +200,18 @@ sourceでは決められない辺は、記録を参照した。
 |---|---|---|
 | D1 | 残るmoduleの正常なload、named・namespace、S02の辺、動的な辺 | `9ad7d6d` のp1でSL16〜SL21・SL23が段階 `full` で合格、pd1で群 `sa`・`nd`・`s02` の37行を検出（どちらも照会は合格、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§17） |
 | D2 | 旧時刻の配布層（JS・宣言・map） | p1のSL20が合格、pd2でMT33〜MT43を検出（照会は合格、同上） |
-| D3 | tarballと展開物 | r1（SL02〜SL04。照会は合格、同上） |
+| D3 | tarballと展開物 | r1のSL03・SL04（照会は合格、同上）。承認した案にはなかったが、空の出力先からのbuildについて、r1のSL02も参照した |
 | D4 | classの口、行き先の分からない動的import、すべてのmap（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の表の点j・k・h） | **未実施**。追加の系列のSL23で確かめる（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§13） |
 
 Hは、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae`、HEADは `32a24ae1947383d89577a18dac77c49ff55b24b8`、変更なし）に、4件の旧試験（`source-status-binding.test.ts`・`private-composition-ack.test.ts` の2件・`release-comparison-receipt-session.test.ts`）と、旧い部品（`bounded-read.ts`・`bounded-source.ts` の `claimPrivateCompositionSource`）が残り、`32a24ae` と同じ内容であることを、読むだけで確かめた。旧試験のファイルは、mainでも `32a24ae` と同じ内容。
 
-期待と違う点はなかった。これで、ED01・04・05・07の行は、切る辺が消え、残す辺が残ることをsourceで確かめた。配布層と実行時では、次が残る：ED01・ED05（と、mapについてED07）はD4、ED04は実JSでの引数の転送と拒否の前後の会計、ED01・05・07はcallbackの未呼出し、ED07は通常の判定と期限の停止の追加の検査。どれも追加の系列（SL12・SL17・SL23、[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§13）で確かめる。旧claimが `false` を返す保証を候補の不在と同一視しない（§2）ため、ED01とED04のその扱いは個別再審査で決める。外部利用はUnknownのまま。G01は未充足のまま。
+期待と違う点はなかった。これで、ED01・04・05・07の行は、切る辺が消え、残す辺が残ることをsourceで確かめた。配布層と実行時では、次が残る（記号は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の表の点）。追加の系列は、SL12・SL17・SL23（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§13）。
+
+| ED | 追加の系列で確かめる点 | 部分的とした点、個別再審査に残る点 |
+|---|---|---|
+| ED04 | a・b・d・e（SL17）、l（SL12） | 予約（d）は部分的。旧claimが `false` を返す保証 |
+| ED05 | a・b（SL17）、h・j・k（SL23） | ― |
+| ED01 | a・b・c（SL17）、h・j・k（SL23） | 旧claimが `false` を返す保証 |
+| ED07 | a・b（SL17）、f・g・n（SL12）、h（SL23） | 途中のrollback（m）は部分的 |
+
+旧claimが `false` を返す保証を候補の不在と同一視しない（§2）ため、ED01とED04のその扱いは個別再審査で決める。外部利用はUnknownのまま。G01は未充足のまま。
