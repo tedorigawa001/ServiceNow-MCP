@@ -1,7 +1,9 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.15 / Date: 2026-11-19。
+Version: release-ap02-removal-scope-baseline-draft-0.16 / Date: 2026-11-19。
 Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補では、r系列・p系列・pd系列を2026-11-23に、系列s23（SL23・SL17・SL10、段階 `full`）を2026-11-25に承認して動かし、どれも期待どおりで、照会は合格（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15・§16）。S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）は2026-11-24に承認した。S02の撤去の実装と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+
+draft-0.16のレビュー修正：レビュー修正の基準HEADは`c61b822`（修正時のHEADは`c61b822`）。§5の追記が、拒否の後の会計の検査まで撤去の前の候補で見分けることを確かめたと書いていたため、2つの検査に分けて書いた。Status、§1〜§4と、§5のほかの記述は変更していない。
 
 draft-0.15のレビュー修正：レビュー修正の基準HEADは`9587e38`（修正時のHEADは`9587e38`）。§5が、draft-0.14で改めたStatusと食い違っていたため、`773c3bd` での実行の行を改め、「済んだ段階」の表にNDの段階の行を足し、末尾に2026-11-25時点の追記を加えた。2026-11-22の計画の文と表は、当時の記録として残した。Status、§1〜§4は変更していない。
 
@@ -117,6 +119,7 @@ AP02-K04のscopeは、残すownerから作る内部継続だけ。別rootでの�
 | 計画の記述 | その後 |
 |---|---|
 | SL19の検査器とNDの変異の10行（ED03の「足りない検査」） | 実装し、NDの段階の候補 `773c3bd` でSL19の合格と10行の検出を確かめた（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§11） |
-| S02の辺の不在を見る検査、拒否の後の同じsessionの会計を見る検査（ED01・ED04・ED05・ED07の「足りない検査」） | 新しいslot SL23と、SL17の拡張、変異の行MT57〜MT68として2026-11-24に設計を承認し、実装した。撤去の前の `773c3bd` で見分けることを確かめたが、撤去した候補での合格と、変異の12行の検出は確かめていない（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
+| S02の辺の不在を見る検査（ED01・ED05・ED07の「足りない検査」） | 新しいslot SL23と変異の行MT57〜MT65・MT67として2026-11-24に設計を承認し、実装した。撤去の前の `773c3bd` で、S02の旧い部品を10の理由で見分けることを確かめたが、撤去した候補での合格と、変異の行の検出は確かめていない（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
+| 拒否の後の同じsessionの会計を見る検査（ED04の「足りない検査」） | SL17の拡張と変異の行MT66・MT68として2026-11-24に設計を承認し、実装した。撤去の前の `773c3bd` では、会計が正常に動いて通ることだけを確かめた。壊れた会計を見分ける力は、合成stubの自己試験だけで、MT66・MT68はまだ動かしていない（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
 | S02の段階の撤去の範囲 | 2026-11-24に、S02とS07の残り（`#compositionKey`・`#compositionSource`・`#compositionRevoke`）を一緒に撤去し、段階 `full` の候補にする案Bを承認した。撤去の一覧は固めておらず、実装は未承認 |
 | AP05の候補検証「SL01〜SL22を1つの系列」 | SL23がSL22の前に加わる（SL22は系列の末尾のまま。[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
