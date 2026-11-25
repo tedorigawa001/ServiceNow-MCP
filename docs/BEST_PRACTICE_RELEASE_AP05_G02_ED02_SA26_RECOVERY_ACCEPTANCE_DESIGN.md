@@ -1,8 +1,10 @@
 # AP05 G02：ED02／SA-26の回復先行案・受入条件
 
-Version: release-ap05-g02-ed02-sa26-recovery-acceptance-draft-0.3 / Date: 2026-11-20。
+Version: release-ap05-g02-ed02-sa26-recovery-acceptance-draft-0.4 / Date: 2026-11-20。
 
 Status: **設計のみ。ED02の処遇は非提供案で承認済み（2026-11-21）で、本書の回復先行案は選択されていない。通常経路との分離の説明・責務先・外部説明・将来の回復条件は未記入で、処遇の確定は個別再審査まで行わない。回復は未確認、G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a869830` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.4のレビュー修正：レビュー修正の基準HEADは`ef3906b`（修正時のHEADは`ef3906b`）。末尾の追記が、後の承認で受入れの条件が変わったように読めた（承認されたのは事前実行で動かすことまで）ため、2026-11-25のユーザーの承認により、追記の文を改めた。受入れの条件の本文（§1〜§4）は変更していない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`dcaf4c3`（修正時のHEADは`dcaf4c3`）。2026-11-25、ユーザーの承認により、PΔの「変異artifactは実行しない」が後の承認で変わったことを、末尾に追記した。受入れの条件の本文（§1〜§4）は変更していない。
 
@@ -51,4 +53,4 @@ P+とP0は、同じ候補の空buildから得た単一tarball由来の未変更�
 - **同一性・終了・責務を固定する。** HとPの由来を分離し、Pのcommit／tree・digest・検査器／入力・実解決先は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)に、slot／attempt別の終了四軸・未確認時の保全責務は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)に結ぶ。SA slot／wrapper ownerがHと旧境界、session／lifecycle ownerが通常K、配布審査側がS01／06の到達辺とC06を担う。人の担当・期限は未割当。記録は判定ID・相対位置・理由・残存責務に限り、friend参照や認証情報を出さない。観測のための新friend・shimは作らない。
 - **不明を合格にしない。** 通常経路とSA専用辺の分離、同候補のpin、必要なH／Pの証拠、前slotの終了、cleanup予約または各承認が不足すれば、Unknownを保持して起動0。試行後の未確認は新規slotを止め、最初の理由と未確認責務を承認済みの保持枠へ渡す設計に限る。ED02の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点はED02が非提供案で承認済み（分離は未確認、保証低下の受容は未承認）、G02未充足、SL01から起動0。**
 
-追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件は、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）により、通信のない隔離コンテナの中で、SL18の行は変異したsessionのmoduleのload（関数は呼ばない）を含む形に変わっている。事前実行として動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。ED02の非提供案の確定（同§7）の条件である、変異の行の検出にも、この形が当たる。
+追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件について、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§10）により、**事前実行では**、通信のない隔離コンテナの中で、この条件と違う形（SL18の行は変異したsessionのmoduleのload（関数は呼ばない））で動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。受入れの条件と、AP05候補検証での扱いを変える承認ではない（AP05候補検証での扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「変異したartifactの実行とAP05の条件」）。ED02の非提供案の確定（同§7）の条件である、変異の行の検出も、この形で見たもの。
