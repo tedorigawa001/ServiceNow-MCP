@@ -1,8 +1,10 @@
 # AP05 G02：ED07／CR04の回復先行案・受入条件
 
-Version: release-ap05-g02-ed07-cr04-recovery-acceptance-draft-0.4 / Date: 2026-11-20。
+Version: release-ap05-g02-ed07-cr04-recovery-acceptance-draft-0.5 / Date: 2026-11-20。
 
 Status: **設計のみ。ED07の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `06dd76a` は現行文書・source／旧testの読取り用で、製品候補ではない。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`a396dfb`（修正時のHEADは`a396dfb`）。末尾の追記で、MT45の変異はmapの欠落でコードは変わらないため、書き分けた。受入れの条件の本文（§1〜§4）は変更していない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`ef3906b`（修正時のHEADは`ef3906b`）。末尾の追記が、後の承認で受入れの条件が変わったように読めた（承認されたのは事前実行で動かすことまで）ため、2026-11-25のユーザーの承認により、追記の文を改めた。受入れの条件の本文（§1〜§4）は変更していない。
 
@@ -57,4 +59,4 @@ P+とP0は同じ候補の空build・単一tarball由来の、未変更の隔離�
 - 同source／sessionの観測・receipt ownerは元の拒否と通常観測の境界、session／lifecycle ownerは同Permit・通常停止／回収、配布審査側は旧辺と出力層、旧試験担当はHの証拠を引き受ける。人の担当・期限は未割当。由来・実解決先・段階別pinは[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、slot／attempt別の終了四軸・未確認時の保全は[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)へ結ぶ。記録は判定ID・到達位置・理由・責務参照に限り、clock／Permit／receiptの実体、認証情報や本文は出さない。
 - 通常観測と旧hook、共有writer／解放責務が分離できない、候補pin・前slot終端・cleanup予約・承認が欠ける場合はUnknownとして起動0。試行後の未確認は新規slotを止め、一次理由と未解決責務を承認済みの上位枠へ渡す設計に限る。ED07の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点ではED07の回復は未確認（回復先行案の承認のみ）、G02未充足、SL01から起動0。**
 
-追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件について、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§6〜§8・§12・§13）により、**事前実行では**、通信のない隔離コンテナの中で、この条件と違う形（SL23の行は変異したmoduleのload（関数は呼ばない）、SL12・SL17の行とSL11のMT45は変異したコードの実行）で動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。受入れの条件と、AP05候補検証での扱いを変える承認ではない（AP05候補検証での扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「変異したartifactの実行とAP05の条件」）。
+追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件について、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§6〜§8・§12・§13）により、**事前実行では**、通信のない隔離コンテナの中で、この条件と違う形（SL23の行は変異したmoduleのload（関数は呼ばない）、SL12・SL17の行は変異したコードの実行、SL11のMT45は変異した複製の値moduleの実行。MT45の変異は宣言のmapの欠落で、コードは変わらない）で動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。受入れの条件と、AP05候補検証での扱いを変える承認ではない（AP05候補検証での扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「変異したartifactの実行とAP05の条件」）。
