@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.16 / Date: 2026-11-20。
-Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は未確認。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.17 / Date: 2026-11-20。
+Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は2026-11-25に段階 `full` の候補 `9ad7d6d` でsourceを照合済みで、配布層と実行時の一部は追加の系列で確かめる（§8）。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.17の決裁記録：記録時のHEADは`a8aa913`。2026-11-25、ユーザーがED01・04・05・07の行の照合の範囲と、その実行を承認し、その範囲でsourceを照合したため、§8として加え、Statusを改めた。§1〜§7は変更していない（§7の末尾の「G01は、ED01・04・05・07の行が残り」は、当時の記録として残す）。
 
 draft-0.16の決裁記録：記録時のHEADは`359c9e6`。2026-11-23、ユーザーがED03の行の照合の範囲を承認し、その範囲でsourceを照合したため、§7として加え、Statusを改めた。§1〜§6は変更していない（§6の末尾の「ED03は、NDの撤去の段階まで残る」は、当時の記録として残す）。
 
@@ -156,3 +158,49 @@ sourceでは決められない辺は、NDの段階の事前実行の記録を参
 §2の「Hの旧試験を維持」は、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae`、変更なし）に、ND旧root（`src/review/abort-scope-evidence-native-diagnostic.ts`）、旧ND-30（`tests/review/native-session-composition.test.ts` の「keeps the entry out of the runtime class and consumes the fresh-fake friend only once」）、FX03（`tests/review/fixtures/compiled-native-session-composition.mjs`、旧版の `package-http-classification.mjs` から実行）が残っていることを、読むだけで確かめた。
 
 これで、ED03の行は、切る辺が消え、残す辺が残ることをsourceで確かめ、配布層と動的な辺は事前実行の記録で確かめた。旧再取得の拒否を候補の不在と同一視しない（§2）ため、その保証の扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のとおり個別再審査で決める。G01は、ED01・04・05・07の行が残り、未充足のまま。
+
+## 8 S02の段階（段階 `full`、`9ad7d6d`）のED01・04・05・07の行：sourceの静的照合（2026-11-25）
+
+2026-11-25、ユーザーが、ED01・04・05・07の行を段階 `full` の候補でsourceの静的照合により確かめることと、その照合の範囲（C1〜C8、R1〜R7、D1〜D4、H）を承認した。範囲は、§2の4行、[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS02・S04・S07とK01〜K04、撤去の一覧（同§6のA1〜A10・B1〜B6・D1〜D4）、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の表の点（f・i・mなど）の定義から決めた。候補のsourceの一部と `773c3bd` との差分は、撤去と検査の設計のときに読んでいたため、結果を見る前に決めたものではない。知っている結果で項目を選ばないように、定義から決めた。
+
+対象は候補用branch `candidate/s02-ap02-stage-full` の `9ad7d6d46d2f682a43f0a4a055f8b06007754026`／tree `4d035227bdbb6b7c057393d96ee7584264591221`。S02とS07の残りは撤去の前の `773c3bd` と、ED07のS04の旧時刻は `d70b4c6`（`7ea1102` の親）・`7ea1102` と比べた。数は `src/` の中で、名前を単語として数えた行の数（`#` で始まる名前と `static {` は、文字列として数えた）。候補のworktreeと展開物には触れず、build・検査・試験はしていない。
+
+切る辺（期待は `9ad7d6d` で0）：
+
+| 区分 | 照合した辺 | 結果（`773c3bd` → `9ad7d6d`） |
+|---|---|---|
+| C1（S02） | `claimPrivateCompositionSource`（定義・import・呼出し） | 3 → 0 |
+| C2（S02） | slot `sourceConstructionClaim`、`static {}` での登録 | 3 → 0、`static {` は1 → 0 |
+| C3（S02） | `CompositionSourceConstruction`、sourceのconstructorの第3引数とcreationの分岐、`takeStatus`・`rejectStatus`・`capture` の採用 | `CompositionSourceConstruction` は4 → 0、`takeStatus` は4 → 0、`rejectStatus` は2 → 0。sourceとsessionの2つのファイルの中で、`creation` は9 → 0、`capture` は2 → 0。`src` 全体では `creation` が10行、`capture` が19行残るが、どれもこの2つのファイルの外にある別の用途（toolの説明文、xlsxの解析、abort-scope-evidenceとnative adapterの変数など）で、旧creationの採用ではない |
+| C4（S02） | `StatusAcceptanceDraft`、`statusPermissions` | 3 → 0、3 → 0 |
+| C5（S02） | `observeReleaseUtc`・`acceptReleaseObservation`・`observeUtc`・`acceptObservation`、`#observeRelease` の4つの引数 | 2・2・3・4 → すべて0。`#observeRelease` の引数は4つ → 0 |
+| C6（S07） | `#compositionKey`・`#compositionSource`・`#compositionRevoke` と、`stop`・`check`・`#close`・`#rollbackConstruction`・`#openComposition` の参照 | 4・4・4 → すべて0（どの参照も消えた）。`#openComposition` の `creation` 引数も消えた |
+| C7（S04・S07、ED07） | 旧時刻の型・`#releaseInput*`・`#releaseObservation`・`#releaseComparison*`・`#releaseTimeDiagnostic`・`#clearReleaseComparison`・`#prepareCompositionIO`・`#finishCompositionTime`、sessionからの旧観測・handoffのimport（`d70b4c6` → `7ea1102` → `9ad7d6d`） | どれも `7ea1102` で0になり、`9ad7d6d` でも0（`d70b4c6` では、`ReleaseInputOrigin` 2、`ReleaseInputProjection` 4、`captureReleaseInput` 2、`consumeReleaseInput` 2、`failReleaseInput` 6、`clearReleaseComparison` 7、`prepareCompositionIO` 2、`finishCompositionTime` 2、`PreparedSummary` 3、`#releaseInput` 25、`#releaseObservation` 6、`#releaseComparison` 14、`#releaseTimeDiagnostic` 2。sessionの旧時刻のmoduleと関数の行は7 → 0 → 0） |
+| C8（S02、ED05） | 外部のverifierの口 `claimCompositionSource` | 0 → 0（期待どおり、どちらも0）。sourceのclassのstaticは `releasePortFor` だけ、sessionのclassのstaticは `create` と `prepareNewReviewComposition` だけ |
+
+残す辺：
+
+| 区分 | 照合した辺 | 結果 |
+|---|---|---|
+| R1（K01、ED04） | constructor、`create`、`createBoundedReadSession`、`close`、`chargePayload` → 同じbudgetの書込み | 残る。sessionのconstructor・`chargePayload`・`chargePayloadBytes`・`#adopt` は `773c3bd` と同じ本文。`client.ts`・`review-canonical-budget.ts` は同じblob。`bounded-read.ts` の差分は一覧のA1〜A10だけ |
+| R2（K02、ED01・05・07） | sourceを作る全呼出し、`releasePortFor`、`#requirePermit`、`bindReviewReleaseSource` → `bindSource` | 作る呼出しは3か所（`bounded-source.ts`、`update-set-adapter.ts`、`bounded-read.ts` の `#openComposition`）で、どれも2引数。`Reflect.construct` の呼出しと、sourceのclassの継承はない。`releasePortFor` 3 → 3、`bindReviewReleaseSource` 2 → 2、`bindSource` 14 → 14、`claimStatusBinding` 3 → 3、`bindInitialSource` 3 → 3。`releasePortFor`・`#requirePermit` は同じ本文 |
+| R3（K04、ED01・04・05。表の点i） | `#openComposition` の順序と、渡す参照 | 順序は、sourceの生成 → transport claim → `bindInitialSource` → `claimStatusBinding` → `takeBootstrapAccounting` → `connectAccounting` → `bindSource` で残る。`bindInitialSource` と `claimStatusBinding` には、同じhandle（`claim.value`）・`this.#snapshot`・`this.#runLease`・同じ変数の `source` を渡し、`bindSource` には、同じ `this`・`#snapshot`・`#budget`・`#runLease`・`#runOwner` と、同じ `source` を渡す。差分は、A6の引数とsourceの生成の行だけ。受ける側の `review-evidence-lifecycle.ts` は同じblob。`#prepareComposition`・`#checkComposition` は同じ本文 |
+| R4（K02の判定、ED07。表の点f） | `#observeRelease`・`#completeRelease` の分岐 | `#observeRelease` の差分は、C5の引数、`readRows()` を `this.#readReleaseRows()` に、`guard()` を `this.#session.assertActive()` に書いたこと（D1。どちらも、それまでの既定値）、`observedAt??` を除いたこと（B6）だけで、ほかの分岐は同じ。`#completeRelease`・`#readReleaseRows`・`#projectReleaseRows`・`resolveRelease` は同じ本文。判定に使う `result-schema-v2.ts`・`target-selection.ts`・`review-release-config.ts`・`source-values.ts`・`release-family.ts` は同じblob |
+| R5（K03、ED07。表の点m） | `run`・`guarded`・期限のtimer・`stop`・`check`・`#close`・`#rollbackConstruction`、constructorの失敗時の経路 | `run`・`guarded`・constructor（期限のtimerと失敗時の経路を含む）は同じ本文。`stop`・`check`・`#close`・`#rollbackConstruction` の差分は、A7〜A10の1行ずつだけ（`stop` の `#compositionRevoke?.()`、`check` の先頭の `#compositionKey` の分岐、`#close` の `source_transport` の行、`#rollbackConstruction` の `release('source_transport', …)` の引数と3つのfieldの消去）。解放の順番（`source_transport` → `registered_owner` → `core` → `abort_listener` → `deadline_timer` → `phase_timer` → `phase_controller` → `controller` → `admission` → `snapshot`）は残り、`source_transport` は `undefined` で呼ぶ行が残る（D3） |
+| R6（C07-B） | constructorの先頭の判定 | constructorの本文の最初の文で、`#session`・`input` の代入より前。見るのは引数の個数と、第3引数が `undefined` かどうかだけで、余剰引数の中身に触れない。classのfieldの初期化は、この判定より前に走る（受入れの条件でも、初期化・割当て0は求めていない） |
+| R7（S04） | 純粋な値module6つと `update-set-adapter` | `release-comparison-receipt`・`release-comparison`・`release-family`・`release-observation`・`release-time-handoff`・`release-time-owner`（と `construction-state`）、`update-set-adapter.ts` は、`d70b4c6`・`773c3bd`・`9ad7d6d` で同じblob |
+
+表の点mは、途中のrollbackの経路をS02の撤去が変えたかどうかだけを見た。動かして確かめたものではなく、部分的のまま。
+
+sourceでは決められない辺は、記録を参照した。
+
+| 区分 | 辺 | 参照した記録 |
+|---|---|---|
+| D1 | 残るmoduleの正常なload、named・namespace、S02の辺、動的な辺 | `9ad7d6d` のp1でSL16〜SL21・SL23が段階 `full` で合格、pd1で群 `sa`・`nd`・`s02` の37行を検出（どちらも照会は合格、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§17） |
+| D2 | 旧時刻の配布層（JS・宣言・map） | p1のSL20が合格、pd2でMT33〜MT43を検出（照会は合格、同上） |
+| D3 | tarballと展開物 | r1（SL02〜SL04。照会は合格、同上） |
+| D4 | classの口、行き先の分からない動的import、すべてのmap（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の表の点j・k・h） | **未実施**。追加の系列のSL23で確かめる（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§13） |
+
+Hは、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae`、HEADは `32a24ae1947383d89577a18dac77c49ff55b24b8`、変更なし）に、4件の旧試験（`source-status-binding.test.ts`・`private-composition-ack.test.ts` の2件・`release-comparison-receipt-session.test.ts`）と、旧い部品（`bounded-read.ts`・`bounded-source.ts` の `claimPrivateCompositionSource`）が残り、`32a24ae` と同じ内容であることを、読むだけで確かめた。旧試験のファイルは、mainでも `32a24ae` と同じ内容。
+
+期待と違う点はなかった。これで、ED01・04・05・07の行は、切る辺が消え、残す辺が残ることをsourceで確かめた。配布層と実行時では、次が残る：ED01・ED05（と、mapについてED07）はD4、ED04は実JSでの引数の転送と拒否の前後の会計、ED01・05・07はcallbackの未呼出し、ED07は通常の判定と期限の停止の追加の検査。どれも追加の系列（SL12・SL17・SL23、[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§13）で確かめる。旧claimが `false` を返す保証を候補の不在と同一視しない（§2）ため、ED01とED04のその扱いは個別再審査で決める。外部利用はUnknownのまま。G01は未充足のまま。
