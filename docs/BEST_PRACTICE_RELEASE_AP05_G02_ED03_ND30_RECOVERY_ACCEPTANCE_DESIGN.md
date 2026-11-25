@@ -1,8 +1,10 @@
 # AP05 G02：ED03／ND-30の回復先行案・受入条件
 
-Version: release-ap05-g02-ed03-nd30-recovery-acceptance-draft-0.4 / Date: 2026-11-20。
+Version: release-ap05-g02-ed03-nd30-recovery-acceptance-draft-0.5 / Date: 2026-11-20。
 
 Status: **設計のみ。ED03の処遇は本書の回復先行案で承認した（2026-11-21）が、2026-11-23に非提供案へ変更した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。本書の受入れの条件は、項目1の対応表（同§6）の根拠として残す。Hは固定版の経路で保持する。2026-11-24の個別再審査で、段階 `full` の候補での再確認を条件に、非提供案を確定した（同§7）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `01fb5f7` は現行文書・source／旧testの読取り用で、製品候補ではない。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`dcaf4c3`（修正時のHEADは`dcaf4c3`）。2026-11-25、ユーザーの承認により、PΔの「変異artifactは実行しない」が後の承認で変わったことを、末尾に追記した。受入れの条件の本文（§1〜§4）は変更していない。
 
 draft-0.4の決裁記録：記録時のHEADは`7a660f7`。2026-11-24、ED03の個別再審査で非提供案を条件付きで確定したため、Statusを改めた。§1〜§4は変更していない。
 
@@ -53,3 +55,5 @@ P+とP0は同じ候補の空build・単一tarball由来の未変更の隔離展�
 - **H・P+・P0・PΔを別判定にする。** Hは元のclass own名不在と同slot再取得の同期拒否、P+は通常経路、P0は候補からの不在、PΔは指定混入の検出。旧slot自体が候補にないことは、同slotの二度目を実際に呼んだ拒否の回復ではない。Hを保持し、同じ停止位置の保証が必要な場合は回復先を示すまで保留する。共有診断・resource所有・無bridgeをED03の非提供判断に含めない。
 - **由来・役割・終端を記録する。** 旧ND slot／driver／wrapper ownerはHの元条件と旧専用辺、session／lifecycle ownerは通常K、B-03側は共有診断／resource責務、配布審査側はS01／06とC06の判定を担う。人の担当・期限は未割当。[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)の段階別pinと[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)の終了四軸・未確認時の保全に結び、対象／参照先・出力層・固定理由・残存責務だけを保持する案。friend、driver、scope、認証情報の実体は記録に出さない。
 - **不足はUnknownで止める。** 通常の正対照、ND専用辺と共有責務の分離、候補pin、前slotの終端・cleanup予約、各承認が不足すれば起動0。試行後の不一致・終了未確認は新規slotを止め、先行理由と未解決責務を承認済みの上位枠へ渡す設計に限る。ED03の処遇・保証低下、AP02実装／friend撤去、候補検証、旧試験切替、公開は別承認。**現時点はED03の回復は未確認（回復先行案の承認のみ）、G02未充足、SL01から起動0。**（2026-11-21時点の記述。2026-11-23に処遇を非提供案へ変更した。NDの段階の事前実行と、受入れの条件との対応は個別承認票§6）
+
+追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件は、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§11）により、通信のない隔離コンテナの中で、SL19の行は変異したsessionのmoduleのload（関数は呼ばない）を含む形に変わっている。事前実行として動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。ED03の非提供案の確定（同§7）の条件である、変異の行の検出にも、この形が当たる。

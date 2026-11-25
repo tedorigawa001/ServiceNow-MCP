@@ -1,8 +1,10 @@
 # AP05 G02：ED06／ACK-36の回復先行案・受入条件
 
-Version: release-ap05-g02-ed06-ack36-recovery-acceptance-draft-0.7 / Date: 2026-11-20。
+Version: release-ap05-g02-ed06-ack36-recovery-acceptance-draft-0.8 / Date: 2026-11-20。
 
 Status: **設計のみ。ED06の処遇は2026-11-21に本書の回復先行案で承認されたが、候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、2026-11-22に非提供案へ変更された。本書の3対照のうち、Hと正対照は非提供の審査の補助の証拠として使う。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `99066f7` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.8のレビュー修正：レビュー修正の基準HEADは`dcaf4c3`（修正時のHEADは`dcaf4c3`）。2026-11-25、ユーザーの承認により、負対照についての「変異artifactを実行する経路は許可しない」と、後に承認されたPΔの行の実行との関係を書き添える文を、末尾に追記した。受入れの条件の本文（§1〜§4）は変更していない。
 
 draft-0.7の決裁記録：記録時のHEADは`0b584df`。2026-11-22、ユーザーがED06の処遇を回復先行案から非提供案へ変更することを承認した。候補で負対照（登録結合だけの欠失）を作る適格な方式が見つからず、[対照がない場合の処遇審査](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)の案③（個別の非提供）を選んだ。Statusと§4末尾を更新した。3対照・固定境界・受渡し欄は変更していない。
 
@@ -55,3 +57,5 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`41c897a`（�
 本書の後の検討は、[未変更候補の実bind・登録結合欠失の観測契約](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_UNCHANGED_CANDIDATE_BIND_OBSERVATION_DESIGN.md)→[登録結合欠失の既存境界・観測非介在の静的照合](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_BIND_BOUNDARY_STATIC_REVIEW_DESIGN.md)→[欠失対照が見つからない場合の処遇審査条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NO_CONTROL_DISPOSITION_REVIEW_DESIGN.md)→[非提供審査前の経路分離・旧Promise影響の静的照合](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_NON_PROVISION_BOUNDARY_REVIEW_DESIGN.md)→[旧Promise利用影響の確認範囲・外部説明案](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_PROMISE_IMPACT_NOTICE_DESIGN.md)→[外部利用影響の限定確認・個別承認票案](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_LIMITED_REVIEW_APPROVAL_DESIGN.md)→[資料候補・閲覧前確認条件](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_MATERIAL_PRECHECK_DESIGN.md)→[閲覧承認前の不足証拠・確認順序](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_EXTERNAL_USAGE_PREAPPROVAL_EVIDENCE_CHECKLIST.md)の順に続き、段階1〜4の様式は最後の手順案から参照する。いずれも設計・様式案で、ED06の処遇の選択、回復の認定、閲覧・外部利用の承認ではなく、本節の停止条件を変更しない。
 
 その後の検討は二つの入口から参照できる。[個別処遇の着手レビュー](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_DISPOSITION_READINESS_REVIEW.md)からは閲覧承認前の引継ぎへ、[旧PK01の隔離再現・実行前承認票案](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_LEGACY_PK01_ISOLATED_REPRO_APPROVAL.md)からは、その前段の合成・Docker隔離の対照結果、旧compiled保持、AP02 patch審査の引継ぎ、代替受入案と複合証拠の個別審査、候補の差分・範囲・経路、外部資料に依存しない証拠取得案、開発用の正対照・owner登録対照、通常境界の再審査、リリース前進・承認引継ぎへたどれる。いずれも処遇の選択、回復の認定、候補の起動や公開の承認ではなく、本節の停止条件を変更しない。
+
+追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：「変異artifactを実行する経路…は許可しない」は、登録結合の欠失の負対照を作る方式についての条件で、その負対照は作っていない（処遇は非提供案に変更した）。一方、ED06の非提供案の確定（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§7）の条件である変異の行のうち、MT11とMT46は、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§8）により、通信のない隔離コンテナの中で変異したコードを動かす形で、事前実行として動かした（MT32は対象のmoduleを欠落させる変異で、検査はsessionを動かさずに終わる）。これは検査器の感度を見るPΔで、負対照ではない。
