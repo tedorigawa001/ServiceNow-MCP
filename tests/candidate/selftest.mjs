@@ -7,7 +7,9 @@
 //  - SL23 is registered in run.mjs.
 //  - SL17 at stage full on a stub package: the result does not depend on when `run()` settles (a stub whose
 //    `run()` rejects at once when the session stops), a silent charge is still found, and a check body that
-//    fails or never finishes still gives a verdict. Each C07-B argument judgement is also found on its own.
+//    fails or never finishes still gives a verdict. Each C07-B argument judgement is also found on its own, and so
+//    are the ED01/ED04/ED05/ED07 judgements (old creation objects and scalars, by `new` and forwarded; reads;
+//    callbacks; C/G/P; readable state). `new` and forwarding are told apart by position, not by the constructor.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -167,11 +169,14 @@ export class BoundedReadSession {
   }
   run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }); }
   stop(code) { this.stopped = code; this.abort(fail(code)); }
-  stats() { return { payload_bytes: this.bytes }; }
+  stats() { return { requests: 0, received_bytes: 0, payload_bytes: this.bytes }; }
+  reviewRunStatus() { return { state: this.stopped ? 'stopped' : 'running', budget: { remaining_ms: Math.random() } }; }
+  constructionStatus() { return { state: this.construction ?? 'ready' }; }
   chargePayload(text) { if (this.stopped) throw fail(this.stopped); this.bytes += text.length; }
 }
 `;
-const sl17Source = (onReject, before = '') => `export const parseBoundedSourceInput = input => input;
+const sl17Source = (onReject, before = '') => `import { types } from 'node:util';
+export const parseBoundedSourceInput = input => input;
 export class BoundedUpdateSetSource {
   constructor(session, input) {
     ${before}
@@ -189,21 +194,59 @@ const sl17Session = (from, to) => {
 const STOPPED_STATS = sl17Session('stats() {', 'stats() { if (this.stopped) throw fail(this.stopped);');
 // `run()` fulfils at the stop, so only the unfinished body can give `normal_session_failed`.
 const RUN_FULFILS = sl17Session('this.abort = rej;', 'this.abort = () => res();');
+const OBJ = "typeof arguments[2] === 'object' && arguments[2] !== null";
+const STOPPED = ['normal_session_failed', 'post_rejection_accounting_lost', 'rejection_state_changed'];
+const EXTRA = ['source_extra_argument_accepted'], READ = ['source_creation_read'];
+const INVALID = "throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });";
+// The nth call with a third value (1 = `new`, 2 = `Reflect.construct`): `new` and forwarding look the same to a
+// constructor, so each input is broken by its position.
+const nth = (value, n) => `if (arguments.length === 3 && arguments[2] === ${value} && (BoundedUpdateSetSource.seen = (BoundedUpdateSetSource.seen ?? 0) + 1) === ${n})`;
+const acceptKey = cond => `if (${OBJ} && !types.isProxy(arguments[2]) && 'value' in (Object.getOwnPropertyDescriptor(arguments[2], 'key') ?? {}) && ${cond}) return;`;
 const sl17Cases = [
   ['clean', '', []],
-  ['stop at the first rejection', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
-  ['stop at the fourth argument', "if (arguments.length > 3) session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost']],
+  ['stop at the first rejection', "session.stop('closed');", STOPPED],
+  ['stop at the fourth argument', "if (arguments.length > 3) session.stop('closed');", STOPPED],
   ['no-op charge', 'session.chargePayload = () => {};', ['post_rejection_accounting_lost']],
-  ['body fails after the stop', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost'], STOPPED_STATS],
+  ['body fails after the stop', "session.stop('closed');", ['normal_session_failed', 'post_rejection_accounting_lost', 'rejection_accounting_changed', 'rejection_state_changed'], STOPPED_STATS],
   ['body never finishes after the stop', "session.stop('closed'); return { then() {} };",
-    ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], SL17_SESSION, true],
+    ['normal_session_failed', 'post_rejection_accounting_lost', 'rejection_accounting_changed', 'rejection_state_changed', 'source_extra_argument_accepted'], SL17_SESSION, true],
   ['run fulfils but the body never finishes', "session.stop('closed'); return { then() {} };",
-    ['normal_session_failed', 'post_rejection_accounting_lost', 'source_extra_argument_accepted'], RUN_FULFILS, true],
-  ['only an object third argument accepted', 'if (arguments.length === 3 && arguments[2] !== null) return;', ['source_extra_argument_accepted']],
-  ['only a null third argument accepted', 'if (arguments.length === 3 && arguments[2] === null) return;', ['source_extra_argument_accepted']],
-  ['only a fourth argument accepted', 'if (arguments.length > 3) return;', ['source_extra_argument_accepted']],
-  ['explicit undefined rejected', '', ['explicit_undefined_rejected'], SL17_SESSION, false,
-    "if (arguments.length === 3 && arguments[2] === undefined) throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });"],
+    ['normal_session_failed', 'post_rejection_accounting_lost', 'rejection_accounting_changed', 'rejection_state_changed', 'source_extra_argument_accepted'], RUN_FULFILS, true],
+  ['only an object third argument accepted', 'if (arguments.length === 3 && Object.is(typeof arguments[2], "object") && arguments[2] !== null) return;', EXTRA],
+  ['only a null third argument accepted', 'if (arguments.length === 3 && arguments[2] === null) return;', EXTRA],
+  ['only a fourth argument accepted', 'if (arguments.length > 3) return;', EXTRA],
+  ['explicit undefined rejected', '', ['explicit_undefined_rejected'], SL17_SESSION, false, `if (arguments.length === 3 && arguments[2] === undefined) ${INVALID}`],
+  // ED01, ED04, ED05 and ED07.
+  ['explicit undefined rejected only by new', '', ['explicit_undefined_rejected'], SL17_SESSION, false, `${nth('undefined', 1)} ${INVALID}`],
+  ['explicit undefined rejected only when forwarded', '', ['explicit_undefined_rejected'], SL17_SESSION, false, `${nth('undefined', 2)} ${INVALID}`],
+  ...['null', 'false', '0', "''"].flatMap(v => [[`${v} accepted only by new`, `${nth(v, 1)} return;`, EXTRA], [`${v} accepted only when forwarded`, `${nth(v, 2)} return;`, EXTRA]]),
+  ['only the first fourth argument accepted', 'if (arguments.length > 3 && !BoundedUpdateSetSource.four++) return;', EXTRA, SL17_SESSION, false, 'BoundedUpdateSetSource.four ??= 0;'],
+  ['only the second fourth argument accepted', 'if (arguments.length > 3 && BoundedUpdateSetSource.four++) return;', EXTRA, SL17_SESSION, false, 'BoundedUpdateSetSource.four ??= 0;'],
+  ['old creation with an object key accepted', acceptKey("typeof arguments[2].key === 'object' && arguments[2].key !== null"), EXTRA],
+  ['old creation with an undefined key accepted', acceptKey('arguments[2].key === undefined'), EXTRA],
+  ['old creation with a null key accepted', acceptKey('arguments[2].key === null'), EXTRA],
+  ['only an empty object accepted', `if (${OBJ} && !types.isProxy(arguments[2]) && Object.getOwnPropertyNames(arguments[2]).length === 0) return;`, EXTRA],
+  ['rejected with a returned value kept apart from a throw', '', EXTRA, SL17_SESSION, false, `if (arguments.length === 3 && arguments[2] === false) return Object.assign({}, { code: 'invalid_input' });`],
+  ['getter read', `if (${OBJ} && !types.isProxy(arguments[2])) void arguments[2].key;`, READ],
+  ['getter of one callback read', `if (${OBJ} && !types.isProxy(arguments[2])) void arguments[2].acceptReleaseObservation;`, READ],
+  ['Proxy read (get)', `if (types.isProxy(arguments[2])) void arguments[2].key;`, READ],
+  ['Proxy read (has)', `if (types.isProxy(arguments[2])) void ('key' in arguments[2]);`, READ],
+  ['Proxy read (own keys)', `if (types.isProxy(arguments[2])) Reflect.ownKeys(arguments[2]);`, READ],
+  ['Proxy read (descriptor)', `if (types.isProxy(arguments[2])) Object.getOwnPropertyDescriptor(arguments[2], 'key');`, READ],
+  ['Proxy read (prototype)', `if (types.isProxy(arguments[2])) Object.getPrototypeOf(arguments[2]);`, READ],
+  ...['check', 'take', 'takeStatus', 'capture', 'observeReleaseUtc', 'acceptReleaseObservation'].map(n => [`${n} called`,
+    `if (${OBJ} && !types.isProxy(arguments[2])) Object.getOwnPropertyDescriptor(arguments[2], '${n}')?.value?.();`, ['source_callback_invoked']]),
+  ['payload charged by a rejection', "session.chargePayload('m');", ['rejection_accounting_changed']],
+  ['request counted by a rejection', 'session.stats = () => ({ requests: 1, received_bytes: 0, payload_bytes: session.bytes });', ['rejection_accounting_changed']],
+  ['bytes counted by a rejection', 'session.stats = () => ({ requests: 0, received_bytes: 1, payload_bytes: session.bytes });', ['rejection_accounting_changed']],
+  ['a request already counted before the rejections', '', ['rejection_accounting_changed'], sl17Session('requests: 0,', 'requests: 1,')],
+  ['bytes already received before the rejections', '', ['rejection_accounting_changed'], sl17Session('received_bytes: 0,', 'received_bytes: 1,')],
+  ['first charge metered short', '', ['rejection_accounting_changed'], sl17Session('this.bytes += text.length;', 'this.bytes += 1;')],
+  ['payload reset by a rejection', 'session.bytes = 0;', ['rejection_accounting_changed']],
+  ['run status changed by a rejection', "session.reviewRunStatus = () => ({ state: 'stopped' });", ['rejection_state_changed']],
+  ['construction diagnostics changed by a rejection', "session.construction = 'failed';", ['rejection_state_changed']],
+  ['status not readable', '', ['rejection_state_changed'], sl17Session('reviewRunStatus() {', "reviewRunStatus() { throw fail('internal_review_error');")],
+  ['construction diagnostics not readable', '', ['rejection_state_changed'], sl17Session('constructionStatus() {', "constructionStatus() { throw fail('internal_review_error');")],
 ];
 for (const [name, onReject, want, session = SL17_SESSION, unsettled = false, before = ''] of sl17Cases) {
   const root = mkdtempSync(join(tmpdir(), 'candidate-sl17-'));

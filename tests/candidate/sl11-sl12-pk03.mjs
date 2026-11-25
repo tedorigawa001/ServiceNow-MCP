@@ -2,7 +2,11 @@
 // candidate. SL11 ports the pure part of the packaged TB-A/TB-B fixtures and never loads the
 // session; SL12 drives a normal session through parent -> release -> stop -> close.
 // Reason codes follow AP5-MT44..MT48.
+// SL12 also judges, for ED04 and ED07 (approved 2026-11-25), five normal release judgements, a normal two-argument
+// equivalent run for an explicit `undefined` third argument, and the deadline stop (`normalJudgements` below).
+// They are fixed inputs, not every branch of the legacy judgement. Reason codes follow AP5-MT87..MT92, MT98, MT99.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { exists, importFrom, listFiles, read, resolveSpecifier, moduleEdges, probe, result } from './lib.mjs';
 
 const KDIR = 'dist/servicenow/review-kernel';
@@ -71,6 +75,94 @@ export async function sl11(root) {
  */
 export function ownerRevokedAtStop(status, code = 'cancelled') {
   return !!status && !status.error && status.state === 'stopped' && status.primary?.code === code;
+}
+
+const DAY = 86400000;
+/** The documented v1 instance binding, computed here so that the candidate's own function is not trusted. */
+const instanceBinding = (id, origin) => createHash('sha256').update(JSON.stringify(['servicenow-mcp:bp5-binding:v1', id, origin])).digest('hex');
+
+/**
+ * Normal judgements on fixed synthetic answers (one session per input, its own token, always closed by run()).
+ * `mods` are the candidate's own client and source modules.
+ */
+export async function normalJudgements({ ServiceNowClient, BoundedUpdateSetSource, parseBoundedSourceInput }, reasons, checks) {
+  const updateSet = 'a'.repeat(32), origin = 'https://candidate-sl12.invalid';
+  const version = { sys_updated_on: '2026-11-20 00:00:00', sys_mod_count: '0' };
+  const row = { sys_id: 'b'.repeat(32), update_set: updateSet, name: 'Synthetic candidate row', type: 'sys_script', action: 'INSERT_OR_UPDATE', ...version };
+  const json = value => new Response(JSON.stringify({ result: value }), { headers: { 'content-type': 'application/json' } });
+  const configFor = family => family && { instance_id: 'dev', assertion: { family, instance_binding: instanceBinding('dev', origin),
+    asserted_at: new Date(Date.now() - DAY).toISOString(), expires_at: new Date(Date.now() + DAY).toISOString() } };
+  const client = (token, family) => new ServiceNowClient({ instanceUrl: origin, authMode: 'per-user', perUserBearerToken: token,
+    oauth: { clientId: 'unused', clientSecret: 'unused' }, reviewReleaseConfig: configFor(family) });
+  /** parent → release (rows, or a 403) → metadata only with the returned Permit; the observed facts of one run. */
+  const observe = async (token, { rows, family, third = false }) => {
+    const answers = [
+      [`/api/now/table/sys_update_set/${updateSet}`, () => json({ sys_id: updateSet, state: 'in progress', application: 'global', ...version })],
+      ['/api/now/table/sys_cluster_state', () => rows ? json(rows) : new Response('', { status: 403 })],
+      ['/api/now/table/sys_update_xml', () => json([row])],
+    ];
+    let served = 0;
+    const fetch = async (request, init) => {
+      const url = new URL(request instanceof Request ? request.url : request);
+      const next = answers[served++];
+      if (!next || url.origin !== origin || url.pathname !== next[0] || init?.method !== 'GET') throw new Error('unexpected request in SL12');
+      return next[1]();
+    };
+    const session = client(token, family).createBoundedReadSession({ fetch });
+    return session.run(async () => {
+      const parsed = parseBoundedSourceInput({ update_set_sys_id: updateSet });
+      const source = third ? new BoundedUpdateSetSource(session, parsed, undefined) : new BoundedUpdateSetSource(session, parsed);
+      await source.readParent();
+      const from = Date.now();
+      const release = await source.resolveRelease();
+      const to = Date.now();
+      const metadata = Object.hasOwn(release, 'permit') ? await source.listMetadata(release.permit)
+        : await source.listMetadata(undefined).then(() => 'resolved', e => e?.code ?? String(e));
+      return { match: release.release_match, instance: release.instance_release, limitations: [...(release.limitations ?? [])], metadata, served, from, to };
+    });
+  };
+  // With a Permit, `observe` reads metadata with it, so a refusal code also means that there was no usable Permit.
+  const refused = r => { assert.equal(r.metadata, 'release_not_admitted'); assert.equal(r.served, 2); };
+  const admitted = r => { assert.equal(r.served, 3); assert.deepEqual(r.metadata.rows, [row]); };
+  const matched = [{ build_name: 'Australia' }];
+
+  await probe(reasons, checks, 'observed_at', 'normal_observed_at_mismatch', async () => {
+    const r = await observe('CANDIDATE_CHECK_ONLY_F1', { rows: matched });
+    assert.equal(r.match, 'matched'); assert.equal(r.instance.source, 'sys_cluster_state.build_name'); admitted(r);
+    const at = Date.parse(r.instance.observed_at);
+    assert(Number.isFinite(at) && at >= r.from && at <= r.to, 'observed_at is not the time of this observation');
+  });
+  await probe(reasons, checks, 'conflict', 'normal_conflict_judgement_mismatch', async () => {
+    const r = await observe('CANDIDATE_CHECK_ONLY_F2', { rows: matched, family: 'Brazil' });
+    assert.equal(r.match, 'unknown'); assert.equal(r.instance.source, 'conflict');
+    assert(r.limitations.includes('release_evidence_conflict')); refused(r);
+  });
+  await probe(reasons, checks, 'fallback', 'normal_fallback_judgement_mismatch', async () => {
+    const r = await observe('CANDIDATE_CHECK_ONLY_F3', { family: 'Australia' });
+    assert.equal(r.match, 'matched'); assert.equal(r.instance.source, 'operator_config'); assert.equal(r.instance.resolution_status, 'asserted');
+    assert(!Object.hasOwn(r.instance, 'observed_at')); assert(r.limitations.includes('release_not_observed')); admitted(r);
+  });
+  await probe(reasons, checks, 'incomplete', 'normal_incomplete_judgement_mismatch', async () => {
+    const r = await observe('CANDIDATE_CHECK_ONLY_F4', { rows: [...matched, { build_name: '' }] });
+    assert.equal(r.match, 'unknown'); assert.equal(r.instance.source, 'none'); assert.equal(r.instance.reason, 'observation_incomplete'); refused(r);
+  });
+  await probe(reasons, checks, 'mismatched', 'normal_mismatched_judgement_mismatch', async () => {
+    const r = await observe('CANDIDATE_CHECK_ONLY_N', { rows: [{ build_name: 'Brazil' }] });
+    assert.equal(r.match, 'mismatched'); assert(r.limitations.includes('release_mismatch')); refused(r);
+  });
+  await probe(reasons, checks, 'explicit_undefined', 'explicit_undefined_not_normal', async () => {
+    const r = await observe('CANDIDATE_CHECK_ONLY_L', { rows: matched, third: true });
+    assert.equal(r.match, 'matched'); admitted(r);
+  });
+  // The deadline alone (lowered through the normal limits; no stop call) ends a run whose work is still waiting.
+  await probe(reasons, checks, 'deadline_stop', 'normal_deadline_stop_missing', async () => {
+    const session = client('CANDIDATE_CHECK_ONLY_G').createBoundedReadSession({ limits: { deadlineMs: 300 },
+      fetch: async () => { throw new Error('no dispatch in the SL12 deadline control'); } });
+    let workDone = false;
+    const outcome = await session.run(() => new Promise(done => setTimeout(() => { workDone = true; done(); }, 2000)))
+      .then(() => 'resolved', e => e?.code ?? String(e));
+    assert.equal(outcome, 'deadline_exceeded'); assert.equal(workDone, false, 'the run waited for its work');
+  });
 }
 
 export async function sl12(root) {
@@ -155,5 +247,6 @@ export async function sl12(root) {
   await probe(reasons, checks, 'time_stable', 'normal_time_origin_changed', () => {
     assert.equal(session.startedAt, started); assert.equal(session.deadlineMs, deadline); assert.equal(session.releasePolicy, policy);
   });
+  await normalJudgements({ ServiceNowClient, BoundedUpdateSetSource, parseBoundedSourceInput }, reasons, checks);
   return result('SL12', reasons, checks);
 }

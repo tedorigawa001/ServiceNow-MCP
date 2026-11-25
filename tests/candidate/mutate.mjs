@@ -1,12 +1,12 @@
 // AP05 PΔ mutation generator for the stage-A candidate, the SA rows of the next stage, the ND rows of
-// the ND stage and the S02 rows of the stage-full candidate
+// the ND stage, the S02 rows and the ED01/ED04/ED05/ED07 rows of the stage-full candidate
 // (development-only; never shipped).
 // Each AP5-MT row puts exactly one mutation into a fresh copy of the extracted candidate root.
 // A row's target must be found exactly once; otherwise the row is not started (target_missing /
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02]
+//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02|ed]
 //   node tests/candidate/mutate.mjs plan  <root> [group]  (locate the targets, write nothing;
 //                                                          default: the stage-A groups first+runtime)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
@@ -84,6 +84,46 @@ function intoSourceConstructor(text, stmt, where) {
   const at = fn.body.start + 1;
   return text.slice(0, at) + ` ${stmt}` + text.slice(at);
 }
+/** The single class `name` and, inside it, the single node (with its ancestors) that `pick` accepts. */
+function classNode(text, name, pick, where) {
+  const { ast } = moduleEdges(text);
+  const classes = [];
+  const walk = (n, parents, fn) => {
+    if (!n || typeof n.type !== 'string') return;
+    fn(n, parents);
+    const next = [...parents, n];
+    for (const k of Object.keys(n)) {
+      const v = n[k];
+      if (Array.isArray(v)) v.forEach(c => walk(c, next, fn)); else if (v && typeof v === 'object' && typeof v.type === 'string') walk(v, next, fn);
+    }
+  };
+  walk(ast, [], n => { if ((n.type === 'ClassDeclaration' || n.type === 'ClassExpression') && n.id?.name === name) classes.push(n); });
+  if (classes.length !== 1) fail(classes.length ? 'target_not_unique' : 'target_missing', `${where}: ${name} x${classes.length}`);
+  const hits = [];
+  walk(classes[0], [], (n, parents) => { if (pick(n, parents)) hits.push(n); });
+  if (hits.length !== 1) fail(hits.length ? 'target_not_unique' : 'target_missing', `${where}: node x${hits.length}`);
+  return hits[0];
+}
+/** Replace the one node found by `classNode`. */
+function replaceNode(text, name, pick, replacement, where) {
+  const n = classNode(text, name, pick, where);
+  return text.slice(0, n.start) + replacement + text.slice(n.end);
+}
+const prop = n => n?.type === 'MemberExpression' && !n.computed ? (n.property.type === 'PrivateIdentifier' ? `#${n.property.name}` : n.property.name) : undefined;
+const inSource = (pick, replacement) => (t, w) => replaceNode(t, 'BoundedUpdateSetSource', pick, replacement, w);
+/** Insert a class member at the end of the session class. */
+function intoSessionClass(text, member, where) {
+  const { cls } = sessionMember(text, null, where);
+  const at = cls.body.end - 1;
+  return text.slice(0, at) + `    ${member}\n` + text.slice(at);
+}
+const REJECTED = 'arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)';
+const OBJECT_THIRD = "arguments.length === 3 && typeof arguments[2] === 'object' && arguments[2] !== null";
+const callThird = name => (t, w) => intoSourceConstructor(t, `if (${OBJECT_THIRD} && typeof arguments[2].${name} === 'function') arguments[2].${name}();`, w);
+const acceptThird = cond => (t, w) => intoSourceConstructor(t, `if (arguments.length === 3 && ${cond}) return;`, w);
+const acceptKey = cond => (t, w) => intoSourceConstructor(t, `if (${OBJECT_THIRD} && Object.hasOwn(arguments[2], 'key') && ${cond}) return;`, w);
+const raiseStat = name => (t, w) => intoSourceConstructor(t,
+  `if (${REJECTED}) { const read = session.stats.bind(session); session.stats = () => { const s = read(); return { ...s, ${name}: s.${name} + 1 }; }; }`, w);
 /** Append one parameter to the source constructor. */
 function addSourceParameter(text, name, where) {
   const fn = sourceConstructor(text, where);
@@ -206,7 +246,8 @@ const ROWS = [
   // never called, so both modules still load. MT66 and MT68 are runtime rows for SL17. MT66 stops the
   // session at the last rejection SL17 makes (a fourth argument): SL17 runs its constructor checks inside
   // session.run(), which then rejects as well, so `normal_session_failed` is on MT66's allow-list (fixed from
-  // the shape of run(), before any run). MT68 keeps the session running but makes its payload charge a
+  // the shape of run(), before any run), and SL17 compares the readable state across the rejections since the
+  // 'ed' rows were added, so `rejection_state_changed` is on it too (approved 2026-11-25, before any run). MT68 keeps the session running but makes its payload charge a
   // no-op after a rejected third or fourth argument. MT69..MT74 (approved 2026-11-25) break one SL17 judgement
   // each: the C07-B rejections and the accepted explicit undefined at the start of the source constructor
   // (an early `return` accepts the arguments, whatever the candidate's own guard looks like), the rejection
@@ -234,7 +275,7 @@ const ROWS = [
     return t.slice(0, at) + '    #compositionKey;\n' + t.slice(at);
   }], 's02'],
   ['MT66', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
-    intoSourceConstructor(t, "if (arguments.length > 3) session.stop('closed');", w)], 's02', ['normal_session_failed']],
+    intoSourceConstructor(t, "if (arguments.length > 3) session.stop('closed');", w)], 's02', ['normal_session_failed', 'rejection_state_changed']],
   ['MT67', 'SL23', 's02_claim_declaration_present', ['edit', `${SESSION}.d.ts`, (t, w) => beforeMapComment(t,
     'export declare function claimPrivateCompositionSource(): boolean;', w)], 's02'],
   ['MT68', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
@@ -251,6 +292,64 @@ const ROWS = [
     intoSourceConstructor(t, "if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw new TypeError('mutation');", w)], 's02'],
   ['MT74', 'SL17', 'outer_proxy_not_rejected', ['edit', `${SESSION}.js`, (t, w) =>
     inMember(t, isMethod('prepareNewReviewComposition', { isStatic: true }), 'types.isProxy(options)', 'false', w)], 's02'],
+  // Rows for ED01, ED04, ED05 and ED07 (group 'ed', approved 2026-11-25): each breaks one judgement that SL12, SL17
+  // or SL23 gained for them, on the stage-full candidate. The SL17 rows sit at the start of the source constructor.
+  // A row that has to look inside the old creation object to act on it (MT76..MT78, MT84..MT86, MT100..MT102) also
+  // reads the counting getters or the Proxy, so `source_creation_read` is on its allow-list. MT80 stops the session
+  // at an object third argument, so the charge and run() fail as well. MT103 and MT104 raise the value that
+  // `stats()` shows, because the source has no way to raise C or G itself: they show that the check tells the values
+  // apart. MT87..MT92, MT98 and MT99 break one normal judgement each (found by syntax, one place or the row stops).
+  ['MT75', 'SL17', 'source_creation_read', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, `if (${OBJECT_THIRD}) void arguments[2].key;`, w)], 'ed'],
+  ['MT76', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('capture')], 'ed', ['source_creation_read']],
+  ['MT77', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('observeReleaseUtc')], 'ed', ['source_creation_read']],
+  ['MT78', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('acceptReleaseObservation')], 'ed', ['source_creation_read']],
+  ['MT79', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, `if (${REJECTED}) session.chargePayload('m');`, w)], 'ed'],
+  ['MT80', 'SL17', 'rejection_state_changed', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, `if (${OBJECT_THIRD}) session.stop('cancelled');`, w)], 'ed', ['post_rejection_accounting_lost', 'normal_session_failed']],
+  ['MT81', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, acceptThird('arguments[2] === false')], 'ed'],
+  ['MT82', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, acceptThird('arguments[2] === 0')], 'ed'],
+  ['MT83', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, acceptThird("arguments[2] === ''")], 'ed'],
+  ['MT84', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`,
+    acceptKey("typeof arguments[2].key === 'object' && arguments[2].key !== null")], 'ed', ['source_creation_read']],
+  ['MT85', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, acceptKey('arguments[2].key === undefined')], 'ed', ['source_creation_read']],
+  ['MT86', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, acceptKey('arguments[2].key === null')], 'ed', ['source_creation_read']],
+  ['MT87', 'SL12', 'normal_observed_at_mismatch', ['edit', `${SOURCE}.js`, (t, w) => {
+    const n = classNode(t, 'BoundedUpdateSetSource', (n, parents) => n.type === 'Property' && n.key?.name === 'observed_at'
+      && parents.at(-1)?.type === 'ObjectExpression' && parents.at(-1).properties.some(x => x.key?.name === 'raw_buildname'), w);
+    return t.slice(0, n.value.start) + 'new Date(Date.now() - 3600000).toISOString()' + t.slice(n.value.end);
+  }], 'ed'],
+  ['MT88', 'SL12', 'normal_conflict_judgement_mismatch', ['edit', `${SOURCE}.js`, inSource(n => n.type === 'BinaryExpression'
+    && n.operator === '!==' && prop(n.left) === 'family' && prop(n.left.object) === 'assertion', 'false')], 'ed'],
+  ['MT89', 'SL12', 'normal_fallback_judgement_mismatch', ['edit', `${SOURCE}.js`, inSource((n, parents) => n.type === 'UnaryExpression'
+    && n.operator === '!' && prop(n.argument) === 'assertion' && parents.at(-1)?.type === 'IfStatement', 'true')], 'ed'],
+  ['MT90', 'SL12', 'normal_fallback_judgement_mismatch', ['edit', `${SOURCE}.js`, inSource((n, parents) => prop(n) === 'assertion'
+    && parents.at(-1)?.type === 'CallExpression' && prop(parents.at(-1).callee) === '#completeRelease',
+    '{ ...policy.assertion, observed_at: new Date().toISOString() }')], 'ed'],
+  ['MT91', 'SL12', 'normal_incomplete_judgement_mismatch', ['edit', `${SOURCE}.js`, inSource((n, parents) => n.type === 'CallExpression'
+    && prop(n.callee) === 'some' && n.callee.object.type === 'Identifier' && n.callee.object.name === 'rows'
+    && parents.at(-1)?.type === 'IfStatement', 'false')], 'ed'],
+  ['MT92', 'SL12', 'normal_deadline_stop_missing', ['edit', `${SESSION}.js`, (t, w) => replaceNode(t, 'BoundedReadSession',
+    (n, parents) => n.type === 'CallExpression' && prop(n.callee) === 'stop' && n.arguments[0]?.value === 'deadline_exceeded'
+      && parents.at(-1)?.type === 'ArrowFunctionExpression', 'undefined', w)], 'ed'],
+  ['MT93', 'SL23', 's02_js_map_present', ['edit', `${SESSION}.js.map`, (t, w) => embed(t, 'claimPrivateCompositionSource();\n', w)], 'ed'],
+  ['MT94', 'SL23', 's02_declaration_map_present', ['edit', `${SOURCE}.d.ts.map`, (t, w) => embed(t, 'type Mutation = CompositionSourceConstruction;\n', w)], 'ed'],
+  ['MT95', 'SL23', 's02_class_surface_present', ['edit', `${SESSION}.js`, (t, w) =>
+    intoSessionClass(t, 'static claimPrivateCompositionSource() { return false; }', w)], 'ed'],
+  ['MT96', 'SL23', 's02_class_surface_present', ['edit', `${SESSION}.js`, (t, w) =>
+    intoSessionClass(t, 'claimCompositionSource() { return true; }', w)], 'ed'],
+  ['MT97', 'SL23', 'unresolved_dynamic_edge', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
+    'export const mutationLoadUnknown = name => import(name);', w)], 'ed'],
+  ['MT98', 'SL12', 'explicit_undefined_not_normal', ['edit', `${SOURCE}.js`, (t, w) => intoSourceConstructor(t,
+    "if (arguments.length === 3 && arguments[2] === undefined) input = { ...input, update_set_sys_id: 'c'.repeat(32) };", w)], 'ed'],
+  ['MT99', 'SL12', 'normal_mismatched_judgement_mismatch', ['edit', `${SOURCE}.js`, inSource(n => n.type === 'BinaryExpression'
+    && n.operator === '!==' && n.left.name === 'match' && n.right.value === 'matched', "match === 'unknown'")], 'ed'],
+  ['MT100', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('check')], 'ed', ['source_creation_read']],
+  ['MT101', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('take')], 'ed', ['source_creation_read']],
+  ['MT102', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('takeStatus')], 'ed', ['source_creation_read']],
+  ['MT103', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, raiseStat('requests')], 'ed'],
+  ['MT104', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, raiseStat('received_bytes')], 'ed'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -303,8 +402,9 @@ const ROWS = [
  * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA, and 'nd' for the ten SL19
  * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
  * ten SL23 rows and the eight SL17 rows of the stage-full candidate (MT57..MT74), which need a candidate
- * without S02. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before the
- * run. It is empty for every row except MT29 and MT66 (see above).
+ * without S02, and 'ed' for the thirty rows of ED01, ED04, ED05 and ED07 (MT75..MT104, SL12, SL17 and SL23), which
+ * need the same candidate. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before
+ * the run. It is empty for every row except MT29, MT66 and the 'ed' rows named above.
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
 const STAGE_A = new Set(['first', 'runtime']);

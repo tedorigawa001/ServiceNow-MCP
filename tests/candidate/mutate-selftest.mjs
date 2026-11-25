@@ -27,11 +27,16 @@
 // SL17 on a stub package (not the real session); the clean stub must pass.
 // The nine SA rows and the ten ND rows are also judged on the stage-full shape, whose session has no `static {}`
 // block (MT19 and MT20 then add one); the clean stage-full shape must pass SL18 and SL19.
+// The thirty 'ed' rows: the SL17 rows are judged by SL17 on the stub package; the SL23 rows by SL23 on the stage-full
+// shape; the SL12 rows by the normal judgements of SL12 (`normalJudgements`) on a second stub package whose source has
+// the shape of the normal release judgement and whose session has the deadline timer (neither is the real one; the
+// other SL12 judgements need the real session). Each normal judgement and each SL23 addition is also broken by hand.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { rows, applyRow, judge, groupRows } from './mutate.mjs';
 import { listFiles, moduleEdges } from './lib.mjs';
 import { check as sl17 } from './sl17-entry-rejection.mjs';
@@ -40,7 +45,7 @@ import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
 import { sl05 } from './sl05-sl08-pk01.mjs';
 import { check as sl09 } from './sl09-normal-binding.mjs';
-import { sl11 } from './sl11-sl12-pk03.mjs';
+import { sl11, normalJudgements } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { check as sl18 } from './sl18-sa-absence.mjs';
 import { check as sl19 } from './sl19-nd-absence.mjs';
@@ -120,8 +125,8 @@ const changed = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].f
 
 const CHECK = { SL05: sl05, SL09: sl09, SL11: sl11, SL13: sl13, SL16: sl16, SL20: sl20, SL21: sl21 };
 const LOOSE = new Set(['MT45']);
-let failed = 0;
-const report = (ok, line) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${line}`); };
+let failed = 0, count = 0;
+const report = (ok, line) => { count++; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${line}`); };
 
 const base = clean();
 for (const slot of ['SL16', 'SL20', 'SL21']) {
@@ -289,9 +294,10 @@ for (const [name, text] of [
   let unknown;
   try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
   const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 18
+    && groupRows('ed').length === 30
     && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
-  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} unknown=${unknown}`);
+  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} ed=${groupRows('ed').length} unknown=${unknown}`);
 }
 const saRow = rows.find(r => r.id === 'MT29');
 for (const [name, out, want] of [
@@ -448,9 +454,12 @@ export class BoundedReadSession {
             throw new BoundedReadError('invalid_input');
         return { state: 'constructor_bound' };
     }
-    async run(work) { return await work(); }
-    stats() { return { payload_bytes: this.bytes }; }
-    chargePayload(text) { this.bytes += text.length; }
+    run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }); }
+    stats() { return { requests: 0, received_bytes: 0, payload_bytes: this.bytes }; }
+    reviewRunStatus() { return { state: this.stopped ? 'stopped' : 'running', budget: { remaining_ms: Math.random() } }; }
+    constructionStatus() { return { state: 'ready' }; }
+    stop(code) { this.stopped = code; this.abort(new BoundedReadError(code)); }
+    chargePayload(text) { if (this.stopped) throw new BoundedReadError(this.stopped); this.bytes += text.length; }
 }
 `;
 const sl17Stub = () => {
@@ -494,12 +503,12 @@ for (const [id, marker] of [['MT66', "session.stop('closed');"], ['MT68', 'sessi
   try { const out = await sl17(r, { stage: 'full' }); report(out.verdict === 'pass', `SL17 stub clean -> ${out.verdict} ${out.reasons.join(',')}`); }
   finally { rmSync(r, { recursive: true, force: true }); }
 }
-for (const id of ['MT69', 'MT70', 'MT71', 'MT72', 'MT73', 'MT74']) {
+for (const id of ['MT66', 'MT68', 'MT69', 'MT70', 'MT71', 'MT72', 'MT73', 'MT74']) {
   const row = rows.find(r => r.id === id), root = sl17Stub();
   try {
     applyRow(root, id);
     const out = await sl17(root, { stage: 'full' });
-    report(judge(row, out).ok && row.allow.length === 0, `SL17 stub ${id} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}`);
+    report(judge(row, out).ok && row.allow.length === (id === 'MT66' ? 2 : 0), `SL17 stub ${id} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 for (const [name, from, to, code] of [
@@ -520,6 +529,8 @@ for (const [name, from, to, code] of [
 const mt66 = rows.find(r => r.id === 'MT66'), mt68 = rows.find(r => r.id === 'MT68');
 for (const [name, row, out, want] of [
   ['MT66 with the allowed run failure', mt66, { verdict: 'fail', reasons: ['normal_session_failed', 'post_rejection_accounting_lost'] }, true],
+  ['MT66 with both allowed reasons', mt66, { verdict: 'fail', reasons: ['normal_session_failed', 'post_rejection_accounting_lost', 'rejection_state_changed'] }, true],
+  ['MT66 with a changed accounting', mt66, { verdict: 'fail', reasons: ['post_rejection_accounting_lost', 'rejection_accounting_changed'] }, false],
   ['MT66 run failure only', mt66, { verdict: 'fail', reasons: ['normal_session_failed'] }, false],
   ['MT68 with a run failure', mt68, { verdict: 'fail', reasons: ['normal_session_failed', 'post_rejection_accounting_lost'] }, false],
 ]) report(judge(row, out).ok === want, `judge ${name} -> ${judge(row, out).ok}`);
@@ -546,6 +557,243 @@ for (const [name, js, id, code] of [
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2 + 3 + 1 + 6 + 2 + 2 + 19;
-console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
+// 'ed' rows. SL17 on the stub package.
+for (const row of rows.filter(r => r.group === 'ed' && r.slot === 'SL17')) {
+  const root = sl17Stub();
+  try {
+    const before = snapshot(root);
+    applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const out = await sl17(root, { stage: 'full' });
+    report(diff.length === 1 && diff[0] === row.path && judge(row, out).ok,
+      `SL17 stub ${row.id} expect ${row.expect}${row.allow.length ? ` allow ${row.allow}` : ''} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+// SL23 on the stage-full shape.
+for (const row of rows.filter(r => r.group === 'ed' && r.slot === 'SL23')) {
+  const root = cleanD();
+  try {
+    const before = snapshot(root);
+    applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const out = await sl23(root);
+    report(diff.length === 1 && diff[0] === row.path && judge(row, out).ok, `SL23 ${row.id} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+const SRC = 'dist/review/bounded-source', SES = 'dist/servicenow/bounded-read';
+const editIn = (rel, from, to) => r => {
+  const f = join(r, rel), text = readFileSync(f, 'utf8');
+  if (text.split(from).length !== 2) throw new Error(`selftest: expected one ${JSON.stringify(from)}`);
+  writeFileSync(f, text.replace(from, to));
+};
+const mapOf = extra => JSON.stringify({ version: 3, file: 'x.js', sources: ['x.ts'], names: [], mappings: '', ...extra });
+const sl23Extras = [
+  ['static member of the source class', editIn(`${SRC}.js`, '    release() {', '    static claimCompositionSource() { }\n    release() {'), ['s02_class_surface_present']],
+  ['prototype member of the source class', editIn(`${SRC}.js`, '    release() {', '    claimPrivateCompositionSource() { }\n    release() {'), ['s02_class_surface_present']],
+  ['static field of the session class', editIn(`${SES}.js`, '    #stopped = false;', "    #stopped = false;\n    static 'claimCompositionSource' = 1;"), ['s02_class_surface_present']],
+  ['static added to the session class at load', editIn(`${SES}.js`, '\n//# sourceMappingURL', "\nObject.defineProperty(BoundedReadSession, 'claimComposition' + 'Source', { value: () => true });\n//# sourceMappingURL"), ['s02_class_surface_present']],
+  ['prototype member added to the session class at load', editIn(`${SES}.js`, '\n//# sourceMappingURL', "\nObject.defineProperty(BoundedReadSession.prototype, 'claimPrivate' + 'CompositionSource', { value: () => true });\n//# sourceMappingURL"), ['s02_class_surface_present']],
+  ['static added to the source class at load', editIn(`${SRC}.js`, '\n//# sourceMappingURL', "\nObject.defineProperty(BoundedUpdateSetSource, 'claimComposition' + 'Source', { value: () => true });\n//# sourceMappingURL"), ['s02_class_surface_present']],
+  ['instance field of the session class', editIn(`${SES}.js`, '    #stopped = false;', '    #stopped = false;\n    claimCompositionSource = 1;'), ['s02_class_surface_present']],
+  ['instance field of the source class', editIn(`${SRC}.js`, '    release() {', '    claimPrivateCompositionSource = 1;\n    release() {'), ['s02_class_surface_present']],
+  ['other static member (kept)', editIn(`${SRC}.js`, '    release() {', '    static releasePortFor() { }\n    release() {'), []],
+  ['unknown dynamic import in another module', r => writeFileSync(join(r, 'dist/review/other.js'), 'export const load = n => import(n);\n'), ['unresolved_dynamic_edge']],
+  ['resolved dynamic import (kept)', r => writeFileSync(join(r, 'dist/review/other.js'), "export const load = () => import('./review-worker.js');\n"), []],
+  ['name in a map of another module', r => writeFileSync(join(r, 'dist/review/other.js.map'), mapOf({ names: ['sourceConstructionClaim'] })), ['s02_js_map_present']],
+  ['field name embedded in another map', r => writeFileSync(join(r, 'dist/review/other.js.map'), mapOf({ sourcesContent: ['this.#compositionRevoke?.();'] })), ['s02_js_map_present']],
+  ['name in the sources of a declaration map', r => writeFileSync(join(r, 'dist/review/other.d.ts.map'), mapOf({ sources: ['StatusAcceptanceDraft.ts'] })), ['s02_declaration_map_present']],
+  ['callback embedded in a declaration map', r => writeFileSync(join(r, 'dist/review/other.d.ts.map'), mapOf({ sourcesContent: ['acceptReleaseObservation(): void'] })), ['s02_declaration_map_present']],
+  ['longer name in a map (kept)', r => writeFileSync(join(r, 'dist/review/other.js.map'), mapOf({ names: ['compositionKeyed', 'checkComposition', 'preStatusAcceptanceDraft'] })), []],
+];
+for (const [name, edit, want] of sl23Extras) {
+  const r = cleanD();
+  try {
+    edit(r);
+    const out = await sl23(r);
+    report(out.verdict === (want.length ? 'fail' : 'pass') && JSON.stringify(out.reasons) === JSON.stringify(want), `SL23 ${name} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(r, { recursive: true, force: true }); }
+}
+// SL12's normal judgements on a stub package: a source with the shape of the candidate's normal release judgement and
+// a session with a budgetless `get`, a pinned policy, a deadline timer and the normal binding hook.
+const SL12_SESSION_JS = `export class BoundedReadError extends Error {
+    constructor(code) { super(code); this.code = code; }
+}
+export class BoundedReadSession {
+    constructor(config, options = {}) {
+        this.fetcher = options.fetch;
+        this.origin = config.instanceUrl;
+        this.started = performance.now();
+        this.deadlineMs = options.limits?.deadlineMs ?? 60000;
+        const release = config.reviewReleaseConfig;
+        this.releasePolicy = { assertion: release && { source: 'operator_config', resolution_status: 'asserted', family: release.assertion.family } };
+        this.failed = new Promise((_, reject) => { this.abort = reject; });
+        this.failed.catch(() => undefined);
+        this.timer = setTimeout(() => this.stop('deadline_exceeded'), this.deadlineMs);
+    }
+    stop(code) { this.stopCode ??= code; this.abort(new BoundedReadError(this.stopCode)); }
+    check() {
+        if (performance.now() - this.started >= this.deadlineMs)
+            this.stop('deadline_exceeded');
+        if (this.stopCode)
+            throw new BoundedReadError(this.stopCode);
+    }
+    assertActive() { this.check(); }
+    async run(work) {
+        try {
+            const value = await Promise.race([Promise.resolve().then(work), this.failed]);
+            this.check();
+            return value;
+        }
+        finally { clearTimeout(this.timer); }
+    }
+    async get(path) {
+        const response = await this.fetcher(this.origin + path, { method: 'GET' });
+        if (response.status === 403)
+            throw new BoundedReadError('access_denied');
+        return response.json();
+    }
+    bindReviewReleaseSource() { }
+}
+//# sourceMappingURL=bounded-read.js.map`;
+const SL12_SOURCE_JS = `import { BoundedReadError } from '../servicenow/bounded-read.js';
+export class BoundedUpdateSetSource {
+    #session;
+    #permit;
+    constructor(session, input) {
+        if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined))
+            throw new BoundedReadError('invalid_input');
+        this.#session = session;
+        this.input = input;
+    }
+    async readParent() {
+        this.parent = (await this.#session.get('/api/now/table/sys_update_set/' + this.input.update_set_sys_id)).result;
+        return this.parent;
+    }
+    async #observeRelease() {
+        const unknown = (reason) => Object.freeze({ release_match: 'unknown', instance_release: { source: 'none', reason }, limitations: Object.freeze([reason, 'release_unknown']) });
+        const policy = this.#session.releasePolicy;
+        const fallback = () => {
+            if (policy.issue)
+                return unknown(policy.issue);
+            if (!policy.assertion)
+                return unknown('observation_unavailable');
+            return this.#completeRelease(policy.assertion, ['release_operator_asserted', 'release_not_observed']);
+        };
+        let rows;
+        try {
+            rows = (await this.#session.get('/api/now/table/sys_cluster_state')).result;
+        }
+        catch (error) {
+            if (error.code === 'access_denied')
+                return fallback();
+            throw error;
+        }
+        if (!rows.length || rows.every(row => !row.build_name?.trim()))
+            return fallback();
+        if (rows.some(row => !row.build_name?.trim()))
+            return unknown('observation_incomplete');
+        const families = [...new Set(rows.map(row => ['Australia', 'Brazil'].find(f => f === row.build_name)))];
+        if (families.some(f => f === undefined))
+            return unknown('observation_inconsistent');
+        if (policy.assertion && policy.assertion.family !== families[0])
+            return Object.freeze({ release_match: 'unknown', instance_release: { source: 'conflict', observed_at: new Date().toISOString() },
+                limitations: Object.freeze(['release_evidence_conflict', 'release_unknown']) });
+        const evidence = { source: 'sys_cluster_state.build_name', family: families[0], raw_buildname: rows[0].build_name.trim(), observed_at: new Date().toISOString() };
+        return this.#completeRelease(evidence, ['release_visible_nodes_only']);
+    }
+    resolveRelease() { return this.#observeRelease(); }
+    #completeRelease(evidence, limitations) {
+        const match = evidence.family === 'Australia' ? 'matched' : 'mismatched';
+        if (match !== 'matched')
+            return Object.freeze({ release_match: match, instance_release: evidence, limitations: Object.freeze([...limitations, match === 'unknown' ? 'release_unknown' : 'release_mismatch']) });
+        this.#permit = Object.freeze(Object.create(null));
+        this.#session.bindReviewReleaseSource(this, this.#permit);
+        return Object.freeze({ release_match: 'matched', instance_release: evidence, limitations: Object.freeze(limitations), permit: this.#permit });
+    }
+    async listMetadata(permit) {
+        if (!this.#permit || permit !== this.#permit)
+            throw new BoundedReadError('release_not_admitted');
+        return { rows: (await this.#session.get('/api/now/table/sys_update_xml')).result };
+    }
+}
+export function parseBoundedSourceInput(raw) { return raw; }
+//# sourceMappingURL=bounded-source.js.map`;
+const sl12Stub = () => {
+  const root = withSource(clean(), SL12_SOURCE_JS, SOURCE_D_DTS, SL12_SESSION_JS);
+  writeFileSync(join(root, 'dist/servicenow/client.js'), "import { BoundedReadSession } from './bounded-read.js';\nexport class ServiceNowClient { constructor(config) { this.config = config; } createBoundedReadSession(options) { return new BoundedReadSession(this.config, options); } }\n");
+  return root;
+};
+const runSl12 = async root => {
+  const mod = rel => import(pathToFileURL(join(root, ...rel.split('/'))).href);
+  const reasons = [], checks = {};
+  await normalJudgements({ ...await mod('dist/servicenow/client.js'), ...await mod(`${SRC}.js`) }, reasons, checks);
+  return { verdict: reasons.length ? 'fail' : 'pass', reasons: [...new Set(reasons)].sort(), checks };
+};
+for (const row of [undefined, ...rows.filter(r => r.group === 'ed' && r.slot === 'SL12')]) {
+  const root = sl12Stub();
+  try {
+    const before = snapshot(root);
+    if (row) applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const out = await runSl12(root);
+    report(row ? diff.length === 1 && diff[0] === row.path && judge(row, out).ok && row.allow.length === 0 : out.verdict === 'pass',
+      `SL12 stub ${row ? `${row.id} expect ${row.expect}` : 'clean'} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+const sl12Extras = [
+  ['observed_at missing', `${SRC}.js`, 'raw_buildname: rows[0].build_name.trim(), observed_at: new Date().toISOString()', 'raw_buildname: rows[0].build_name.trim()', ['normal_observed_at_mismatch']],
+  ['observed_at from the session start', `${SRC}.js`, 'raw_buildname: rows[0].build_name.trim(), observed_at: new Date().toISOString()', 'raw_buildname: rows[0].build_name.trim(), observed_at: new Date(Date.now() - 100).toISOString()', ['normal_observed_at_mismatch']],
+  ['observed_at in the future', `${SRC}.js`, 'raw_buildname: rows[0].build_name.trim(), observed_at: new Date().toISOString()', 'raw_buildname: rows[0].build_name.trim(), observed_at: new Date(Date.now() + 60000).toISOString()', ['normal_observed_at_mismatch']],
+  ['conflict without its limitation', `${SRC}.js`, "['release_evidence_conflict', 'release_unknown']", "['release_unknown']", ['normal_conflict_judgement_mismatch']],
+  ['conflict judged as no evidence', `${SRC}.js`, "instance_release: { source: 'conflict',", "instance_release: { source: 'none',", ['normal_conflict_judgement_mismatch']],
+  ['conflict with a Permit', `${SRC}.js`, "limitations: Object.freeze(['release_evidence_conflict', 'release_unknown']) });", "limitations: Object.freeze(['release_evidence_conflict', 'release_unknown']), permit: {} });", ['normal_conflict_judgement_mismatch']],
+  ['fallback without its limitation', `${SRC}.js`, "['release_operator_asserted', 'release_not_observed']", "['release_operator_asserted']", ['normal_fallback_judgement_mismatch']],
+  ['fallback reported as observed', `${SES}.js`, "source: 'operator_config', resolution_status: 'asserted'", "source: 'sys_cluster_state.build_name', resolution_status: 'resolved'", ['normal_fallback_judgement_mismatch']],
+  ['incomplete rows with another reason', `${SRC}.js`, "unknown('observation_incomplete')", "unknown('observation_inconsistent')", ['normal_incomplete_judgement_mismatch']],
+  ['mismatched without its limitation', `${SRC}.js`, "'release_unknown' : 'release_mismatch'", "'release_unknown' : 'release_unknown'", ['normal_mismatched_judgement_mismatch']],
+  ['mismatched reported as unknown', `${SRC}.js`, 'release_match: match,', "release_match: 'unknown',", ['normal_mismatched_judgement_mismatch']],
+  ['refused with another code', `${SRC}.js`, "throw new BoundedReadError('release_not_admitted');", "throw new BoundedReadError('closed');", ['normal_conflict_judgement_mismatch', 'normal_incomplete_judgement_mismatch', 'normal_mismatched_judgement_mismatch']],
+  ['refused only after a request', `${SRC}.js`, "            throw new BoundedReadError('release_not_admitted');", "            throw (await this.#session.get('/api/now/table/sys_update_xml'), new BoundedReadError('release_not_admitted'));", ['normal_conflict_judgement_mismatch', 'normal_incomplete_judgement_mismatch', 'normal_mismatched_judgement_mismatch']],
+  ['an extra request after the metadata', `${SRC}.js`, "return { rows: (await this.#session.get('/api/now/table/sys_update_xml')).result };", "const rows = (await this.#session.get('/api/now/table/sys_update_xml')).result;\n        await this.#session.get('/api/now/table/other').catch(() => undefined);\n        return { rows };", ['explicit_undefined_not_normal', 'normal_fallback_judgement_mismatch', 'normal_observed_at_mismatch']],
+  ['explicit undefined not matched', `${SRC}.js`, 'this.input = input;', "this.input = input;\n        if (arguments.length === 3) { const run = this.resolveRelease.bind(this); this.resolveRelease = async () => ({ ...await run(), release_match: 'unknown' }); }", ['explicit_undefined_not_normal']],
+  ['explicit undefined without metadata', `${SRC}.js`, 'this.input = input;', 'this.input = input;\n        if (arguments.length === 3) this.listMetadata = async () => ({ rows: [] });', ['explicit_undefined_not_normal']],
+  ['metadata rows dropped', `${SRC}.js`, "return { rows: (await this.#session.get('/api/now/table/sys_update_xml')).result };", "await this.#session.get('/api/now/table/sys_update_xml');\n        return { rows: [] };", ['explicit_undefined_not_normal', 'normal_fallback_judgement_mismatch', 'normal_observed_at_mismatch']],
+  ['explicit undefined rejected', `${SRC}.js`, 'this.input = input;', "if (arguments.length === 3) throw new BoundedReadError('invalid_input');\n        this.input = input;", ['explicit_undefined_not_normal']],
+  ['deadline reported as another stop', `${SES}.js`, "setTimeout(() => this.stop('deadline_exceeded')", "setTimeout(() => this.stop('cancelled')", ['normal_deadline_stop_missing']],
+  ['metadata without a Permit', `${SRC}.js`, 'if (!this.#permit || permit !== this.#permit)', 'if (permit && permit !== this.#permit)', ['normal_conflict_judgement_mismatch', 'normal_incomplete_judgement_mismatch', 'normal_mismatched_judgement_mismatch']],
+];
+for (const [name, rel, from, to, want] of sl12Extras) {
+  const root = sl12Stub();
+  try {
+    editIn(rel, from, to)(root);
+    const out = await runSl12(root);
+    report(JSON.stringify(out.reasons) === JSON.stringify(want), `SL12 stub ${name} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+// The syntax targets of the 'ed' rows: absent or doubled means the row stops without writing.
+const edRefusals = [
+  ['no observed evidence', `${SRC}.js`, 'raw_buildname: rows[0].build_name.trim(), ', '', 'MT87', 'target_missing'],
+  ['no conflict branch', `${SRC}.js`, 'policy.assertion.family !== families[0]', 'families.length > 1', 'MT88', 'target_missing'],
+  ['two conflict branches', `${SRC}.js`, 'policy.assertion.family !== families[0])', 'policy.assertion.family !== families[0] && policy.assertion.family !== families[1])', 'MT88', 'target_not_unique'],
+  ['no assertion guard', `${SRC}.js`, 'if (!policy.assertion)', 'if (policy.assertion === undefined)', 'MT89', 'target_missing'],
+  ['no asserted completion', `${SRC}.js`, 'this.#completeRelease(policy.assertion,', 'this.#completeRelease({ ...policy.assertion },', 'MT90', 'target_missing'],
+  ['no incomplete branch', `${SRC}.js`, 'if (rows.some(', 'if (families_.some(', 'MT91', 'target_missing'],
+  ['no deadline timer', `${SES}.js`, "() => this.stop('deadline_exceeded')", "() => this.stop('closed')", 'MT92', 'target_missing'],
+  ['two deadline timers', `${SES}.js`, '        this.timer = setTimeout(', "        this.other = () => this.stop('deadline_exceeded');\n        this.timer = setTimeout(", 'MT92', 'target_not_unique'],
+  ['no match guard', `${SRC}.js`, "match !== 'matched'", "!(match === 'matched')", 'MT99', 'target_missing'],
+  ['no source class', `${SRC}.js`, 'class BoundedUpdateSetSource', 'class OtherSource', 'MT87', 'target_missing'],
+];
+for (const [name, rel, from, to, id, code] of edRefusals) {
+  const root = sl12Stub();
+  try {
+    editIn(rel, from, to)(root);
+    const before = snapshot(root);
+    let got;
+    try { applyRow(root, id); got = 'applied'; } catch (e) { got = e.code; }
+    const untouched = changed(before, snapshot(root)).length === 0;
+    report(got === code && untouched, `refuse ${name} (${id}) -> ${got}${untouched ? '' : ' WROTE'}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+console.log(failed ? `${failed} case(s) failed` : `all ${count} cases ok`);
 process.exitCode = failed ? 1 : 0;

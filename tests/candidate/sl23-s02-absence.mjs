@@ -9,9 +9,14 @@
 // AP02 removal scope). Reason codes follow AP5-MT57..MT65 and MT67 (approved 2026-11-24 with the SL23
 // design; MT67 and `s02_claim_declaration_present` were added at its review). Exactly one session class and
 // one source class must be found; otherwise the check reports `required_session_missing`.
+// For ED01/ED05/ED07 (approved 2026-11-25) it also judges: no claim opening as a static or prototype member of the
+// two classes (`s02_class_surface_present`, read from the syntax and from the loaded classes), no dynamic import
+// with an unknown target in any shipped module (`unresolved_dynamic_edge`; it cannot prove absence), and no S02
+// name in any shipped source map (`s02_js_map_present`, `s02_declaration_map_present`: sources, names and embedded
+// sources). A map without embedded sources can only show what its sources and names say; the count is recorded.
 // The old creation entry is never started (SP07): only the module surface, the class shapes and the
 // declarations are read.
-import { listFiles, read, exists, moduleEdges, importFrom, probe, result, ts } from './lib.mjs';
+import { listFiles, read, exists, moduleEdges, mapContents, importFrom, probe, result, ts } from './lib.mjs';
 
 const SESSION = 'dist/servicenow/bounded-read';
 const SOURCE = 'dist/review/bounded-source';
@@ -22,6 +27,10 @@ const CREATION_TYPE = 'CompositionSourceConstruction';
 const STATUS_DRAFT = 'StatusAcceptanceDraft';
 const OBSERVE = 'observeRelease';
 const CALLBACK_NAMES = new Set(['observeUtc', 'acceptObservation', 'observeReleaseUtc', 'acceptReleaseObservation']);
+
+// Claim openings on a class: the old friend's own name and the name the ED05 old test installs.
+const CLASS_SURFACE = new Set([CLAIM, 'claimCompositionSource']);
+const MAP_NAMES = new RegExp(`\\b(?:${[...CLASS_SURFACE, SLOT, ...FIELDS, CREATION_TYPE, STATUS_DRAFT, ...CALLBACK_NAMES].join('|')})\\b`);
 
 const walk = (node, fn, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -39,6 +48,10 @@ const classNamed = (ast, name) => {
   walk(ast, n => { if ((n.type === 'ClassDeclaration' || n.type === 'ClassExpression') && n.id?.name === name) hits.push(n); });
   return hits;
 };
+const memberName = m => m.computed ? m.key?.value : m.key?.name ?? m.key?.value;
+const surfaceMembers = classes => classes.flatMap(cls => cls.body.body)
+  .filter(m => (m.type === 'MethodDefinition' || m.type === 'PropertyDefinition') && CLASS_SURFACE.has(memberName(m)))
+  .map(m => `${m.static ? 'static' : 'prototype'}:${memberName(m)}`);
 const privateName = m => m.key?.type === 'PrivateIdentifier' ? m.key.name : undefined;
 const paramName = p => p?.type === 'AssignmentPattern' ? p.left?.name : p?.type === 'RestElement' ? p.argument?.name : p?.name;
 
@@ -94,9 +107,16 @@ export async function check(root) {
   checks.observe_callbacks = [...new Set(callbacks)].sort();
   if (callbacks.length) reasons.push('s02_observe_callback_retained');
 
+  // A static or prototype claim opening on either class (syntax; the loaded classes are read below).
+  const surface = [...surfaceMembers(sessions), ...surfaceMembers(sources)];
+  checks.class_surface = surface;
+  if (surface.length) reasons.push('s02_class_surface_present');
+
   // Any shipped module reaching the claim by name: named import, property read, destructuring, re-export.
+  const unresolved = [];
   for (const rel of files.filter(f => f.endsWith('.js') || f.endsWith('.mjs'))) {
-    const { ast } = moduleEdges(read(root, rel));
+    const { ast, edges } = moduleEdges(read(root, rel));
+    if (edges.some(e => e.spec === undefined)) unresolved.push(rel);
     walk(ast, n => {
       if (n.type === 'ImportDeclaration' && (n.specifiers ?? []).some(s => s.type === 'ImportSpecifier' && specName(s.imported) === CLAIM))
         reasons.push('s02_claim_import_edge');
@@ -107,6 +127,23 @@ export async function check(root) {
         reasons.push('s02_claim_import_edge');
     });
   }
+
+  // An unresolved dynamic edge cannot prove absence.
+  checks.unresolved_dynamic = unresolved;
+  if (unresolved.length) reasons.push('unresolved_dynamic_edge');
+
+  // Source maps: no S02 name in the sources, names or embedded sources of any shipped map.
+  const maps = { total: 0, embedded: 0, hits: [] };
+  for (const rel of files.filter(f => f.endsWith('.map'))) {
+    const text = read(root, rel);
+    const { sources: mapSources, contents } = mapContents(text);
+    maps.total++;
+    if (contents.length) maps.embedded++;
+    if (!MAP_NAMES.test([...mapSources, ...(JSON.parse(text).names ?? []), ...contents].join('\n'))) continue;
+    maps.hits.push(rel);
+    reasons.push(rel.endsWith('.d.ts.map') ? 's02_declaration_map_present' : 's02_js_map_present');
+  }
+  checks.maps = maps;
 
   // Declaration layer of the session module: the claim must not be declared there either.
   if (exists(root, `${SESSION}.d.ts`) && new RegExp(`\\b${CLAIM}\\b`).test(read(root, `${SESSION}.d.ts`)))
@@ -132,6 +169,8 @@ export async function check(root) {
     const session = await importFrom(root, `${SESSION}.js`);
     const source = await importFrom(root, `${SOURCE}.js`);
     if (Object.keys(session).includes(CLAIM)) reasons.push('s02_claim_export_present');
+    for (const cls of [session.BoundedReadSession, source.BoundedUpdateSetSource].filter(c => typeof c === 'function'))
+      for (const n of CLASS_SURFACE) if (n in cls || n in cls.prototype) reasons.push('s02_class_surface_present');
     return { session_claim: Object.keys(session).includes(CLAIM), source_class: typeof source.BoundedUpdateSetSource,
       source_length: typeof source.BoundedUpdateSetSource === 'function' ? source.BoundedUpdateSetSource.length : null };
   });
