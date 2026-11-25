@@ -294,7 +294,7 @@ const ROWS = [
     inMember(t, isMethod('prepareNewReviewComposition', { isStatic: true }), 'types.isProxy(options)', 'false', w)], 's02'],
   // Rows for ED01, ED04, ED05 and ED07 (group 'ed', approved 2026-11-25): each breaks one judgement that SL12, SL17
   // or SL23 gained for them, on the stage-full candidate. The SL17 rows sit at the start of the source constructor.
-  // A row that has to look inside the old creation object to act on it (MT76..MT78, MT84..MT86, MT100..MT102) also
+  // A row that has to look inside the old creation object to act on it (MT76..MT78, MT84..MT86, MT100..MT102, MT105) also
   // reads the counting getters or the Proxy, so `source_creation_read` is on its allow-list. MT80 stops the session
   // at an object third argument, so the charge and run() fail as well. MT103 and MT104 raise the value that
   // `stats()` shows, because the source has no way to raise C or G itself: they show that the check tells the values
@@ -350,6 +350,7 @@ const ROWS = [
   ['MT102', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('takeStatus')], 'ed', ['source_creation_read']],
   ['MT103', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, raiseStat('requests')], 'ed'],
   ['MT104', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, raiseStat('received_bytes')], 'ed'],
+  ['MT105', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('rejectStatus')], 'ed', ['source_creation_read']],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -402,7 +403,7 @@ const ROWS = [
  * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA, and 'nd' for the ten SL19
  * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
  * ten SL23 rows and the eight SL17 rows of the stage-full candidate (MT57..MT74), which need a candidate
- * without S02, and 'ed' for the thirty rows of ED01, ED04, ED05 and ED07 (MT75..MT104, SL12, SL17 and SL23), which
+ * without S02, and 'ed' for the thirty-one rows of ED01, ED04, ED05 and ED07 (MT75..MT105, SL12, SL17 and SL23), which
  * need the same candidate. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before
  * the run. It is empty for every row except MT29, MT66 and the 'ed' rows named above.
  */

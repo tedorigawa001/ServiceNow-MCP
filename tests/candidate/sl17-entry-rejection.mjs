@@ -11,7 +11,7 @@
 // That wait after `run()` has settled is at most BODY_WAIT_MS; a body still unfinished then is recorded
 // (`body_unsettled`) and reported as `normal_session_failed`, so a verdict is still produced.
 // For ED01/ED04/ED05/ED07 (approved 2026-11-25) the rejected third values also include the old creation objects
-// (key object/undefined/null, six callbacks) and false/0/'', each by `new` and by `Reflect.construct`; an object with
+// (key object/undefined/null, seven callbacks, the whole old creation type) and false/0/'', each by `new` and by `Reflect.construct`; an object with
 // counting getters and a counting Proxy must be rejected unread (`source_creation_read`); no callback may run
 // (`source_callback_invoked`). The session is charged two bytes first; C/G/P (with zero requests) and the readable
 // status and construction diagnostics must be the same before and after the rejections
@@ -29,7 +29,7 @@ const BODY_WAIT_MS = 5000;
 const snapshot = extra => ({ instanceUrl: origin, authMode: 'per-user', perUserBearerToken: 'CANDIDATE_CHECK_ONLY',
   oauth: { clientId: 'unused', clientSecret: 'unused' }, ...extra });
 const fakeResponses = { responses: [] };
-const CALLBACKS = ['check', 'take', 'takeStatus', 'capture', 'observeReleaseUtc', 'acceptReleaseObservation'];
+const CALLBACKS = ['check', 'take', 'takeStatus', 'rejectStatus', 'capture', 'observeReleaseUtc', 'acceptReleaseObservation'];
 const OLD_KEYS = { key_object: () => ({}), key_undefined: () => undefined, key_null: () => null };
 const SCALARS = { false_third: false, zero_third: 0, empty_third: '' };
 
@@ -53,7 +53,7 @@ async function attempt(fn) {
 }
 
 /** C/G/P unchanged across the rejections, read successfully, with no request and the two bytes charged first. */
-export function sameAccounting(pair) {
+function sameAccounting(pair) {
   if (!pair || pair.before !== pair.after) return false;
   let stats;
   try { stats = JSON.parse(pair.before); } catch { return false; }

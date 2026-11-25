@@ -234,7 +234,7 @@ const sl17Cases = [
   ['Proxy read (own keys)', `if (types.isProxy(arguments[2])) Reflect.ownKeys(arguments[2]);`, READ],
   ['Proxy read (descriptor)', `if (types.isProxy(arguments[2])) Object.getOwnPropertyDescriptor(arguments[2], 'key');`, READ],
   ['Proxy read (prototype)', `if (types.isProxy(arguments[2])) Object.getPrototypeOf(arguments[2]);`, READ],
-  ...['check', 'take', 'takeStatus', 'capture', 'observeReleaseUtc', 'acceptReleaseObservation'].map(n => [`${n} called`,
+  ...['check', 'take', 'takeStatus', 'rejectStatus', 'capture', 'observeReleaseUtc', 'acceptReleaseObservation'].map(n => [`${n} called`,
     `if (${OBJ} && !types.isProxy(arguments[2])) Object.getOwnPropertyDescriptor(arguments[2], '${n}')?.value?.();`, ['source_callback_invoked']]),
   ['payload charged by a rejection', "session.chargePayload('m');", ['rejection_accounting_changed']],
   ['request counted by a rejection', 'session.stats = () => ({ requests: 1, received_bytes: 0, payload_bytes: session.bytes });', ['rejection_accounting_changed']],

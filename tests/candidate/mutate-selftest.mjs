@@ -27,7 +27,7 @@
 // SL17 on a stub package (not the real session); the clean stub must pass.
 // The nine SA rows and the ten ND rows are also judged on the stage-full shape, whose session has no `static {}`
 // block (MT19 and MT20 then add one); the clean stage-full shape must pass SL18 and SL19.
-// The thirty 'ed' rows: the SL17 rows are judged by SL17 on the stub package; the SL23 rows by SL23 on the stage-full
+// The thirty-one 'ed' rows: the SL17 rows are judged by SL17 on the stub package; the SL23 rows by SL23 on the stage-full
 // shape; the SL12 rows by the normal judgements of SL12 (`normalJudgements`) on a second stub package whose source has
 // the shape of the normal release judgement and whose session has the deadline timer (neither is the real one; the
 // other SL12 judgements need the real session). Each normal judgement and each SL23 addition is also broken by hand.
@@ -294,7 +294,7 @@ for (const [name, text] of [
   let unknown;
   try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
   const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 18
-    && groupRows('ed').length === 30
+    && groupRows('ed').length === 31
     && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
   report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} ed=${groupRows('ed').length} unknown=${unknown}`);
