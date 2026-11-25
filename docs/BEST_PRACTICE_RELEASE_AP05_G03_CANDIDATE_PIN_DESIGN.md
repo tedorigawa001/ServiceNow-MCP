@@ -1,7 +1,9 @@
 # AP05 G03：同一候補の固定項目と段階別pin
 
-Version: release-ap05-g03-candidate-pin-draft-0.57 / Date: 2026-11-20。
+Version: release-ap05-g03-candidate-pin-draft-0.58 / Date: 2026-11-20。
 Status: **設計のみ。2026-11-21にユーザーが次の方針を承認：候補の範囲は段階A（ED06の撤去単位）、候補の指定はcommit `7ea1102e1177ca1231cf06f5ed12b75391cc57d8`／tree `de86a758cc26067329a7215070440f89c6e506f9`、Nodeは旧試験と同じ `node:24.18.0-slim`（digest `sha256:af01d58b…` で固定）、依存は同commitのlock、検査器は2段（先にSL01〜SL04を固定し、続いて候補側の検査を別承認で実装）。比較単位・上限・照合点の値も2026-11-21に承認（§5）。SL01〜SL04は2026-11-21にユーザーの指示で事前固定として実行し（§2のSL01の入口条件のうち、G01・G02は未充足のまま）、tarballのSHA-256を `505f4009b161a458bac138aa0be34cd00760bc59b59fb1dfb33c0227f36167d8` に固定した（§6）。候補側の検査は `tests/candidate/` に、段階AのP+（SL05〜SL15）とP0（SL16・SL17・SL20・SL21）を実装済み（2026-11-22。SA・NDのSL18・SL19は範囲外。PΔの生成スクリプトは2026-11-22に`f933326`で実装し、先の33行を承認済み）。2026-11-22にユーザーの承認で、P+とP0を段階Aの事前実行として候補に対して動かし、系列p2で15本すべて合格した（§7。G01・G02は未充足のままで、AP05の候補検証の入場ではない。系列p1は検査器の側の誤りでSL16で停止）。PΔは、2026-11-22に先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§8）。残りの4行（MT11、MT46〜MT48）の最初の系列pd2はMT46で止まった（SL12が失効の欠落を見分けられなかった）。ユーザーの承認でSL12を直し（`35356d7`）、P+とP0（系列p4）、PΔの33行（pd3）と4行（pd4）を動かし直して、すべて合格・検出した（§9）。§7・§8の結果は古い検査器のもので、持ち越さない。2026-11-22、段階Aの候補に対してSL18だけを系列s18で動かし、動かす前に決めた5つの理由ちょうどで不合格になることを確かめた。この記録の照会は合格（§10、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§16）。次の段階（SAだけの撤去、ED02）の候補 `e34bfd1` のpinの方針を同日に承認し、r系列（SL01〜SL04）でtarballのSHA-256を `9cdb73a65f220625cc916a2d4e3b88f383a855dd1b6fa6e3cbeadc54bf325633` に固定し、ユーザーの照会で合格とした（§11）。同日、p系列でSL08とSL18が段階 `B` で `pass` だった。この記録の照会は合格（§12）。pd系列（e34bfd1のpd1）はMT24の判定が枠を超えて止まった（この記録の照会は合格）。動かし直したe34bfd1のpd2では、SAの9行すべてで意図した失敗を検出した。この記録の照会は合格（§12）。2026-11-23、NDの段階に向けて、e34bfd1に対してSL19だけを系列s19で動かし、動かす前に決めた7つの理由ちょうどで不合格になることを確かめた。この記録の照会は合格（§14）。2026-11-23、NDの段階の候補 `773c3bd` のpinを承認した（§15）。同日、r系列（773c3bdのr1）を動かし、期待どおりだった。tarballのSHA-256は `b61ac949a4c54d8cf96ecc82adea62e9b8772f608ec6f02d62af8acba85caaf1` に固定した。この記録の照会は合格（§15）。p系列（773c3bdのp1）も同日に動かし、SL08・SL09・SL18・SL19が段階 `C` ですべて合格した。この記録の照会も合格（§15）。pd系列（773c3bdのpd1）も同日に動かし、NDの10行すべてで、SL19が期待した1つの理由ちょうどで不合格になった。この記録の照会も合格（§15）。2026-11-25、S02の段階に向けて、`773c3bd` に対してSL23・SL17・SL10を段階 `full` の系列s23で動かし、動かす前に決めた理由ちょうどで3つとも不合格になることを確かめた。この記録の照会は合格（§16）。同日、段階 `full` の候補 `9ad7d6d` のpinの方針を承認した（§17、系列は未実行）。G03は未充足。** 静的照合基準 `3aaaf52` は本文の参照元で、候補revisionではない。実体のpin・候補の生成・採取は未実施。
+
+draft-0.58のレビュー修正：レビュー修正の基準HEADは`39a4616`（修正時のHEADは`39a4616`）。§17のSL04で見る名前の一覧を固定した（2026-11-25、ユーザーが案1を承認）。npmの取得のほかに、動かすときに確認するものを書き足した。Status、§1〜§16は変更していない。
 
 draft-0.57の決裁記録：記録時のHEADは`b4995f5`。2026-11-25、ユーザーが段階 `full` の候補 `9ad7d6d` のpinの方針（おすすめ案）を承認したため、§17を加え、Statusを改めた。§1〜§16は変更していない。
 
@@ -505,7 +507,7 @@ s23の中の読取りは、r1のtarball（作業場所とHDDの2つの写し）�
 | 候補 | branch `candidate/s02-ap02-stage-full` のcommit `9ad7d6d46d2f682a43f0a4a055f8b06007754026`（tree `4d035227bdbb6b7c057393d96ee7584264591221`）。NDの段階の候補 `773c3bd` の上に、AP02のS02とS07の残りを撤去したもの。`773c3bd` から変わったのはsrcの2ファイルだけ |
 | pinの形 | §15と同じ形で、すべて新しくpinする（SL01〜SL04）。前の段階の固定物は流用しない（案R1）。依存は同commitのlock |
 | 検査器 | `43cd35a`（検査は `726b9b8` と同じ。変異の行は74） |
-| SL04の配布層の確認 | 旧fake I/Oの成果物、これまでに消した名前、S02で消した名前（`claimPrivateCompositionSource`、`sourceConstructionClaim`、`CompositionSourceConstruction`、`StatusAcceptanceDraft`、`statusPermissions`）がないことを確かめる |
+| SL04の配布層の確認 | 旧fake I/Oの成果物と、次の12の名前がないことを確かめる（2026-11-25、ユーザーが案1を承認。動かす前に固定）。これまでの系列で見た7つ（`PreparedSummary`、`prepareCompositionIO`、`clearReleaseComparison`、`ReleaseInputProjection`、`pinCompositionFakeIO`、`synthetic_io`、`review-composition-fake-io`）と、S02で消した5つ（`claimPrivateCompositionSource`、`sourceConstructionClaim`、`CompositionSourceConstruction`、`StatusAcceptanceDraft`、`statusPermissions`）。SAとNDの名前は、この確認では見ない（p系列のSL18・SL19が見る） |
 | 記録先 | HDDの `ServiceNow-MCP-ed06-ap02/` の下の `candidate-9ad7d6d/`。系列の名前は `<実行日>-r1`・`-p1`・`-pd1`・`-pd2` |
 
-次のものは、系列を動かすときに別に許可や承認を受ける。npmの取得（SL01の `npm ci`、npmレジストリ、426パッケージ、展開後は開発用が約155MB・本番用が約22MB。転送量は動かす前に見積もる）。
+次のものは、系列を動かすときに別に許可や確認を受ける。入口の確かめの順番と検査器の依存の扱い（[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§22）、npmの取得（SL01の `npm ci`、npmレジストリ、426パッケージ、展開後は開発用が約155MB・本番用が約22MB。転送量は動かす前に見積もる）。
