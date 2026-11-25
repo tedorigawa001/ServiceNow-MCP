@@ -27,7 +27,7 @@
 // SL17 on a stub package (not the real session); the clean stub must pass.
 // The nine SA rows and the ten ND rows are also judged on the stage-full shape, whose session has no `static {}`
 // block (MT19 and MT20 then add one); the clean stage-full shape must pass SL18 and SL19.
-// The thirty-one 'ed' rows: the SL17 rows are judged by SL17 on the stub package; the SL23 rows by SL23 on the stage-full
+// The thirty-one 'ed' rows and the eight 'ed2' rows: the SL17 rows are judged by SL17 on the stub package; the SL23 rows by SL23 on the stage-full
 // shape; the SL12 rows by the normal judgements of SL12 (`normalJudgements`) on a second stub package whose source has
 // the shape of the normal release judgement and whose session has the deadline timer (neither is the real one; the
 // other SL12 judgements need the real session). Each normal judgement and each SL23 addition is also broken by hand.
@@ -295,9 +295,10 @@ for (const [name, text] of [
   try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
   const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 18
     && groupRows('ed').length === 31
+    && groupRows('ed2').length === 8
     && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
-  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} ed=${groupRows('ed').length} unknown=${unknown}`);
+  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} ed=${groupRows('ed').length} ed2=${groupRows('ed2').length} unknown=${unknown}`);
 }
 const saRow = rows.find(r => r.id === 'MT29');
 for (const [name, out, want] of [
@@ -454,12 +455,17 @@ export class BoundedReadSession {
             throw new BoundedReadError('invalid_input');
         return { state: 'constructor_bound' };
     }
-    run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }); }
+    run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }).finally(() => this.close()); }
+    close() { this.closed = true; }
     stats() { return { requests: 0, received_bytes: 0, payload_bytes: this.bytes }; }
     reviewRunStatus() { return { state: this.stopped ? 'stopped' : 'running', budget: { remaining_ms: Math.random() } }; }
-    constructionStatus() { return { state: 'ready' }; }
+    constructionStatus() {
+        const s = this.closed ? 'released' : 'held';
+        return { state: this.closed ? 'closed' : 'ready', teardown: this.closed ? 'confirmed' : 'not_started',
+            resources: { registered_owner: { state: s }, core: { state: s }, admission: { state: s } } };
+    }
     stop(code) { this.stopped = code; this.abort(new BoundedReadError(code)); }
-    chargePayload(text) { if (this.stopped) throw new BoundedReadError(this.stopped); this.bytes += text.length; }
+    chargePayload(text) { if (this.stopped || this.closed) throw new BoundedReadError(this.stopped ?? 'closed'); this.bytes += text.length; }
 }
 `;
 const sl17Stub = () => {
@@ -558,7 +564,8 @@ for (const [name, js, id, code] of [
 }
 
 // 'ed' rows. SL17 on the stub package.
-for (const row of rows.filter(r => r.group === 'ed' && r.slot === 'SL17')) {
+const isEd = r => r.group === 'ed' || r.group === 'ed2';
+for (const row of rows.filter(r => isEd(r) && r.slot === 'SL17')) {
   const root = sl17Stub();
   try {
     const before = snapshot(root);
@@ -628,9 +635,10 @@ export class BoundedReadSession {
         this.releasePolicy = { assertion: release && { source: 'operator_config', resolution_status: 'asserted', family: release.assertion.family } };
         this.failed = new Promise((_, reject) => { this.abort = reject; });
         this.failed.catch(() => undefined);
+        this.controller = new AbortController();
         this.timer = setTimeout(() => this.stop('deadline_exceeded'), this.deadlineMs);
     }
-    stop(code) { this.stopCode ??= code; this.abort(new BoundedReadError(this.stopCode)); }
+    stop(code) { this.stopCode ??= code; this.revoked = true; this.controller.abort(); this.abort(new BoundedReadError(this.stopCode)); }
     check() {
         if (performance.now() - this.started >= this.deadlineMs)
             this.stop('deadline_exceeded');
@@ -644,10 +652,22 @@ export class BoundedReadSession {
             this.check();
             return value;
         }
-        finally { clearTimeout(this.timer); }
+        finally { this.close(); }
+    }
+    close() { this.closed = true; clearTimeout(this.timer); }
+    reviewRunStatus() { return { state: this.closed ? 'closed' : this.revoked ? 'stopped' : 'running', primary: this.stopCode ? { code: this.stopCode } : null }; }
+    reviewReleaseSourceStatus() { if (this.stopCode || this.closed) throw new BoundedReadError(this.stopCode ?? 'closed'); return { state: 'prepared_only' }; }
+    constructionStatus() {
+        const s = this.closed ? 'released' : 'held';
+        return { state: this.closed ? 'closed' : 'ready', teardown: this.closed ? 'confirmed' : 'not_started',
+            resources: { registered_owner: { state: s }, core: { state: s }, admission: { state: s } } };
     }
     async get(path) {
-        const response = await this.fetcher(this.origin + path, { method: 'GET' });
+        this.check();
+        const controller = new AbortController();
+        const onStop = () => controller.abort();
+        this.controller.signal.addEventListener('abort', onStop, { once: true });
+        const response = await this.fetcher(this.origin + path, { method: 'GET', signal: controller.signal });
         if (response.status === 403)
             throw new BoundedReadError('access_denied');
         return response.json();
@@ -710,10 +730,12 @@ export class BoundedUpdateSetSource {
         this.#session.bindReviewReleaseSource(this, this.#permit);
         return Object.freeze({ release_match: 'matched', instance_release: evidence, limitations: Object.freeze(limitations), permit: this.#permit });
     }
+    reviewReleaseStatus(permit) { return this.#session.reviewReleaseSourceStatus(this, permit); }
     async listMetadata(permit) {
+        this.#session.assertActive();
         if (!this.#permit || permit !== this.#permit)
             throw new BoundedReadError('release_not_admitted');
-        return { rows: (await this.#session.get('/api/now/table/sys_update_xml')).result };
+        return this.#session.get('/api/now/table/sys_update_xml').then(v => ({ rows: v.result }), e => { this.#session.assertActive(); throw e; });
     }
 }
 export function parseBoundedSourceInput(raw) { return raw; }
@@ -729,7 +751,7 @@ const runSl12 = async root => {
   await normalJudgements({ ...await mod('dist/servicenow/client.js'), ...await mod(`${SRC}.js`) }, reasons, checks);
   return { verdict: reasons.length ? 'fail' : 'pass', reasons: [...new Set(reasons)].sort(), checks };
 };
-for (const row of [undefined, ...rows.filter(r => r.group === 'ed' && r.slot === 'SL12')]) {
+for (const row of [undefined, ...rows.filter(r => isEd(r) && r.slot === 'SL12')]) {
   const root = sl12Stub();
   try {
     const before = snapshot(root);
@@ -754,12 +776,26 @@ const sl12Extras = [
   ['mismatched reported as unknown', `${SRC}.js`, 'release_match: match,', "release_match: 'unknown',", ['normal_mismatched_judgement_mismatch']],
   ['refused with another code', `${SRC}.js`, "throw new BoundedReadError('release_not_admitted');", "throw new BoundedReadError('closed');", ['normal_conflict_judgement_mismatch', 'normal_incomplete_judgement_mismatch', 'normal_mismatched_judgement_mismatch']],
   ['refused only after a request', `${SRC}.js`, "            throw new BoundedReadError('release_not_admitted');", "            throw (await this.#session.get('/api/now/table/sys_update_xml'), new BoundedReadError('release_not_admitted'));", ['normal_conflict_judgement_mismatch', 'normal_incomplete_judgement_mismatch', 'normal_mismatched_judgement_mismatch']],
-  ['an extra request after the metadata', `${SRC}.js`, "return { rows: (await this.#session.get('/api/now/table/sys_update_xml')).result };", "const rows = (await this.#session.get('/api/now/table/sys_update_xml')).result;\n        await this.#session.get('/api/now/table/other').catch(() => undefined);\n        return { rows };", ['explicit_undefined_not_normal', 'normal_fallback_judgement_mismatch', 'normal_observed_at_mismatch']],
+  ['an extra request after the metadata', `${SRC}.js`, "return this.#session.get('/api/now/table/sys_update_xml').then(v => ({ rows: v.result }), e => { this.#session.assertActive(); throw e; });", "const rows = (await this.#session.get('/api/now/table/sys_update_xml')).result;\n        await this.#session.get('/api/now/table/other').catch(() => undefined);\n        return { rows };", ['explicit_undefined_not_normal', 'normal_fallback_judgement_mismatch', 'normal_observed_at_mismatch']],
   ['explicit undefined not matched', `${SRC}.js`, 'this.input = input;', "this.input = input;\n        if (arguments.length === 3) { const run = this.resolveRelease.bind(this); this.resolveRelease = async () => ({ ...await run(), release_match: 'unknown' }); }", ['explicit_undefined_not_normal']],
   ['explicit undefined without metadata', `${SRC}.js`, 'this.input = input;', 'this.input = input;\n        if (arguments.length === 3) this.listMetadata = async () => ({ rows: [] });', ['explicit_undefined_not_normal']],
-  ['metadata rows dropped', `${SRC}.js`, "return { rows: (await this.#session.get('/api/now/table/sys_update_xml')).result };", "await this.#session.get('/api/now/table/sys_update_xml');\n        return { rows: [] };", ['explicit_undefined_not_normal', 'normal_fallback_judgement_mismatch', 'normal_observed_at_mismatch']],
+  ['metadata rows dropped', `${SRC}.js`, "return this.#session.get('/api/now/table/sys_update_xml').then(v => ({ rows: v.result }), e => { this.#session.assertActive(); throw e; });", "await this.#session.get('/api/now/table/sys_update_xml');\n        return { rows: [] };", ['explicit_undefined_not_normal', 'normal_fallback_judgement_mismatch', 'normal_observed_at_mismatch']],
   ['explicit undefined rejected', `${SRC}.js`, 'this.input = input;', "if (arguments.length === 3) throw new BoundedReadError('invalid_input');\n        this.input = input;", ['explicit_undefined_not_normal']],
   ['deadline reported as another stop', `${SES}.js`, "setTimeout(() => this.stop('deadline_exceeded')", "setTimeout(() => this.stop('cancelled')", ['normal_deadline_stop_missing']],
+  ['deadline without its in-flight signal', `${SES}.js`, 'const onStop = () => controller.abort();', 'const onStop = () => undefined;', ['normal_stop_signal_missing']],
+  ['deadline without a close', `${SES}.js`, '        finally { this.close(); }', "        finally { if (this.stopCode !== 'deadline_exceeded') this.close(); }", ['normal_close_release_missing']],
+  ['deadline with an unconfirmed teardown', `${SES}.js`, "this.closed ? 'confirmed' : 'not_started'", "'unconfirmed'", ['normal_close_release_missing']],
+  ['deadline with a held owner', `${SES}.js`, 'registered_owner: { state: s }', "registered_owner: { state: 'held' }", ['normal_close_release_missing']],
+  ['deadline with a held core', `${SES}.js`, 'core: { state: s }', "core: { state: 'held' }", ['normal_close_release_missing']],
+  ['deadline with a held admission', `${SES}.js`, 'admission: { state: s }', "admission: { state: 'held' }", ['normal_close_release_missing']],
+  ['deadline without a closed state', `${SES}.js`, "state: this.closed ? 'closed' : 'ready', teardown", "state: 'ready', teardown", ['normal_close_release_missing']],
+  ['deadline with another first reason', `${SES}.js`, 'primary: this.stopCode ? { code: this.stopCode } : null', "primary: this.stopCode ? { code: 'closed' } : null", ['normal_stop_revoke_missing']],
+  ['deadline run ended with another code', `${SES}.js`, 'this.abort(new BoundedReadError(this.stopCode));', "this.abort(new BoundedReadError(this.deadlineMs === 500 ? 'closed' : this.stopCode));", ['normal_stop_revoke_missing']],
+  ['an extra request after the deadline', `${SRC}.js`, '        this.#session.assertActive();\n        if (!this.#permit', "        try { this.#session.assertActive(); } catch (e) { void this.#session.fetcher(this.#session.origin + '/x', { signal: AbortSignal.abort() }).catch(() => undefined); throw e; }\n        if (!this.#permit", ['normal_stop_revoke_missing']],
+  ['another first reason after the close', `${SES}.js`, 'primary: this.stopCode ? { code: this.stopCode } : null', "primary: this.stopCode ? { code: this.closed ? 'closed' : this.stopCode } : null", ['normal_stop_revoke_missing']],
+  ['deadline without the owner stopped', `${SES}.js`, 'this.revoked = true; ', '', ['normal_stop_revoke_missing']],
+  ['deadline with a usable Permit status', `${SES}.js`, "if (this.stopCode || this.closed) throw new BoundedReadError(this.stopCode ?? 'closed'); return", 'return', ['normal_stop_revoke_missing']],
+  ['deadline with another refusal of the Permit', `${SRC}.js`, '        this.#session.assertActive();\n        if (!this.#permit', "        try { this.#session.assertActive(); } catch { throw new BoundedReadError('closed'); }\n        if (!this.#permit", ['normal_stop_revoke_missing']],
   ['metadata without a Permit', `${SRC}.js`, 'if (!this.#permit || permit !== this.#permit)', 'if (permit && permit !== this.#permit)', ['normal_conflict_judgement_mismatch', 'normal_incomplete_judgement_mismatch', 'normal_mismatched_judgement_mismatch']],
 ];
 for (const [name, rel, from, to, want] of sl12Extras) {
@@ -780,6 +816,11 @@ const edRefusals = [
   ['no incomplete branch', `${SRC}.js`, 'if (rows.some(', 'if (families_.some(', 'MT91', 'target_missing'],
   ['no deadline timer', `${SES}.js`, "() => this.stop('deadline_exceeded')", "() => this.stop('closed')", 'MT92', 'target_missing'],
   ['two deadline timers', `${SES}.js`, '        this.timer = setTimeout(', "        this.other = () => this.stop('deadline_exceeded');\n        this.timer = setTimeout(", 'MT92', 'target_not_unique'],
+  ['no deadline timer', `${SES}.js`, "() => this.stop('deadline_exceeded')", "() => this.stop('closed')", 'MT111', 'target_missing'],
+  ['no deadline timer', `${SES}.js`, "() => this.stop('deadline_exceeded')", "() => this.stop('closed')", 'MT113', 'target_missing'],
+  ['no signal forwarding', `${SES}.js`, 'const onStop = () => controller.abort();', 'const onStop = controller.abort.bind(controller);', 'MT112', 'target_missing'],
+  ['two signal forwardings', `${SES}.js`, 'const onStop = () => controller.abort();', 'const onStop = () => controller.abort(); { const onStop = () => undefined; void onStop; }', 'MT112', 'target_not_unique'],
+  ['no charge method', `${SES}.js`, '    bindReviewReleaseSource() { }', '    chargeOther() { }\n    bindReviewReleaseSource() { }', 'MT110', 'target_missing'],
   ['no match guard', `${SRC}.js`, "match !== 'matched'", "!(match === 'matched')", 'MT99', 'target_missing'],
   ['no source class', `${SRC}.js`, 'class BoundedUpdateSetSource', 'class OtherSource', 'MT87', 'target_missing'],
 ];

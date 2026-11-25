@@ -20,6 +20,13 @@ const bytes = r => new TextEncoder().encode(JSON.stringify({ result: r }));
 const matches = (actual, expected) => Object.entries(expected).every(([k, v]) =>
   v && typeof v === 'object' && !Array.isArray(v) ? matches(actual?.[k], v) : isDeepStrictEqual(actual?.[k], v));
 
+/** A run status without its remaining time. */
+export function withoutClock(status) {
+  if (!status?.budget) return status;
+  const { remaining_ms, ...budget } = status.budget;
+  return { ...status, budget };
+}
+
 export async function check(root) {
   const reasons = [], checks = {};
   if (!exists(root, 'dist/servicenow/review-kernel/source-values.js')) return result('SL09', ['required_source_kernel_missing'], checks);
@@ -65,7 +72,8 @@ export async function check(root) {
   if (!isDeepStrictEqual(run.metered, metered) || !isDeepStrictEqual(session.stats(), metered)) reasons.push('normal_accounting_mismatch');
   if (!isDeepStrictEqual(paths, fixed.map(f => f.path))) reasons.push('normal_request_order_mismatch');
   const construction = session.constructionStatus(), status = session.reviewRunStatus();
-  checks.construction = construction; checks.run_status = status;
+  // The remaining time is a clock value and stays out of the record (ED07).
+  checks.construction = construction; checks.run_status = withoutClock(status);
   if (!matches(construction, { state: 'closed', sealed: true, teardown: 'confirmed', primary: null,
     resources: { registered_owner: { state: 'released', releases: 1 }, core: { state: 'released', releases: 1 },
       admission: { state: 'released', releases: 1 } } })) reasons.push('normal_close_incomplete');

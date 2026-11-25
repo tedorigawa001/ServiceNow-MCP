@@ -9,7 +9,8 @@
 //    `run()` rejects at once when the session stops), a silent charge is still found, and a check body that
 //    fails or never finishes still gives a verdict. Each C07-B argument judgement is also found on its own, and so
 //    are the ED01/ED04/ED05/ED07 judgements (old creation objects and scalars, by `new` and forwarded; reads;
-//    callbacks; C/G/P; readable state). `new` and forwarding are told apart by position, not by the constructor.
+//    callbacks; the error class; C/G/P across the rejections and at the charge after them; the healthy run; the close;
+//    readable state). `new` and forwarding are told apart by position, not by the constructor.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,6 +20,7 @@ import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
 import { sl05 } from './sl05-sl08-pk01.mjs';
 import { sl11, ownerRevokedAtStop } from './sl11-sl12-pk03.mjs';
+import { withoutClock } from './sl09-normal-binding.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { rmSync as rm } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -132,6 +134,17 @@ for (const [name, status, want] of stopCases) {
   if (!ok) failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} SL12 MT46 owner-at-stop ${name} -> ${ownerRevokedAtStop(status)}`);
 }
+// SL09 keeps the remaining time out of its record; everything else of the status stays.
+const clockCases = [
+  [{ state: 'closed', budget: { requests: 3, received_bytes: 4, payload_bytes: 0, remaining_ms: 59 } }, { state: 'closed', budget: { requests: 3, received_bytes: 4, payload_bytes: 0 } }],
+  [{ state: 'closed', budget: null }, { state: 'closed', budget: null }],
+  [undefined, undefined],
+];
+for (const [status, want] of clockCases) {
+  const ok = JSON.stringify(withoutClock(status)) === JSON.stringify(want);
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} SL09 record without clock -> ${JSON.stringify(withoutClock(status))}`);
+}
 // Stages B and C: run.mjs accepts them and records them; the stage-dependent slots refuse them before
 // reading. A stage outside A|B|C|full is refused with a usage error.
 const RUN = fileURLToPath(new URL('./run.mjs', import.meta.url));
@@ -160,29 +173,36 @@ try {
 // SL17 at stage full on a stub package (not the real session). `run()` of the stub rejects as soon as the session
 // stops, before the check body has finished, so the judgement must wait for the body.
 const SL17_SESSION = `import { types } from 'node:util';
-const fail = code => Object.assign(new Error(code), { code });
+export class BoundedReadError extends Error { constructor(code) { super(code); this.code = code; } }
+const fail = code => new BoundedReadError(code);
 export class BoundedReadSession {
   bytes = 0;
   static prepareNewReviewComposition(snapshot, input, options) {
     if (options !== undefined && (types.isProxy(options) || Object.hasOwn(options, 'synthetic_io'))) throw fail('invalid_input');
     return { state: 'constructor_bound' };
   }
-  run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }); }
+  run(work) { return new Promise((res, rej) => { this.abort = rej; Promise.resolve().then(work).then(res, rej); }).finally(() => this.close()); }
   stop(code) { this.stopped = code; this.abort(fail(code)); }
+  close() { this.closed = true; }
   stats() { return { requests: 0, received_bytes: 0, payload_bytes: this.bytes }; }
   reviewRunStatus() { return { state: this.stopped ? 'stopped' : 'running', budget: { remaining_ms: Math.random() } }; }
-  constructionStatus() { return { state: this.construction ?? 'ready' }; }
-  chargePayload(text) { if (this.stopped) throw fail(this.stopped); this.bytes += text.length; }
+  constructionStatus() {
+    const s = this.closed ? 'released' : 'held';
+    return { state: this.construction ?? (this.closed ? 'closed' : 'ready'), teardown: this.closed ? 'confirmed' : 'not_started',
+      resources: { registered_owner: { state: s }, core: { state: s }, admission: { state: s } } };
+  }
+  chargePayload(text) { if (this.stopped || this.closed) throw fail(this.stopped ?? 'closed'); this.bytes += text.length; }
 }
 `;
 const sl17Source = (onReject, before = '') => `import { types } from 'node:util';
+import { BoundedReadError } from '../servicenow/bounded-read.js';
 export const parseBoundedSourceInput = input => input;
 export class BoundedUpdateSetSource {
   constructor(session, input) {
     ${before}
     if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) {
       ${onReject}
-      throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });
+      throw new BoundedReadError('invalid_input');
     }
   }
 }
@@ -192,12 +212,13 @@ const sl17Session = (from, to) => {
   return SL17_SESSION.replace(from, to);
 };
 const STOPPED_STATS = sl17Session('stats() {', 'stats() { if (this.stopped) throw fail(this.stopped);');
+const OPEN = ['post_rejection_close_incomplete'];
 // `run()` fulfils at the stop, so only the unfinished body can give `normal_session_failed`.
 const RUN_FULFILS = sl17Session('this.abort = rej;', 'this.abort = () => res();');
 const OBJ = "typeof arguments[2] === 'object' && arguments[2] !== null";
 const STOPPED = ['normal_session_failed', 'post_rejection_accounting_lost', 'rejection_state_changed'];
 const EXTRA = ['source_extra_argument_accepted'], READ = ['source_creation_read'];
-const INVALID = "throw Object.assign(new Error('invalid_input'), { code: 'invalid_input' });";
+const INVALID = "throw new BoundedReadError('invalid_input');";
 // The nth call with a third value (1 = `new`, 2 = `Reflect.construct`): `new` and forwarding look the same to a
 // constructor, so each input is broken by its position.
 const nth = (value, n) => `if (arguments.length === 3 && arguments[2] === ${value} && (BoundedUpdateSetSource.seen = (BoundedUpdateSetSource.seen ?? 0) + 1) === ${n})`;
@@ -239,14 +260,40 @@ const sl17Cases = [
   ['payload charged by a rejection', "session.chargePayload('m');", ['rejection_accounting_changed']],
   ['request counted by a rejection', 'session.stats = () => ({ requests: 1, received_bytes: 0, payload_bytes: session.bytes });', ['rejection_accounting_changed']],
   ['bytes counted by a rejection', 'session.stats = () => ({ requests: 0, received_bytes: 1, payload_bytes: session.bytes });', ['rejection_accounting_changed']],
-  ['a request already counted before the rejections', '', ['rejection_accounting_changed'], sl17Session('requests: 0,', 'requests: 1,')],
-  ['bytes already received before the rejections', '', ['rejection_accounting_changed'], sl17Session('received_bytes: 0,', 'received_bytes: 1,')],
-  ['first charge metered short', '', ['rejection_accounting_changed'], sl17Session('this.bytes += text.length;', 'this.bytes += 1;')],
+  ['a request already counted before the rejections', '', ['healthy_accounting_mismatch', 'rejection_accounting_changed'], sl17Session('requests: 0,', 'requests: 1,')],
+  ['bytes already received before the rejections', '', ['healthy_accounting_mismatch', 'rejection_accounting_changed'], sl17Session('received_bytes: 0,', 'received_bytes: 1,')],
+  ['first charge metered short', '', ['healthy_accounting_mismatch', 'rejection_accounting_changed'], sl17Session('this.bytes += text.length;', 'this.bytes += 1;')],
   ['payload reset by a rejection', 'session.bytes = 0;', ['rejection_accounting_changed']],
   ['run status changed by a rejection', "session.reviewRunStatus = () => ({ state: 'stopped' });", ['rejection_state_changed']],
-  ['construction diagnostics changed by a rejection', "session.construction = 'failed';", ['rejection_state_changed']],
+  ['construction diagnostics changed by a rejection', "session.construction ??= session.closed ? undefined : 'failed'; session.close = () => { session.closed = true; session.construction = undefined; };", ['rejection_state_changed']],
+  ['requests counted by the charge after the rejections', "const charge = session.chargePayload.bind(session); let n = 0; session.stats = () => ({ requests: n, received_bytes: 0, payload_bytes: session.bytes }); session.chargePayload = p => { charge(p); n++; };", ['post_rejection_accounting_lost']],
+  ['bytes counted by the charge after the rejections', "const charge = session.chargePayload.bind(session); let n = 0; session.stats = () => ({ requests: 0, received_bytes: n, payload_bytes: session.bytes }); session.chargePayload = p => { charge(p); n++; };", ['post_rejection_accounting_lost']],
+  ['charge after the rejections metered twice', 'const charge = session.chargePayload.bind(session); session.chargePayload = p => { charge(p); session.bytes += 1; };', ['post_rejection_accounting_lost']],
+  ['session left open after the rejections', 'session.close = () => {};', OPEN],
+  ['session left open in the healthy run', '', OPEN, sl17Session('close() {', 'close() { if (!this.rejected) return;')],
+  ['owner not released', '', OPEN, sl17Session('registered_owner: { state: s }', "registered_owner: { state: 'held' }")],
+  ['core not released', '', OPEN, sl17Session('core: { state: s }', "core: { state: 'held' }")],
+  ['admission not released', '', OPEN, sl17Session('admission: { state: s }', "admission: { state: 'held' }")],
+  ['teardown not confirmed', '', OPEN, sl17Session("this.closed ? 'confirmed' : 'not_started'", "'not_started'")],
+  ['closed state not reported', '', OPEN, sl17Session("(this.closed ? 'closed' : 'ready')", "'ready'")],
+  ['charge accepted after the close', '', OPEN, sl17Session('if (this.stopped || this.closed) throw', 'if (this.stopped) throw')],
+  ['construction diagnostics fail after the close', '', OPEN, sl17Session('constructionStatus() {', "constructionStatus() { if (this.closed) throw fail('closed');")],
+  ['healthy charge dropped', '', ['healthy_accounting_mismatch', 'post_rejection_accounting_lost'], sl17Session('this.bytes += text.length;', "this.bytes += text === 'x' ? 0 : text.length;")],
+  ['healthy charge refused', '', ['healthy_accounting_mismatch', 'post_rejection_accounting_lost'], sl17Session('chargePayload(text) {', "chargePayload(text) { if (text === 'x') throw fail('closed');")],
+  ['healthy start metered short', '', ['healthy_accounting_mismatch', 'rejection_accounting_changed'], sl17Session('this.bytes += text.length;', 'this.bytes += 1;')],
+  ['rejected with another class', '', ['source_rejection_class_mismatch'], SL17_SESSION, false, "if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw Object.assign(new Error('x'), { code: 'invalid_input' });"],
+  ['one rejection with another class', '', ['source_rejection_class_mismatch'], SL17_SESSION, false, "if (arguments.length === 3 && arguments[2] === 0) throw Object.assign(new Error('x'), { code: 'invalid_input' });"],
+  // One of the three runs (1 = healthy, 2 = judgement, 3 = accounting) fails or stays open on its own.
+  ...[1, 2, 3].map(n => [`only run ${n} fails`, '', ['normal_session_failed'], sl17Session('.then(work).then(res, rej);',
+    `.then(work).then(v => { if ((globalThis.sl17Run = (globalThis.sl17Run ?? 0) + 1) === ${n}) throw fail('closed'); return v; }).then(res, rej);`)]),
+  ...[1, 3].map(n => [`only session ${n} left open`, '', OPEN, sl17Session('close() {', `close() { if ((globalThis.sl17Run = (globalThis.sl17Run ?? 0) + 1) === ${n}) return;`)]),
+  ['charge metered but refused', '', ['healthy_accounting_mismatch', 'post_rejection_accounting_lost'], sl17Session('this.bytes += text.length;', "this.bytes += text.length; if (text === 'x') throw fail('closed');")],
+  ['charge after the rejections metered but refused', "const charge = session.chargePayload.bind(session); session.chargePayload = p => { charge(p); throw new BoundedReadError('closed'); };", ['post_rejection_accounting_lost']],
+  ['first charge refused', '', ['healthy_accounting_mismatch', 'normal_session_failed', 'post_rejection_accounting_lost', 'rejection_accounting_changed', 'rejection_state_changed'],
+    sl17Session('chargePayload(text) {', "chargePayload(text) { if (text === 'ab') throw fail('closed');")],
+  ['no error class exported', '', ['required_session_missing'], SL17_SESSION.replace('export class BoundedReadError extends', 'export const BoundedReadError = 1;\nclass OwnError extends').replace('new BoundedReadError(code)', 'new OwnError(code)')],
   ['status not readable', '', ['rejection_state_changed'], sl17Session('reviewRunStatus() {', "reviewRunStatus() { throw fail('internal_review_error');")],
-  ['construction diagnostics not readable', '', ['rejection_state_changed'], sl17Session('constructionStatus() {', "constructionStatus() { throw fail('internal_review_error');")],
+  ['construction diagnostics not readable', '', ['post_rejection_close_incomplete', 'rejection_state_changed'], sl17Session('constructionStatus() {', "constructionStatus() { throw fail('internal_review_error');")],
 ];
 for (const [name, onReject, want, session = SL17_SESSION, unsettled = false, before = ''] of sl17Cases) {
   const root = mkdtempSync(join(tmpdir(), 'candidate-sl17-'));
@@ -259,10 +306,11 @@ for (const [name, onReject, want, session = SL17_SESSION, unsettled = false, bef
     const out = await sl17(root, { stage: 'full' });
     const ok = out.verdict === (want.length ? 'fail' : 'pass') && JSON.stringify(out.reasons) === JSON.stringify(want)
       && (out.checks.source_constructor?.body_unsettled === true) === unsettled;
+    delete globalThis.sl17Run;
     if (!ok) failed++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} SL17 stub ${name} -> ${out.verdict} ${out.reasons.join(',')}`);
   } finally { rm(root, { recursive: true, force: true }); }
 }
 for (const [name, ok] of stageCases) { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} stage ${name}`); }
-console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + stageCases.length + sl17Cases.length} cases ok`);
+console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + clockCases.length + stageCases.length + sl17Cases.length} cases ok`);
 process.exitCode = failed ? 1 : 0;

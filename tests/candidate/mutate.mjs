@@ -1,12 +1,12 @@
 // AP05 PΔ mutation generator for the stage-A candidate, the SA rows of the next stage, the ND rows of
-// the ND stage, the S02 rows and the ED01/ED04/ED05/ED07 rows of the stage-full candidate
+// the ND stage, the S02 rows and the ED01/ED04/ED05/ED07 rows (groups ed and ed2) of the stage-full candidate
 // (development-only; never shipped).
 // Each AP5-MT row puts exactly one mutation into a fresh copy of the extracted candidate root.
 // A row's target must be found exactly once; otherwise the row is not started (target_missing /
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02|ed]
+//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02|ed|ed2]
 //   node tests/candidate/mutate.mjs plan  <root> [group]  (locate the targets, write nothing;
 //                                                          default: the stage-A groups first+runtime)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
@@ -124,6 +124,13 @@ const acceptThird = cond => (t, w) => intoSourceConstructor(t, `if (arguments.le
 const acceptKey = cond => (t, w) => intoSourceConstructor(t, `if (${OBJECT_THIRD} && Object.hasOwn(arguments[2], 'key') && ${cond}) return;`, w);
 const raiseStat = name => (t, w) => intoSourceConstructor(t,
   `if (${REJECTED}) { const read = session.stats.bind(session); session.stats = () => { const s = read(); return { ...s, ${name}: s.${name} + 1 }; }; }`, w);
+/** After a rejection, the next charge also raises the value that `stats()` shows for `name`. */
+const raiseAtCharge = name => (t, w) => intoSourceConstructor(t,
+  `if (${REJECTED}) { const charge = session.chargePayload.bind(session), read = session.stats.bind(session); let extra = 0; `
+  + `session.stats = () => { const s = read(); return { ...s, ${name}: s.${name} + extra }; }; session.chargePayload = p => { charge(p); extra++; }; }`, w);
+/** The stop call of the session's deadline timer. */
+const deadlineStop = (n, parents) => n.type === 'CallExpression' && prop(n.callee) === 'stop' && n.arguments[0]?.value === 'deadline_exceeded'
+  && parents.at(-1)?.type === 'ArrowFunctionExpression';
 /** Append one parameter to the source constructor. */
 function addSourceParameter(text, name, where) {
   const fn = sourceConstructor(text, where);
@@ -330,9 +337,7 @@ const ROWS = [
   ['MT91', 'SL12', 'normal_incomplete_judgement_mismatch', ['edit', `${SOURCE}.js`, inSource((n, parents) => n.type === 'CallExpression'
     && prop(n.callee) === 'some' && n.callee.object.type === 'Identifier' && n.callee.object.name === 'rows'
     && parents.at(-1)?.type === 'IfStatement', 'false')], 'ed'],
-  ['MT92', 'SL12', 'normal_deadline_stop_missing', ['edit', `${SESSION}.js`, (t, w) => replaceNode(t, 'BoundedReadSession',
-    (n, parents) => n.type === 'CallExpression' && prop(n.callee) === 'stop' && n.arguments[0]?.value === 'deadline_exceeded'
-      && parents.at(-1)?.type === 'ArrowFunctionExpression', 'undefined', w)], 'ed'],
+  ['MT92', 'SL12', 'normal_deadline_stop_missing', ['edit', `${SESSION}.js`, (t, w) => replaceNode(t, 'BoundedReadSession', deadlineStop, 'undefined', w)], 'ed'],
   ['MT93', 'SL23', 's02_js_map_present', ['edit', `${SESSION}.js.map`, (t, w) => embed(t, 'claimPrivateCompositionSource();\n', w)], 'ed'],
   ['MT94', 'SL23', 's02_declaration_map_present', ['edit', `${SOURCE}.d.ts.map`, (t, w) => embed(t, 'type Mutation = CompositionSourceConstruction;\n', w)], 'ed'],
   ['MT95', 'SL23', 's02_class_surface_present', ['edit', `${SESSION}.js`, (t, w) =>
@@ -351,6 +356,24 @@ const ROWS = [
   ['MT103', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, raiseStat('requests')], 'ed'],
   ['MT104', 'SL17', 'rejection_accounting_changed', ['edit', `${SOURCE}.js`, raiseStat('received_bytes')], 'ed'],
   ['MT105', 'SL17', 'source_callback_invoked', ['edit', `${SOURCE}.js`, callThird('rejectStatus')], 'ed', ['source_creation_read']],
+  // Rows for the gaps found while writing item 1 (group 'ed2', approved 2026-11-25): MT106..MT110 break the rejection
+  // class, the C/G part of the charge after the rejections, the close and the healthy charge of SL17; MT111..MT113
+  // break the first reason, the in-flight signal and the close of SL12. MT110 also breaks the charge after the
+  // rejections, so `post_rejection_accounting_lost` is on its allow-list. No row breaks only the revocation at the
+  // deadline: reading the status revokes an expired run by itself, so that break cannot be seen from outside.
+  ['MT106', 'SL17', 'source_rejection_class_mismatch', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, `if (${REJECTED}) throw Object.assign(new Error('mutation'), { code: 'invalid_input' });`, w)], 'ed2'],
+  ['MT107', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, raiseAtCharge('requests')], 'ed2'],
+  ['MT108', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, raiseAtCharge('received_bytes')], 'ed2'],
+  ['MT109', 'SL17', 'post_rejection_close_incomplete', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, `if (${REJECTED}) session.close = () => { };`, w)], 'ed2'],
+  ['MT110', 'SL17', 'healthy_accounting_mismatch', ['edit', `${SESSION}.js`, (t, w) =>
+    intoMethod(t, isMethod('chargePayload'), "if (arguments[0] === 'x') return;", w)], 'ed2', ['post_rejection_accounting_lost']],
+  ['MT111', 'SL12', 'normal_deadline_stop_missing', ['edit', `${SESSION}.js`, (t, w) => replaceNode(t, 'BoundedReadSession', deadlineStop, "this.stop('cancelled')", w)], 'ed2'],
+  ['MT112', 'SL12', 'normal_stop_signal_missing', ['edit', `${SESSION}.js`, (t, w) => replaceNode(t, 'BoundedReadSession', (n, parents) =>
+    n.type === 'ArrowFunctionExpression' && parents.at(-1)?.type === 'VariableDeclarator' && parents.at(-1).id?.name === 'onStop', '() => undefined', w)], 'ed2'],
+  ['MT113', 'SL12', 'normal_close_release_missing', ['edit', `${SESSION}.js`, (t, w) =>
+    replaceNode(t, 'BoundedReadSession', deadlineStop, "(this.close = () => { }, this.stop('deadline_exceeded'))", w)], 'ed2'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -404,8 +427,8 @@ const ROWS = [
  * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
  * ten SL23 rows and the eight SL17 rows of the stage-full candidate (MT57..MT74), which need a candidate
  * without S02, and 'ed' for the thirty-one rows of ED01, ED04, ED05 and ED07 (MT75..MT105, SL12, SL17 and SL23), which
- * need the same candidate. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before
- * the run. It is empty for every row except MT29, MT66 and the 'ed' rows named above.
+ * need the same candidate, as do the eight rows of group 'ed2' (MT106..MT113, SL12 and SL17). `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before
+ * the run. It is empty for every row except MT29, MT66 and the 'ed' and 'ed2' rows named above.
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));
 const STAGE_A = new Set(['first', 'runtime']);

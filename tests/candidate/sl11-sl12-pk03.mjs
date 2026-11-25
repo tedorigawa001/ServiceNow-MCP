@@ -3,7 +3,10 @@
 // session; SL12 drives a normal session through parent -> release -> stop -> close.
 // Reason codes follow AP5-MT44..MT48.
 // SL12 also judges, for ED04 and ED07 (approved 2026-11-25), five normal release judgements, a normal two-argument
-// equivalent run for an explicit `undefined` third argument, and the deadline stop (`normalJudgements` below).
+// equivalent run for an explicit `undefined` third argument, and the deadline stop (`normalJudgements` below). When
+// that stop works, the first reason, the refused Permit, the in-flight signal and the release are judged at the
+// deadline too, with the reasons of the cancelled case. A missing revocation at the deadline alone cannot be told
+// apart: reading the status revokes an expired run by itself.
 // They are fixed inputs, not every branch of the legacy judgement. Reason codes follow AP5-MT87..MT92, MT98, MT99.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -163,6 +166,41 @@ export async function normalJudgements({ ServiceNowClient, BoundedUpdateSetSourc
       .then(() => 'resolved', e => e?.code ?? String(e));
     assert.equal(outcome, 'deadline_exceeded'); assert.equal(workDone, false, 'the run waited for its work');
   });
+  if (checks.deadline_stop !== 'ok') return;
+  // parent → matched, then the metadata request is still in flight when the deadline passes.
+  let served = 0, signal, atAbort, source, permit;
+  const answers = [() => json({ sys_id: updateSet, state: 'in progress', application: 'global', ...version }), () => json(matched)];
+  const session = client('CANDIDATE_CHECK_ONLY_AA').createBoundedReadSession({ limits: { deadlineMs: 500 }, fetch: async (request, init) => {
+    const answer = answers[served++];
+    if (answer) return answer();
+    signal = init?.signal;
+    return new Promise((resolve, reject) => signal?.addEventListener('abort', () => {
+      try { const s = session.reviewRunStatus(); atAbort = { state: s.state, code: s.primary?.code }; } catch (e) { atAbort = { error: e?.code ?? String(e) }; }
+      reject(new DOMException('aborted', 'AbortError'));
+    }, { once: true }));
+  } });
+  const outcome = await session.run(async () => {
+    source = new BoundedUpdateSetSource(session, parseBoundedSourceInput({ update_set_sys_id: updateSet }));
+    await source.readParent();
+    const release = await source.resolveRelease();
+    permit = release.permit;
+    return Promise.race([source.listMetadata(permit).then(() => 'resolved', e => e?.code), new Promise(done => setTimeout(done, 3000, 'hung'))]);
+  }).then(v => `work:${v}`, e => e?.code ?? String(e));
+  const after = await source?.listMetadata(permit).then(() => 'resolved', e => e?.code ?? String(e));
+  const status = (() => { try { return session.reviewRunStatus(); } catch (e) { return { error: e?.code ?? String(e) }; } })();
+  const construction = session.constructionStatus();
+  checks.deadline_inflight = { outcome, served, at_abort: atAbort, aborted: !!signal?.aborted, after, primary: status.primary?.code, state: construction.state };
+  await probe(reasons, checks, 'deadline_revoke', 'normal_stop_revoke_missing', () => {
+    assert.equal(outcome, 'deadline_exceeded'); assert.equal(served, 3); assert.equal(status.primary?.code, 'deadline_exceeded');
+    if (atAbort) assert.deepEqual(atAbort, { state: 'stopped', code: 'deadline_exceeded' });
+    assert.equal(after, 'deadline_exceeded');
+    assert.throws(() => source.reviewReleaseStatus(permit));
+  });
+  if (!signal?.aborted) reasons.push('normal_stop_signal_missing');
+  await probe(reasons, checks, 'deadline_release', 'normal_close_release_missing', () => {
+    assert.equal(construction.state, 'closed'); assert.equal(construction.teardown, 'confirmed');
+    for (const k of ['registered_owner', 'core', 'admission']) assert.equal(construction.resources?.[k]?.state, 'released', k);
+  });
 }
 
 export async function sl12(root) {
@@ -186,7 +224,9 @@ export async function sl12(root) {
     oauth: { clientId: 'unused', clientSecret: 'unused' } });
   const session = client.createBoundedReadSession({ fetch });
   const started = session.startedAt, deadline = session.deadlineMs, policy = session.releasePolicy;
-  checks.started_at = started; checks.deadline_ms = deadline;
+  // The clock values themselves stay out of the record (ED07): only whether they are as expected.
+  checks.started_at_in_range = Number.isFinite(Date.parse(started)) && Date.parse(started) >= before - 1000 && Date.parse(started) <= Date.now() + 1000;
+  checks.deadline_positive_integer = Number.isInteger(deadline) && deadline > 0;
   await probe(reasons, checks, 'normal_time', 'normal_time_origin_changed', () => {
     const t = Date.parse(started);
     assert(Number.isFinite(t) && t >= before - 1000 && t <= Date.now() + 1000, 'startedAt is not the construction time');

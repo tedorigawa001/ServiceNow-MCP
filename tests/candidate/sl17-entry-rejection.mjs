@@ -13,10 +13,15 @@
 // For ED01/ED04/ED05/ED07 (approved 2026-11-25) the rejected third values also include the old creation objects
 // (key object/undefined/null, seven callbacks, the whole old creation type) and false/0/'', each by `new` and by `Reflect.construct`; an object with
 // counting getters and a counting Proxy must be rejected unread (`source_creation_read`); no callback may run
-// (`source_callback_invoked`). The session is charged two bytes first; C/G/P (with zero requests) and the readable
-// status and construction diagnostics must be the same before and after the rejections
-// (`rejection_accounting_changed`, `rejection_state_changed`). Reservations are not compared: they exist only in
-// the preparation path. "Not read" and "not called" hold for the inputs used here.
+// (`source_callback_invoked`), and the rejection must be the candidate's own BoundedReadError
+// (`source_rejection_class_mismatch`). Accounting has its own runs, apart from the judgement of the arguments (approved
+// 2026-11-25): a healthy run charges two bytes and then one (`healthy_accounting_mismatch`); a second run starts the
+// same way, makes every rejection, compares C/G/P and the readable status and construction diagnostics across them
+// (`rejection_accounting_changed`, `rejection_state_changed`) and then charges one byte, which must change C/G/P as in
+// the healthy run; both sessions must be closed and released afterwards (`post_rejection_close_incomplete`). The charge
+// after the rejections is compared by its change, not by the final value, so a row that raises a value during the
+// rejections keeps one reason. Reservations are not compared: they exist only in the preparation path. "Not read" and
+// "not called" hold for the inputs used here.
 // Runtime check against the extracted candidate only. Reason code for a missing early guard
 // follows AP5-MT11.
 import { pathToFileURL } from 'node:url';
@@ -44,20 +49,45 @@ const stateOf = session => seen(() => {
 });
 
 /** Call synchronously; report the thrown code, whether a value (or thenable) came back, and drain it. */
-async function attempt(fn) {
+async function attempt(fn, ErrorClass) {
   let value, error;
   try { value = fn(); } catch (e) { error = e; }
   const thenable = !!value && typeof value.then === 'function';
   if (thenable) await Promise.resolve(value).catch(() => undefined);
-  return { code: error?.code, threw: error !== undefined, returned: value !== undefined, thenable, state: value?.state };
+  return { code: error?.code, threw: error !== undefined, returned: value !== undefined, thenable, state: value?.state,
+    own_class: ErrorClass && error !== undefined ? error instanceof ErrorClass : undefined };
 }
 
-/** C/G/P unchanged across the rejections, read successfully, with no request and the two bytes charged first. */
-function sameAccounting(pair) {
-  if (!pair || pair.before !== pair.after) return false;
-  let stats;
-  try { stats = JSON.parse(pair.before); } catch { return false; }
-  return stats?.requests === 0 && stats.received_bytes === 0 && stats.payload_bytes === 2;
+const stats = (requests, received_bytes, payload_bytes) => JSON.stringify({ requests, received_bytes, payload_bytes });
+/** C/G/P as one string in a fixed order; a failed read is kept as its code. */
+const accountingOf = session => seen(() => {
+  const s = session.stats();
+  return { requests: s.requests, received_bytes: s.received_bytes, payload_bytes: s.payload_bytes };
+});
+/** The change of C/G/P between two reads, or undefined when one of them failed. */
+function change(before, after) {
+  try {
+    const [a, b] = [JSON.parse(before), JSON.parse(after)];
+    return stats(b.requests - a.requests, b.received_bytes - a.received_bytes, b.payload_bytes - a.payload_bytes);
+  } catch { return undefined; }
+}
+/** Run `work` inside the session; a failed run and a body that does not finish are recorded. */
+async function inRun(session, record, work) {
+  let body;
+  await session.run(() => body = work()).catch(e => { record.run_error = e?.code ?? String(e); });
+  let timer;
+  const late = new Promise(done => { timer = setTimeout(done, BODY_WAIT_MS, true); });
+  if (await Promise.race([Promise.resolve(body).then(() => false, () => false), late])) record.body_unsettled = true;
+  clearTimeout(timer);
+}
+/** Closed and released after its run; the class's own charge is used, so a replaced one cannot hide an open session. */
+function closeOf(session, SessionClass) {
+  const c = (() => { try { return session.constructionStatus(); } catch (e) { return { error: e?.code ?? String(e) }; } })();
+  let refused = false;
+  try { SessionClass.prototype.chargePayload.call(session, 'y'); } catch { refused = true; }
+  const resources = Object.fromEntries(['registered_owner', 'core', 'admission'].map(k => [k, c.resources?.[k]?.state]));
+  return { state: c.state, teardown: c.teardown, resources, refused, error: c.error,
+    ok: c.state === 'closed' && c.teardown === 'confirmed' && Object.values(resources).every(s => s === 'released') && refused };
 }
 
 export async function check(root, { stage } = {}) {
@@ -66,7 +96,7 @@ export async function check(root, { stage } = {}) {
   for (const rel of ['dist/servicenow/bounded-read.js', 'dist/review/bounded-source.js', 'dist/servicenow/client.js'])
     if (!exists(root, rel)) return result('SL17', ['required_session_missing'], checks);
   const mod = rel => import(pathToFileURL(join(root, ...rel.split('/'))).href);
-  const { BoundedReadSession } = await mod('dist/servicenow/bounded-read.js');
+  const { BoundedReadSession, BoundedReadError } = await mod('dist/servicenow/bounded-read.js');
   const { BoundedUpdateSetSource, parseBoundedSourceInput } = await mod('dist/review/bounded-source.js');
   const { ServiceNowClient } = await mod('dist/servicenow/client.js');
   const prepare = options => BoundedReadSession.prepareNewReviewComposition(snapshot(), input, options);
@@ -106,60 +136,80 @@ export async function check(root, { stage } = {}) {
     checks.source_constructor = 'out_of_scope_stage_A';
     return result('SL17', reasons, checks);
   }
-  // C07-B source constructor arguments, inside a normal session that never dispatches.
-  const client = new ServiceNowClient(snapshot());
-  const session = client.createBoundedReadSession({ fetch: async () => { throw new Error('no dispatch in SL17'); } });
+  if (typeof BoundedReadError !== 'function') return result('SL17', [...reasons, 'required_session_missing'], checks);
+  // C07-B source constructor arguments and the accounting, inside normal sessions that never dispatch.
+  const open = token => new ServiceNowClient(snapshot({ perUserBearerToken: token }))
+    .createBoundedReadSession({ fetch: async () => { throw new Error('no dispatch in SL17'); } });
   const parsed = parseBoundedSourceInput(input);
-  const ctor = {};
-  let body;
   const calls = Object.fromEntries(CALLBACKS.map(n => [n, 0]));
-  const creation = key => ({ key, ...Object.fromEntries(CALLBACKS.map(n => [n, () => { calls[n]++; return {}; }])) });
   let getterReads = 0, proxyTraps = 0;
-  const getters = Object.defineProperties({}, Object.fromEntries(['key', ...CALLBACKS].map(n =>
-    [n, { enumerable: true, get() { getterReads++; return undefined; } }])));
-  const trapped = new Proxy({}, Object.fromEntries(['get', 'has', 'ownKeys', 'getOwnPropertyDescriptor', 'getPrototypeOf'].map(n =>
-    [n, (...args) => { proxyTraps++; return Reflect[n](...args); }])));
-  const direct = third => attempt(() => new BoundedUpdateSetSource(session, parsed, third));
-  const forwarded = third => attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, third]));
-  // Every rejection in a fixed order; the fourth argument comes last (AP5-MT66 stops the session there).
-  const both = (name, make) => [[name, () => direct(make())], [`${name}_forwarded`, () => forwarded(make())]];
-  const rejections = [
-    ...both('object_third', () => ({})), ...both('null_third', () => null),
-    ...Object.entries(OLD_KEYS).flatMap(([name, key]) => both(name, () => creation(key()))),
-    ...Object.entries(SCALARS).flatMap(([name, value]) => both(name, () => value)),
-    ...both('getter_third', () => getters), ...both('proxy_third', () => trapped),
-    ['fourth_argument', () => attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, undefined, undefined]))],
-    ['fourth_argument_direct', () => attempt(() => new BoundedUpdateSetSource(session, parsed, undefined, undefined))],
-  ];
-  await session.run(() => body = (async () => {
-    ctor.explicit_undefined = await direct(undefined);
-    ctor.explicit_undefined_forwarded = await forwarded(undefined);
-    session.chargePayload('ab');
-    const accounting = seen(() => session.stats()), state = stateOf(session);
+  /** Every rejection in a fixed order; the fourth argument comes last (AP5-MT66 stops the session there). */
+  const rejectionsIn = session => {
+    const creation = key => ({ key, ...Object.fromEntries(CALLBACKS.map(n => [n, () => { calls[n]++; return {}; }])) });
+    const getters = Object.defineProperties({}, Object.fromEntries(['key', ...CALLBACKS].map(n =>
+      [n, { enumerable: true, get() { getterReads++; return undefined; } }])));
+    const trapped = new Proxy({}, Object.fromEntries(['get', 'has', 'ownKeys', 'getOwnPropertyDescriptor', 'getPrototypeOf'].map(n =>
+      [n, (...args) => { proxyTraps++; return Reflect[n](...args); }])));
+    const make = third => () => attempt(() => new BoundedUpdateSetSource(session, parsed, third()), BoundedReadError);
+    const forward = third => () => attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, third()]), BoundedReadError);
+    const both = (name, third) => [[name, make(third)], [`${name}_forwarded`, forward(third)]];
+    return [
+      ...both('object_third', () => ({})), ...both('null_third', () => null),
+      ...Object.entries(OLD_KEYS).flatMap(([name, key]) => both(name, () => creation(key()))),
+      ...Object.entries(SCALARS).flatMap(([name, value]) => both(name, () => value)),
+      ...both('getter_third', () => getters), ...both('proxy_third', () => trapped),
+      ['fourth_argument', () => attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, undefined, undefined]), BoundedReadError)],
+      ['fourth_argument_direct', () => attempt(() => new BoundedUpdateSetSource(session, parsed, undefined, undefined), BoundedReadError)],
+    ];
+  };
+  // Healthy run first: the same start and the same charge, without a rejection.
+  const healthy = {}, healthySession = open('CANDIDATE_CHECK_ONLY_C');
+  await inRun(healthySession, healthy, async () => {
+    healthySession.chargePayload('ab');
+    healthy.before = accountingOf(healthySession);
+    healthy.charge = await attempt(() => healthySession.chargePayload('x'));
+    healthy.after = accountingOf(healthySession);
+  });
+  healthy.close = closeOf(healthySession, BoundedReadSession);
+  // The judgement of the arguments.
+  const ctor = {}, session = open('CANDIDATE_CHECK_ONLY_A'), rejections = rejectionsIn(session);
+  await inRun(session, ctor, async () => {
+    ctor.explicit_undefined = await attempt(() => new BoundedUpdateSetSource(session, parsed, undefined));
+    ctor.explicit_undefined_forwarded = await attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, undefined]));
     for (const [name, run] of rejections) ctor[name] = await run();
-    ctor.callbacks = { ...calls };
-    ctor.creation_reads = { getters: getterReads, traps: proxyTraps };
-    ctor.accounting = { before: accounting, after: seen(() => session.stats()) };
-    ctor.state = { before: state, after: stateOf(session) };
-    // Same session after the rejections: one more payload charge is metered exactly once.
-    const before = session.stats().payload_bytes;
-    ctor.post_rejection_charge = await attempt(() => session.chargePayload('x'));
-    ctor.post_rejection_payload = session.stats().payload_bytes - before;
-  })()).catch(e => { ctor.run_error = e?.code ?? String(e); });
-  let timer;
-  const late = new Promise(done => { timer = setTimeout(done, BODY_WAIT_MS, true); });
-  if (await Promise.race([Promise.resolve(body).then(() => false, () => false), late])) ctor.body_unsettled = true;
-  clearTimeout(timer);
-  checks.source_constructor = ctor;
+  });
+  ctor.callbacks = { ...calls };
+  ctor.creation_reads = { getters: getterReads, traps: proxyTraps };
+  // The accounting across the same rejections, in its own session.
+  const accounting = {}, accountingSession = open('CANDIDATE_CHECK_ONLY_B');
+  await inRun(accountingSession, accounting, async () => {
+    accountingSession.chargePayload('ab');
+    accounting.before = accountingOf(accountingSession);
+    accounting.state_before = stateOf(accountingSession);
+    for (const [, run] of rejectionsIn(accountingSession)) await run();
+    accounting.after = accountingOf(accountingSession);
+    accounting.state_after = stateOf(accountingSession);
+    accounting.charge = await attempt(() => accountingSession.chargePayload('x'));
+    accounting.final = accountingOf(accountingSession);
+  });
+  accounting.close = closeOf(accountingSession, BoundedReadSession);
+  checks.healthy = healthy; checks.source_constructor = ctor; checks.accounting = accounting;
+
   if (ctor.explicit_undefined?.threw || ctor.explicit_undefined_forwarded?.threw) reasons.push('explicit_undefined_rejected');
   // A rejection that was never reached (the body ended early) is not a rejection.
-  for (const [k] of rejections)
+  for (const [k] of rejections) {
     if (ctor[k]?.code !== 'invalid_input') reasons.push('source_extra_argument_accepted');
-  if (CALLBACKS.some(n => calls[n] !== 0)) reasons.push('source_callback_invoked');
-  if (getterReads || proxyTraps) reasons.push('source_creation_read');
-  if (!sameAccounting(ctor.accounting)) reasons.push('rejection_accounting_changed');
-  if (!ctor.state || ctor.state.before !== ctor.state.after || ctor.state.before.startsWith('failed:')) reasons.push('rejection_state_changed');
-  if (ctor.post_rejection_charge?.threw || ctor.post_rejection_payload !== 1) reasons.push('post_rejection_accounting_lost');
-  if (ctor.run_error || ctor.body_unsettled) reasons.push('normal_session_failed');
+    else if (!ctor[k].own_class) reasons.push('source_rejection_class_mismatch');
+  }
+  if (Object.values(ctor.callbacks).some(n => n !== 0)) reasons.push('source_callback_invoked');
+  if (ctor.creation_reads.getters || ctor.creation_reads.traps) reasons.push('source_creation_read');
+  const healthyChange = change(healthy.before, healthy.after);
+  if (healthy.before !== stats(0, 0, 2) || healthyChange !== stats(0, 0, 1) || healthy.charge?.threw) reasons.push('healthy_accounting_mismatch');
+  if (accounting.before !== stats(0, 0, 2) || accounting.before !== accounting.after) reasons.push('rejection_accounting_changed');
+  if (!accounting.state_before || accounting.state_before !== accounting.state_after || accounting.state_before.startsWith('failed:'))
+    reasons.push('rejection_state_changed');
+  if (accounting.charge?.threw || change(accounting.after, accounting.final) !== stats(0, 0, 1)) reasons.push('post_rejection_accounting_lost');
+  if (!healthy.close.ok || !accounting.close.ok) reasons.push('post_rejection_close_incomplete');
+  if ([healthy, ctor, accounting].some(r => r.run_error || r.body_unsettled)) reasons.push('normal_session_failed');
   return result('SL17', reasons, checks);
 }

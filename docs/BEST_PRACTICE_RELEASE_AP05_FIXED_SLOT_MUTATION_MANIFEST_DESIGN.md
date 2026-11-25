@@ -1,7 +1,9 @@
 # AP05：PK01〜04の固定slot・変異manifest案
 
-Version: release-ap05-fixed-slot-mutation-manifest-draft-0.46 / Date: 2026-11-19。
-Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。S02の段階（段階 `full`）に向けて、新しいslot SL23とSL17の拡張、変異の行（MT57〜MT68）の設計を2026-11-24に、SL17の判定を破る6行（MT69〜MT74）の追加を2026-11-25に承認し、検査器と変異の行を実装した。2026-11-25、撤去の前の候補 `773c3bd` にSL23・SL17・SL10を段階 `full` で当て、動かす前に決めた結果ちょうどで3つとも不合格になることを確かめた。この記録の照会は合格（§12）。撤去した候補 `9ad7d6d` では、SL05〜SL21・SL23の18本が段階 `full` で合格し、変異の37行（群 `sa`・`nd`・`s02`、MT57〜MT74を含む）すべてで意図した失敗を検出した（どちらも照会は合格）。続けて、段階Aの37行も、段階 `full` の候補で、すべて期待した1つの理由ちょうどで検出した（照会は合格）。変異の74行を、段階 `full` の候補ですべて検出した。ED01・04・05・07の項目1に向けて、SL12・SL17・SL23に足す検査と変異の31行（MT75〜MT105、群 `ed`）の設計を2026-11-25に承認し、実装した。同日、追加のp2系列で、SL12・SL17・SL23が段階 `full` で合格し、追加のpd3系列で新しい31行、pd4系列で今の22行のすべてで意図した失敗を検出した（どれも照会は合格、§13）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+Version: release-ap05-fixed-slot-mutation-manifest-draft-0.47 / Date: 2026-11-19。
+Status: **設計案。段階Aについては、候補は`7ea1102`（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)）、数値・観測・保全の値は[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§5と[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§6・§8・§10で承認済み。2026-11-22に、段階AのPΔの範囲・判定・変異の作り方を承認し、生成スクリプトを実装した（§6）。同日、先の33行を事前実行として動かし、33行すべてで意図した失敗を検出した（§7）。残りの4行（MT11、MT46〜MT48）も同日に動かし、SL12を直した検査器で、37行すべてで意図した失敗を検出した（§9）。次の段階のSAの部分（ED02）に向けて、SL18の検査器とSAの9行を実装し、次の段階の候補で9行すべてを検出した（§10）。NDの段階（ED03）に向けて、SL19の検査器とNDの10行を実装し、SAだけの段階の候補でSL19が動かす前に決めた7つの理由ちょうどで不合格になることを確かめ、NDの段階の候補 `773c3bd` で10行すべてを、それぞれ期待した1つの理由ちょうどで検出した（§11）。S02の段階（段階 `full`）に向けて、新しいslot SL23とSL17の拡張、変異の行（MT57〜MT68）の設計を2026-11-24に、SL17の判定を破る6行（MT69〜MT74）の追加を2026-11-25に承認し、検査器と変異の行を実装した。2026-11-25、撤去の前の候補 `773c3bd` にSL23・SL17・SL10を段階 `full` で当て、動かす前に決めた結果ちょうどで3つとも不合格になることを確かめた。この記録の照会は合格（§12）。撤去した候補 `9ad7d6d` では、SL05〜SL21・SL23の18本が段階 `full` で合格し、変異の37行（群 `sa`・`nd`・`s02`、MT57〜MT74を含む）すべてで意図した失敗を検出した（どちらも照会は合格）。続けて、段階Aの37行も、段階 `full` の候補で、すべて期待した1つの理由ちょうどで検出した（照会は合格）。変異の74行を、段階 `full` の候補ですべて検出した。ED01・04・05・07の項目1に向けて、SL12・SL17・SL23に足す検査と変異の31行（MT75〜MT105、群 `ed`）の設計を2026-11-25に承認し、実装した。同日、追加のp2系列で、SL12・SL17・SL23が段階 `full` で合格し、追加のpd3系列で新しい31行、pd4系列で今の22行のすべてで意図した失敗を検出した（どれも照会は合格、§13）。項目1の案を書くときに見つかった不足に向けて、SL09・SL12・SL17の検査と変異の8行（MT106〜MT113、群 `ed2`）の設計を同日に承認し、実装した（§14。候補では未実行）。段階A以外の候補については、revision・digest・数値・観測手段・保全は未確定。** 静的照合基準は `3df3cd5`。以下のID・順序はレビュー案で、対象をpin済み・承認済み・実行済みとはしない。
+
+draft-0.47の決裁記録：記録時のHEADは`a1df2ae`。2026-11-25、ユーザーが不足o〜r・w・aa・abの検査の設計を承認し、実装したため、§14として加え、Statusを改めた。§1〜§13は変更していない。
 
 draft-0.46の決裁記録：記録時のHEADは`a2da1a3`。2026-11-25、段階 `full` の候補 `9ad7d6d` の追加のpd4系列を動かし、ユーザーが照会を合格と判断したため、§13の実行の有無の記述、確かめていないことのMT46〜MT48の記述とStatusを改め、結果の段落を加えた。§1〜§12と、§13のほかの記述は変更していない。
 
@@ -433,3 +435,42 @@ AP05の候補検証の系列には、SL23がSL22の前に加わる（SL22は系�
 2026-11-25のpd3系列（系列 `candidate-9ad7d6d/20261125-pd3`、検査器 `a8aa913`、段階 `full`）で、新しい31行すべてで意図した失敗を検出した（20行は期待した1つの理由ちょうど、11行は許容した理由を伴った。照会は合格、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§18、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§23）。狙った箇所で壊れたことは、結果の中身でも確かめた。MT103・MT104が示すのは、検査がC・Gの違いを見分けることまで。
 
 2026-11-25のpd4系列（系列 `candidate-9ad7d6d/20261125-pd4`、検査器 `a8aa913`、段階 `full`）で、今の22行すべてで意図した失敗を検出した（21行は期待した1つの理由ちょうど、MT66は許容した2つの理由を伴った。MT46〜MT48でSL12の新しい判定の理由は出なかった。照会は合格、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§18、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§23）。これで、SL12・SL17・SL23の53行を、検査器 `a8aa913` ですべて検出した。
+
+## 14 不足o〜r・w・aa・abの検査と、変異の8行（2026-11-25承認）
+
+2026-11-25、ユーザーが、ED01・04・05・07の項目1の案を書くときに見つかった不足（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のo〜ac）のうち、検査に足すもの（o〜r・w・aa・ab）の設計と、変異の行、追加の系列の期待を承認した。検査器・生成スクリプト・自己試験に実装した。候補にはまだ動かしていない。
+
+| slot | 変えた点 | 理由 |
+|---|---|---|
+| SL17（段階 `full` だけ） | sessionを3つに分け、C（健全）→ A（引数の判定）→ B（会計）の順に、別のtokenで動かす。Aでは会計を見ない（o） | ― |
+| 〃 | C：`chargePayload('ab')` の後の `chargePayload('x')` で、C・G・Pの増え方が0・0・1（p） | `healthy_accounting_mismatch` |
+| 〃 | B：Cと同じ始まり（0・0・2）から22通りの拒否をし、前後でC・G・Pと外から読める状態が同じ（o） | `rejection_accounting_changed`、`rejection_state_changed`（今の理由） |
+| 〃 | B：拒否の後の `chargePayload('x')` の増え方が0・0・1（C・Gも増えない。p・q） | `post_rejection_accounting_lost`（今の理由） |
+| 〃 | BとCのrunの後、`constructionStatus` が `closed`、teardownが `confirmed`、登録owner・core・admissionが解放され、classの `chargePayload` が拒否される（r） | `post_rejection_close_incomplete` |
+| 〃 | codeが `invalid_input` の拒否は、候補の `BoundedReadError` のinstance（w） | `source_rejection_class_mismatch` |
+| SL12 | 期限500 msのsessionで、`matched` の後のmetadataの取得中に期限を迎える。今の期限の判定が通ったときだけ見る（MT92の形を変えない）（aa） | ― |
+| 〃 | 期限のとき `stopped`・`deadline_exceeded`、その後に同じPermitが拒否される | `normal_stop_revoke_missing`（今の理由） |
+| 〃 | 取得中のsignalが中断される | `normal_stop_signal_missing`（今の理由） |
+| 〃 | runの後、`closed`・`confirmed`・解放 | `normal_close_release_missing`（今の理由） |
+| SL12 | 記録に `started_at` と期限の値を残さず、範囲内か・正の整数かだけを残す（ab） | ― |
+| SL09 | 記録から `budget.remaining_ms` を外す（ab） | ― |
+
+設計の承認から変えた点：Bは、終わりの値（0・0・3）ではなく、拒否の後の計上の増え方（0・0・1）を見る。終わりの値で見ると、拒否のときに値が増えるMT79・MT103・MT104に余分な理由が出て、「今の行の期待を変えない」と両立しないため（始まりの値はCと同じことを見る）。
+
+| 行 | slot | 変える中身 | 期待する理由 | 許容 |
+|---|---|---|---|---|
+| MT106 | SL17 | 拒否を、codeだけ `invalid_input` のほかのErrorにする | `source_rejection_class_mismatch` | |
+| MT107・MT108 | SL17 | 拒否の後、次の計上のときに `stats()` が見せるC／Gも1つ増やす | `post_rejection_accounting_lost` | |
+| MT109 | SL17 | 拒否のとき `session.close` を何もしない関数にする | `post_rejection_close_incomplete` | |
+| MT110 | SL17 | sessionの `chargePayload` で `'x'` を計上しない | `healthy_accounting_mismatch` | `post_rejection_accounting_lost` |
+| MT111 | SL12 | 期限のtimerの停止の理由を `cancelled` にする | `normal_deadline_stop_missing` | |
+| MT112 | SL12 | 要求ごとの中断の受け渡し（`onStop`）を外す | `normal_stop_signal_missing` | |
+| MT113 | SL12 | 期限のときだけ `close` を何もしない関数にする | `normal_close_release_missing` | |
+
+- 期限のときの失効だけが抜けた壊れ方は、状態を読むこと自体が期限切れのrunを失効させるため、外から見分けられない（mainの開発用sourceの写しで確かめた）。その行は作らない。取消の側の失効はMT46で検出している。
+- 期限のsignalは、要求ごとのtimerと期限がほぼ同時のため、どちらが中断したかは分けられない。MT112は、取消の側で見分ける。
+- 今の39行（SL09が1行、SL12が11行、SL17が27行）の期待と許容一覧は変えていない。形が変わらないことは、動かす前の見込み。
+
+自己試験：`mutate-selftest.mjs` は256件、`selftest.mjs` は133件で、すべて期待どおりだった。変えた判定や入力を1つずつ外した検査器の写しで、自己試験のどちらかが失敗することを確かめた。最初は52通りのうち9通りを見逃したため、自己試験を足し、最終のファイルで71通り（前の52通りと、SL17の入力を外す19通り）を動かし直して、すべてで失敗した。mainの開発用のsource（候補ではない）では、SL12に足した判定がすべて通ることと、群 `ed`・`ed2` のJSを変える37行が1か所ずつ見つかることを確かめた。期限・停止・closeの振る舞いも、mainの開発用sourceの写しで確かめた。候補の展開物には触れていない。
+
+追加の系列の期待（動かす前に固定。実行は未承認）：p3はSL09・SL12・SL17が段階 `full` で `pass`・理由なし。pd5は新しい8行すべてで検出し、許容を伴ってよいのはMT110だけ。pd6は今の39行すべてで、今の期待と許容一覧のまま検出。検査が変わったので、この3つのslotの前の結果は使い回さない。SL11はSL12と同じファイルにあるが変えていない。変異は113行になる。新しい実行時の行（8行）は、変異した複製のコードを動かす行で、AP05での扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「変異したartifactの実行とAP05の条件」による。
