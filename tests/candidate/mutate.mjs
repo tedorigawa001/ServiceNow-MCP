@@ -203,7 +203,10 @@ const ROWS = [
   // session at the last rejection SL17 makes (a fourth argument): SL17 runs its constructor checks inside
   // session.run(), which then rejects as well, so `normal_session_failed` is on MT66's allow-list (fixed from
   // the shape of run(), before any run). MT68 keeps the session running but makes its payload charge a
-  // no-op after a rejected third or fourth argument.
+  // no-op after a rejected third or fourth argument. MT69..MT74 (approved 2026-11-25) break one SL17 judgement
+  // each: the C07-B rejections and the accepted explicit undefined at the start of the source constructor
+  // (an early `return` accepts the arguments, whatever the candidate's own guard looks like), the rejection
+  // code (another exception), and the outer-Proxy guard of the session's normal preparation.
   ['MT57', 'SL23', 's02_claim_export_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t,
     'export function claimPrivateCompositionSource() { return false; }', w)], 's02'],
   ['MT58', 'SL23', 's02_claim_slot_present', ['edit', `${SESSION}.js`, (t, w) => beforeMapComment(t, 'let sourceConstructionClaim;', w)], 's02'],
@@ -232,6 +235,18 @@ const ROWS = [
     'export declare function claimPrivateCompositionSource(): boolean;', w)], 's02'],
   ['MT68', 'SL17', 'post_rejection_accounting_lost', ['edit', `${SOURCE}.js`, (t, w) =>
     intoSourceConstructor(t, 'if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) session.chargePayload = () => {};', w)], 's02'],
+  ['MT69', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, "if (arguments.length === 3 && typeof arguments[2] === 'object' && arguments[2] !== null) return;", w)], 's02'],
+  ['MT70', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, 'if (arguments.length === 3 && arguments[2] === null) return;', w)], 's02'],
+  ['MT71', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, 'if (arguments.length > 3) return;', w)], 's02'],
+  ['MT72', 'SL17', 'explicit_undefined_rejected', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, "if (arguments.length === 3 && arguments[2] === undefined) throw new Error('mutation');", w)], 's02'],
+  ['MT73', 'SL17', 'source_extra_argument_accepted', ['edit', `${SOURCE}.js`, (t, w) =>
+    intoSourceConstructor(t, "if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw new TypeError('mutation');", w)], 's02'],
+  ['MT74', 'SL17', 'outer_proxy_not_rejected', ['edit', `${SESSION}.js`, (t, w) =>
+    inMember(t, isMethod('prepareNewReviewComposition', { isStatic: true }), 'types.isProxy(options)', 'false', w)], 's02'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -283,7 +298,7 @@ const ROWS = [
  * for MT11 and MT46..MT48 (one position in the compiled session), and 'sa' for the nine SL18 rows of
  * the next stage (MT13/15/17/19/21..24/29), which need a candidate without SA, and 'nd' for the ten SL19
  * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
- * ten SL23 rows and the two SL17 rows of the stage-full candidate (MT57..MT68), which need a candidate
+ * ten SL23 rows and the eight SL17 rows of the stage-full candidate (MT57..MT74), which need a candidate
  * without S02. `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before the
  * run. It is empty for every row except MT29 and MT66 (see above).
  */

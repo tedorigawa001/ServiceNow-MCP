@@ -16,13 +16,15 @@
 // SA and ND have been removed (one `static {}` block with a remaining unrelated registration): the clean
 // copy must pass SL19, the session of the SA-only stage (ND and the shared driver probe still present) must
 // fail with exactly the seven reasons expected on that candidate, and every ND row must pass the judgement.
-// The twelve S02 rows (group 's02') run on a fourth synthetic package shaped like the stage-full candidate
+// The eighteen S02 rows (group 's02') run on a fourth synthetic package shaped like the stage-full candidate
 // (session without SA, ND, the claim and the composition-continuation fields; a two-argument source):
 // the clean copy must pass SL23, the stage-C shape (claim export/slot/registration, the composition
 // fields, the claim declaration, a three-argument source with the creation type, the status draft and the
 // observation callbacks) must fail with exactly the ten expected reasons, and every SL23 row must pass the
 // judgement. MT66 and MT68 (SL17) need the real session, so here they are checked for the single intended
 // text change in the source constructor and for still parsing, and MT66's allow-list is checked in the judge.
+// MT69..MT74 (SL17) are checked the same way (MT74 in the session's normal preparation) and are also judged by
+// SL17 on a stub package (not the real session); the clean stub must pass.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
@@ -30,6 +32,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { rows, applyRow, judge, groupRows } from './mutate.mjs';
 import { listFiles, moduleEdges } from './lib.mjs';
+import { check as sl17 } from './sl17-entry-rejection.mjs';
 import { check as sl16 } from './sl16-fake-io-absence.mjs';
 import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
@@ -283,7 +286,7 @@ for (const [name, text] of [
 {
   let unknown;
   try { groupRows('no-such-group'); unknown = 'accepted'; } catch (e) { unknown = e.code; }
-  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 12
+  const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 18
     && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
   report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} unknown=${unknown}`);
@@ -406,6 +409,32 @@ const cleanD = () => withSource(clean(), SOURCE_D_JS, SOURCE_D_DTS, SESSION_D_JS
     report(out.verdict === 'fail' && JSON.stringify(out.reasons) === JSON.stringify(EXPECTED_STAGE_C_SL23), `SL23 stage-C shape -> ${out.verdict} ${out.reasons.join(',')}`);
   } finally { rmSync(r, { recursive: true, force: true }); }
 }
+// A stub package on which SL17 runs at stage full (not the real session): a guard for the options, a session whose
+// `run()` settles with its work, and a charge that counts bytes; the source is SOURCE_D_JS.
+const SL17_SESSION_JS = `import { types } from 'node:util';
+export class BoundedReadError extends Error {
+    constructor(code) { super(code); this.code = code; }
+}
+export class BoundedReadSession {
+    bytes = 0;
+    static prepareNewReviewComposition(snapshot, input, options = {}) {
+        if (!options || typeof options !== 'object' || types.isProxy(options))
+            throw new BoundedReadError('invalid_input');
+        const fields = Object.getOwnPropertyDescriptors(options);
+        if (Reflect.ownKeys(fields).some(k => (k !== 'signal' && k !== 'limits')))
+            throw new BoundedReadError('invalid_input');
+        return { state: 'constructor_bound' };
+    }
+    async run(work) { return await work(); }
+    stats() { return { payload_bytes: this.bytes }; }
+    chargePayload(text) { this.bytes += text.length; }
+}
+`;
+const sl17Stub = () => {
+  const root = withSource(clean(), SOURCE_D_JS, SOURCE_D_DTS, SL17_SESSION_JS);
+  writeFileSync(join(root, 'dist/servicenow/client.js'), "import { BoundedReadSession } from './bounded-read.js';\nexport class ServiceNowClient { createBoundedReadSession() { return new BoundedReadSession(); } }\n");
+  return root;
+};
 for (const row of rows.filter(r => r.group === 's02' && r.slot === 'SL23')) {
   const root = cleanD();
   try {
@@ -418,19 +447,51 @@ for (const row of rows.filter(r => r.group === 's02' && r.slot === 'SL23')) {
       `SL23 ${row.id} ${rec.op} ${row.path} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}${diff.length !== 1 ? ` diff=${diff}` : ''}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
-for (const [id, marker] of [['MT66', "session.stop('closed');"], ['MT68', 'session.chargePayload = () => {};']]) {
-  const root = cleanD();
+for (const [id, marker] of [['MT66', "session.stop('closed');"], ['MT68', 'session.chargePayload = () => {};'],
+  ['MT69', "typeof arguments[2] === 'object' && arguments[2] !== null) return;"], ['MT70', 'arguments[2] === null) return;'],
+  ['MT71', 'if (arguments.length > 3) return;'], ['MT72', "arguments[2] === undefined) throw new Error('mutation');"],
+  ['MT73', "throw new TypeError('mutation');"], ['MT74', "typeof options !== 'object' || false)"]]) {
+  const root = id === 'MT74' ? sl17Stub() : cleanD();
+  const rel = id === 'MT74' ? 'dist/servicenow/bounded-read.js' : 'dist/review/bounded-source.js';
   try {
     const before = snapshot(root);
     applyRow(root, id);
     const after = snapshot(root);
     const diff = changed(before, after);
-    const text = after['dist/review/bounded-source.js'];
+    const text = after[rel];
     let parses = true;
     try { moduleEdges(text); } catch { parses = false; }
     const added = text.split(marker).length === 2;
-    report(diff.length === 1 && diff[0] === 'dist/review/bounded-source.js' && parses && added,
-      `SL17 ${id} runtime edit dist/review/bounded-source.js -> diff=${diff.length} parses=${parses} added=${added}`);
+    report(diff.length === 1 && diff[0] === rel && parses && added,
+      `SL17 ${id} runtime edit ${rel} -> diff=${diff.length} parses=${parses} added=${added}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+{
+  const r = sl17Stub();
+  try { const out = await sl17(r, { stage: 'full' }); report(out.verdict === 'pass', `SL17 stub clean -> ${out.verdict} ${out.reasons.join(',')}`); }
+  finally { rmSync(r, { recursive: true, force: true }); }
+}
+for (const id of ['MT69', 'MT70', 'MT71', 'MT72', 'MT73', 'MT74']) {
+  const row = rows.find(r => r.id === id), root = sl17Stub();
+  try {
+    applyRow(root, id);
+    const out = await sl17(root, { stage: 'full' });
+    report(judge(row, out).ok && row.allow.length === 0, `SL17 stub ${id} expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+for (const [name, from, to, code] of [
+  ['no Proxy guard', 'types.isProxy(options)', 'Boolean(options.x)', 'target_missing'],
+  ['two Proxy guards', 'types.isProxy(options)', 'types.isProxy(options) || types.isProxy(options)', 'target_not_unique'],
+]) {
+  const root = sl17Stub();
+  try {
+    const f = join(root, 'dist/servicenow/bounded-read.js');
+    writeFileSync(f, readFileSync(f, 'utf8').replace(from, to));
+    const before = snapshot(root);
+    let got;
+    try { applyRow(root, 'MT74'); got = 'applied'; } catch (e) { got = e.code; }
+    const untouched = changed(before, snapshot(root)).length === 0;
+    report(got === code && untouched, `refuse ${name} (MT74) -> ${got}${untouched ? '' : ' WROTE'}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 const mt66 = rows.find(r => r.id === 'MT66'), mt68 = rows.find(r => r.id === 'MT68');
@@ -462,6 +523,6 @@ for (const [name, js, id, code] of [
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2 + 3;
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2 + 3 + 1 + 6 + 2;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;
