@@ -1,7 +1,9 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.18 / Date: 2026-11-19。
+Version: release-ap02-removal-scope-baseline-draft-0.19 / Date: 2026-11-19。
 Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補では、r系列・p系列・pd系列を2026-11-23に、系列s23（SL23・SL17・SL10、段階 `full`）を2026-11-25に承認して動かし、どれも期待どおりで、照会は合格（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15・§16）。S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）は2026-11-24に、撤去の一覧（§6）は2026-11-25に承認した。S02の撤去の実装も同日に承認し、候補用branch `candidate/s02-ap02-stage-full` の `9ad7d6d`（`773c3bd` の上）に入れた。この候補での系列の実行と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+
+draft-0.19のレビュー修正：レビュー修正の基準HEADは`fdce7d7`（修正時のHEADは`fdce7d7`）。§5の表の前の文を、系列が未実行のS02の段階を含む形に改め、§6のD5の後の「残る見込み」を確かめ済みに改め、mainとbuildの出力先の書き方を直した。Status、§1〜§4と、§5・§6のほかの記述は変更していない。
 
 draft-0.18の決裁記録：記録時のHEADは`43cd35a`。2026-11-25、ユーザーがS02の撤去の実装を承認し、候補用branch `candidate/s02-ap02-stage-full` の `9ad7d6d` に入れたため、§5の「済んだ段階」の表、§5の追記のS02の行、§6の実装の項とStatusを改めた。§1〜§4は変更していない。
 
@@ -81,7 +83,7 @@ AP02-K04のscopeは、残すownerから作る内部継続だけ。別rootでの�
 
 ## 5 撤去の段階の経過と、残りの段階の計画（2026-11-22承認）
 
-済んだ段階（どれも候補用branchでの事前実行で、mainは変えていない。G01・G02は未充足で、AP05の候補検証の入場ではない）：
+実装が済んだ段階（S02の段階を除き、候補用branchでの事前実行も済み。どれもmainの製品のsourceは変えていない。G01・G02は未充足で、AP05の候補検証の入場ではない）：
 
 | 段階 | 候補 | 撤去単位 | 当たるED |
 |---|---|---|---|
@@ -174,7 +176,7 @@ constructorの先頭で、引数が4個以上のとき、または引数が3個�
 | D4 | `#openComposition` の、使われていない返り値（`source`・`handle`・`statusBinding`） | 案1：触らない（S02の範囲の外） |
 | D5 | A5で `static {}` がなくなると、MT19・MT20の変異の場所がなくなる | 案1：生成スクリプトが、`static {}` がないときは1つ足す（1つなら従来どおり、2つ以上なら止まる）。[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12 |
 
-D5は、ED02とED03の再審査の条件（段階 `full` の候補でSAの9行とNDの10行が検出されること）に関わる。`773c3bd` の `static {}` の中身はS02の登録だけで、A5で消える。A1〜A10・B1〜B6の後も、MT46〜MT48とMT74が書き換える文字列は残る見込み。
+D5は、ED02とED03の再審査の条件（段階 `full` の候補でSAの9行とNDの10行が検出されること）に関わる。`773c3bd` の `static {}` の中身はS02の登録だけで、A5で消える。A1〜A10・B1〜B6の後も、MT11・MT46〜MT48・MT74が書き換える文字列は、`9ad7d6d` をsourceからbuildした `bounded-read.js` にちょうど1つずつあり、`static {}` は0個だった（レビューで読んで確かめた。候補の展開物ではなく、一時フォルダのbuild）。
 
 ### 確かめていないこと
 
@@ -182,13 +184,13 @@ D5は、ED02とED03の再審査の条件（段階 `full` の候補でSAの9行�
 
 ### 実装（2026-11-25、`9ad7d6d`）
 
-候補用branch `candidate/s02-ap02-stage-full` の `9ad7d6d`（tree `4d035227bdbb6b7c057393d96ee7584264591221`）。`773c3bd` から変わったのはsrcの2ファイルだけ（16行追加、74行削除）。mainは変えていない。
+候補用branch `candidate/s02-ap02-stage-full` の `9ad7d6d`（tree `4d035227bdbb6b7c057393d96ee7584264591221`）。`773c3bd` から変わったのはsrcの2ファイルだけ（16行追加、74行削除）。mainの製品のsourceは変えていない。
 
 | 項目 | 結果 |
 |---|---|
 | 一覧との対応 | A1〜A10、B1〜B6、D1〜D4、C07-Bをすべて入れた。一覧の外の変更はない |
 | 名前の残り | src内に、一覧の名前（`claimPrivateCompositionSource`、`sourceConstructionClaim`、`CompositionSourceConstruction`、`StatusAcceptanceDraft`、`statusPermissions`、3つのfield、観測callback）は残っていない |
-| 型検査とbuild | `tsc --noEmit` と `tsc`（出力は作業場所の外）は通る |
+| 型検査とbuild | `tsc --noEmit` と `tsc`（出力は候補のworktreeの外の一時フォルダ）は通る |
 | lint | `eslint src` はエラー0、警告299で、`773c3bd` と同じ数（この2ファイルには指摘なし） |
 | C07-Bの位置 | 生成したJSのconstructorで、判定が `#session`・`input` の代入より前にある。宣言の引数は2つ |
 | していないこと | 旧試験の実行、候補での検査と変異、Push |
