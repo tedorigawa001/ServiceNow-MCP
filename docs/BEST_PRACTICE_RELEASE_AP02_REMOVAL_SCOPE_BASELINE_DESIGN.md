@@ -1,7 +1,9 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.16 / Date: 2026-11-19。
-Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補では、r系列・p系列・pd系列を2026-11-23に、系列s23（SL23・SL17・SL10、段階 `full`）を2026-11-25に承認して動かし、どれも期待どおりで、照会は合格（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15・§16）。S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）は2026-11-24に承認した。S02の撤去の実装と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+Version: release-ap02-removal-scope-baseline-draft-0.17 / Date: 2026-11-19。
+Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補では、r系列・p系列・pd系列を2026-11-23に、系列s23（SL23・SL17・SL10、段階 `full`）を2026-11-25に承認して動かし、どれも期待どおりで、照会は合格（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15・§16）。S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）は2026-11-24に、撤去の一覧（§6）は2026-11-25に承認した。S02の撤去の実装と、旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
+
+draft-0.17の決裁記録：記録時のHEADは`34ca453`。2026-11-25、ユーザーがS02の撤去の一覧と、論点D1〜D4（どれも案1）・D5（案1）を承認したため、§6を加え、StatusとS02の段階の撤去の範囲の行（§5の追記）を改めた。§1〜§4と、§5のほかの記述は変更していない。実装は未承認。
 
 draft-0.16のレビュー修正：レビュー修正の基準HEADは`c61b822`（修正時のHEADは`c61b822`）。§5の追記が、拒否の後の会計の検査まで撤去の前の候補で見分けることを確かめたと書いていたため、2つの検査に分けて書いた。Status、§1〜§4と、§5のほかの記述は変更していない。
 
@@ -121,5 +123,56 @@ AP02-K04のscopeは、残すownerから作る内部継続だけ。別rootでの�
 | SL19の検査器とNDの変異の10行（ED03の「足りない検査」） | 実装し、NDの段階の候補 `773c3bd` でSL19の合格と10行の検出を確かめた（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§11） |
 | S02の辺の不在を見る検査（ED01・ED05・ED07の「足りない検査」） | 新しいslot SL23と変異の行MT57〜MT65・MT67として2026-11-24に設計を承認し、実装した。撤去の前の `773c3bd` で、S02の旧い部品を10の理由で見分けることを確かめたが、撤去した候補での合格と、変異の行の検出は確かめていない（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
 | 拒否の後の同じsessionの会計を見る検査（ED04の「足りない検査」） | SL17の拡張と変異の行MT66・MT68として2026-11-24に設計を承認し、実装した。撤去の前の `773c3bd` では、会計が正常に動いて通ることだけを確かめた。壊れた会計を見分ける力は、合成stubの自己試験だけで、MT66・MT68はまだ動かしていない（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
-| S02の段階の撤去の範囲 | 2026-11-24に、S02とS07の残り（`#compositionKey`・`#compositionSource`・`#compositionRevoke`）を一緒に撤去し、段階 `full` の候補にする案Bを承認した。撤去の一覧は固めておらず、実装は未承認 |
+| S02の段階の撤去の範囲 | 2026-11-24に、S02とS07の残り（`#compositionKey`・`#compositionSource`・`#compositionRevoke`）を一緒に撤去し、段階 `full` の候補にする案Bを承認した。撤去の一覧は2026-11-25に承認した（§6）。実装は未承認 |
 | AP05の候補検証「SL01〜SL22を1つの系列」 | SL23がSL22の前に加わる（SL22は系列の末尾のまま。[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12） |
+
+## 6 S02の段階の撤去の一覧（2026-11-25承認、実装は未承認）
+
+2026-11-25、ユーザーが、S02の段階（S02とS07の残り、段階 `full`）の撤去の一覧を承認した。基準は候補 `773c3bd` のsource（候補のworktreeを読んで作った。行番号は `773c3bd` のもの）。実装は、別の承認を受けてから、`773c3bd` の上の新しい候補用branchで行う。
+
+### 消すもの
+
+| # | ファイル | 対象 | 行 |
+|---|---|---|---|
+| A1 | `src/servicenow/bounded-read.ts` | `type CompositionSourceConstruction` のimport（`BoundedUpdateSetSource`・`parseBoundedSourceInput` は残す） | 7 |
+| A2 | 同上 | `let sourceConstructionClaim` | 63 |
+| A3 | 同上 | `export function claimPrivateCompositionSource` | 64〜65 |
+| A4 | 同上 | `#compositionKey`・`#compositionSource`・`#compositionRevoke` のfield | 93〜95 |
+| A5 | 同上 | `static {}` の登録。中身がこれだけなので、`static {}` ごと消す | 145〜150 |
+| A6 | 同上 | `#openComposition` の `creation` 引数と、sourceを作る三項の分岐（2引数の呼び出しだけにする） | 162、170 |
+| A7 | 同上 | `#rollbackConstruction` の中の、3つのfieldの消去 | 294 |
+| A8 | 同上 | `stop` の `this.#compositionRevoke?.()` | 369 |
+| A9 | 同上 | `check` の先頭の、`#compositionKey` の分岐 | 373 |
+| A10 | 同上 | `#close` の `source_transport` の行 | 406 |
+| B1 | `src/review/bounded-source.ts` | `claimPrivateCompositionSource` のimport | 4 |
+| B2 | 同上 | `statusPermissions`、`StatusAcceptanceDraft` | 35〜36 |
+| B3 | 同上 | `CompositionSourceConstruction` | 37〜45 |
+| B4 | 同上 | constructorの第3引数と、creationの分岐全体（C07-Bの拒否に置き換える） | 58〜90 |
+| B5 | 同上 | `#observeRelease` の `observeUtc`・`acceptObservation` と、その呼び出し | 146〜147、170〜172 |
+| B6 | 同上 | `observedAt ?? new Date().toISOString()` の3か所を、`new Date().toISOString()` にする | 182、187、190 |
+
+加えて、D1により、`#observeRelease` の `readRows`・`guard` 引数を消し、既定値の中身を本文に書く（creationだけが値を渡していた差し込み口のため）。
+
+### 加えるもの（C07-B、[C07の設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)）
+
+constructorの先頭で、引数が4個以上のとき、または引数が3個で第3引数が `undefined` でないときに、`invalid_input` を同期的に出す。余剰引数の中身には触れない。宣言は2引数のままにし、引数名（`session`・`input`）を変えない（変異の行が名前を使うため）。
+
+### 残すもの
+
+`#compositionStarted`・`#checkComposition`・`#prepareComposition`・`#openComposition` の通常の部分、`prepareNewReviewComposition` と公開の型、固定診断の `source_transport` という名前、`transportConstructor`・`claimStatusBinding`、`checkedParent`・`#projectReleaseRows`・`#permit`・`#releaseSnapshot`・`#releasePort`・`#decision`、`update-set-adapter.ts` の2引数の呼び出し。
+
+### 論点の決定（2026-11-25、ユーザーがおすすめ案で承認）
+
+| # | 論点 | 決定 |
+|---|---|---|
+| D1 | `#observeRelease` の `readRows`・`guard` 引数 | 案1：消す |
+| D2 | C07-Bの判定の位置 | 案1：`input` を普通のfieldにし、判定をconstructorの先頭にする |
+| D3 | `release('source_transport', …)` の行 | 案1：`undefined` で呼ぶ行を残す（rollbackの順番の形を保つ） |
+| D4 | `#openComposition` の、使われていない返り値（`source`・`handle`・`statusBinding`） | 案1：触らない（S02の範囲の外） |
+| D5 | A5で `static {}` がなくなると、MT19・MT20の変異の場所がなくなる | 案1：生成スクリプトが、`static {}` がないときは1つ足す（1つなら従来どおり、2つ以上なら止まる）。[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12 |
+
+D5は、ED02とED03の再審査の条件（段階 `full` の候補でSAの9行とNDの10行が検出されること）に関わる。`773c3bd` の `static {}` の中身はS02の登録だけで、A5で消える。A1〜A10・B1〜B6の後も、MT46〜MT48とMT74が書き換える文字列は残る見込み。
+
+### 確かめていないこと
+
+旧試験の失敗の全体は実測していない。`claimPrivateCompositionSource` を使う2本（`private-composition-ack`、`source-status-binding`）と、観測callbackを使う1本（`release-comparison-receipt-session`）が名前で当たる。lint（`arguments` の使い方）と型検査は、実装のときに確かめる。

@@ -119,11 +119,15 @@ function inMember(text, pick, anchor, replacement, where) {
   const at = member.start + rel;
   return text.slice(0, at) + replacement + text.slice(at + anchor.length);
 }
-/** Insert a statement as the first statement of the single `static {}` block of the session class. */
+/**
+ * Insert a statement as the first statement of the single `static {}` block of the session class, or add one
+ * `static {}` block with it when the class has none (the stage-full candidate; approved 2026-11-25).
+ */
 function intoStaticBlock(text, stmt, where) {
   const { cls } = sessionMember(text, null, where);
   const blocks = cls.body.body.filter(m => m.type === 'StaticBlock');
-  if (blocks.length !== 1) fail(blocks.length ? 'target_not_unique' : 'target_missing', `${where}: static block x${blocks.length}`);
+  if (blocks.length > 1) fail('target_not_unique', `${where}: static block x${blocks.length}`);
+  if (!blocks.length) return text.slice(0, cls.body.end - 1) + `    static { ${stmt} }\n` + text.slice(cls.body.end - 1);
   const at = blocks[0].start + text.slice(blocks[0].start, blocks[0].end).indexOf('{') + 1;
   return text.slice(0, at) + ` ${stmt}` + text.slice(at);
 }

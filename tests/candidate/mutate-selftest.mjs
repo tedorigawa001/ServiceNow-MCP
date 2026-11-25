@@ -235,7 +235,7 @@ for (const row of rows.filter(r => r.group === 'sa')) {
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 for (const [name, text, id, code] of [
-  ['no static block', SESSION_JS, 'MT19', 'target_missing'],
+  ['two static blocks', SESSION_B_JS.replace('    static async #runNativeStatusProbe() { }', '    static async #runNativeStatusProbe() { }\n    static { }'), 'MT20', 'target_not_unique'],
   ['two static blocks', SESSION_B_JS.replace('    static async #runNativeStatusProbe() { }', '    static async #runNativeStatusProbe() { }\n    static { }'), 'MT19', 'target_not_unique'],
 ]) {
   const root = clean();
@@ -397,6 +397,27 @@ const withSource = (r, js, dts, session, sessionDts = SESSION_DTS) => {
   return r;
 };
 const cleanD = () => withSource(clean(), SOURCE_D_JS, SOURCE_D_DTS, SESSION_D_JS);
+// The SA and ND rows must still be detected on the stage-full shape, whose session has no `static {}` block
+// left (MT19 and MT20 then add one); the clean stage-full shape passes SL18 and SL19.
+for (const [slot, check, group] of [['SL18', sl18, 'sa'], ['SL19', sl19, 'nd']]) {
+  {
+    const r = cleanD();
+    try { const out = await check(r); report(out.verdict === 'pass', `${slot} clean (stage-full shape) -> ${out.verdict} ${out.reasons.join(',')}`); }
+    finally { rmSync(r, { recursive: true, force: true }); }
+  }
+  for (const row of rows.filter(r => r.group === group)) {
+    const root = cleanD();
+    try {
+      const before = snapshot(root);
+      applyRow(root, row.id);
+      const diff = changed(before, snapshot(root));
+      const out = await check(root);
+      const j = judge(row, out);
+      report(diff.length === 1 && diff[0] === row.path && j.ok,
+        `${slot} ${row.id} stage-full shape expect ${row.expect} -> ${out.verdict} ${out.reasons.join(',')}${diff.length !== 1 ? ` diff=${diff}` : ''}`);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  }
+}
 {
   const r = cleanD();
   try { const out = await sl23(r); report(out.verdict === 'pass', `SL23 clean (no S02) -> ${out.verdict} ${out.reasons.join(',')}`); }
@@ -523,6 +544,6 @@ for (const [name, js, id, code] of [
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2 + 3 + 1 + 6 + 2;
+const total = 3 + rows.length + 11 + 5 + 2 + 3 + 2 + 5 + 2 + 1 + 2 + 2 + 2 + 3 + 1 + 6 + 2 + 2 + 19;
 console.log(failed ? `${failed} case(s) failed` : `all ${total} cases ok`);
 process.exitCode = failed ? 1 : 0;
