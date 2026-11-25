@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.39 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.40 / Date: 2026-11-20。
 
-Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED03・ED06は非提供案（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更）、ED01・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED03・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。項目1は、ED06・ED02を§5に、ED03（受入れの条件と証拠の対応）を§6に記入した（2026-11-23）。ED03の項目2〜4は§5に記入した（2026-11-23）。ED01・04・05・07の項目1は未記入（進め方と、対応表の枠・検査の設計を2026-11-25に承認、§6）。非提供案3件の個別再審査は、2026-11-24に進め方（1件ずつ、段階 `full` の候補での再確認を条件に確定）を承認し、ED02・ED03・ED06の3件を条件付きで確定した（§7）。AP04の結果差の受容は別の審査に残す。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED03・ED06は非提供案（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更）、ED01・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED03・ED06の分離はいずれも未確認で、処遇の確定は個別再審査まで行わない。項目1は、ED06・ED02を§5に、ED03（受入れの条件と証拠の対応）を§6に記入した（2026-11-23）。ED03の項目2〜4は§5に記入した（2026-11-23）。ED01・04・05・07の項目1は未記入（進め方、対応表の枠・検査の設計、4件の案と不足の扱いを2026-11-25に承認。検査器を直してから記入する、§6）。非提供案3件の個別再審査は、2026-11-24に進め方（1件ずつ、段階 `full` の候補での再確認を条件に確定）を承認し、ED02・ED03・ED06の3件を条件付きで確定した（§7）。AP04の結果差の受容は別の審査に残す。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。
+
+draft-0.40の決裁記録：記録時のHEADは`3005e44`。2026-11-25、ユーザーがED04・05・01・07の項目1の案の判定の付け方と、書いているときに見つかった不足o〜acの扱い、検査器を直してから記入する進め方を承認したため、§6に加え、Statusを改めた。対応表の枠の「候補で回復しない点」のED05・ED07が「―」だったのを訂正した（ac）。§1〜§5・§7と、§6のほかの記述は変更していない。
 
 draft-0.39の決裁記録：記録時のHEADは`c9f96ad`。2026-11-25、ユーザーが追加の系列の案（p2・pd3・pd4、案2）を承認したため、§6の「承認に含まれないもの」の段落の、入口の確かめの順番と検査器の依存の扱いを改めた。Status、§1〜§5・§7と、§6のほかの記述は変更していない。
 
@@ -275,13 +277,122 @@ Hの旧Promise拒否と開発側のprototypeのno-opは、段階Aの候補検証
 | P+ K02 | SL09、SL12（l） | SL09 | SL09 | SL09、SL12（f・n） |
 | P+ K01・K03 | SL05・SL06（通常の会計） | ― | ― | SL12（停止、g）。途中のrollback（m）は部分的、G01 |
 | PΔ | SL17の行（MT66・MT68〜MT73とSL17の新しい行）、MT98 | SL23の行（MT57〜MT65・MT67とSL23の新しい行）、SL17の新しい行 | SL17・SL23の行 | MT33〜MT48、SL23の行、SL12の新しい行（MT98を除く）、SL17の新しい行 |
-| 候補で回復しない点 | 旧claimが `false` を返す | ― | 旧claimが `false` を返す | ― |
+| 候補で回復しない点（ED05・ED07は2026-11-25に訂正） | 旧claimが `false` を返す | 拒否の位置が入口に変わる（条件に明記はない） | 旧claimが `false` を返す | 旧key照合の位置での拒否、NS05の同時刻・receipt・旧handoffの保証 |
 
 ED05の「試験がclassのstaticに成功関数を設置する」入力は、Hだけの条件で、候補では再現しない（ED05の受入れの条件§2・§3）。検査の中身（理由のコード、変異の行、許容一覧）と追加の系列の期待は、同日に承認し、実装した（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§13）。
 
 G01の4行のsourceの照合は、2026-11-25にユーザーが範囲と実行を承認して行い、切る辺はすべて0、残す辺は残り、期待と違う点はなかった（[G01](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§8）。表のi、fの「ほかの分岐」、mの「S02の撤去で変えたかどうか」は、この照合で確かめた（mは部分的のまま）。
 
 この承認に含まれないもの：追加の系列の実行。追加の系列（p2・pd3・pd4）の固定物・枠・期待と、入口の確かめの順番、検査器の依存の使い回しは、2026-11-25に改めて承認した（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§18、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§23）。実行の許可は、系列ごとに別に受ける。ED01とED04の「旧claimが `false` を返す」は、候補にclaimがないため回復せず、扱いは個別再審査で決める。項目1を書いても、回復の認定やG02の充足にはならない。
+
+### ED01・04・05・07の項目1の案と、不足の扱い（2026-11-25、承認）
+
+2026-11-25、ユーザーが、4件の項目1の案（下の4つの表の判定の付け方）と、書いているときに見つかった不足o〜acの扱いを承認した。進め方は、4件の案をそろえてから不足をまとめて判断する案3（比較した案：今の証拠で書いて部分的とする案1、すぐにSL17を直す案2）で、そのうえで、**検査器を直してから項目1を記入する**。下の表は、直す前の証拠による案で、項目1の記入そのものではない。直した検査の系列の照会が合格した後に、判定を改めて1件ずつ記入する。
+
+証拠は、候補 `9ad7d6d`、段階 `full` の事前実行（r1・p1・pd2は検査器 `43cd35a`、p2・pd3・pd4は `a8aa913`。SL05〜SL11とSL13〜SL16・SL18〜SL21の検査はこの2つで同じ。どの系列も照会は合格）。
+
+#### ED04（ACK-34）の案
+
+| 層 | 受入れの条件が求めること | 対応する証拠 | 判定 |
+|---|---|---|---|
+| H | ACK-34を元の位置のまま保つ | `32a24ae` の正式な再実行で合格。旧試験はmainでも同じ内容（[G01](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§8） | 保持している（旧版の記録で、候補の証拠ではない） |
+| P0 旧creationの3つの `key` | 直接のnewと転送で、中を読まずに同期 `BoundedReadError`（`invalid_input`） | p2のSL17：6通りすべて拒否、読み取り0。PΔはMT84〜MT86・MT75 | 部分的（w） |
+| P0 第3引数の `null`・`false`・`0`・空文字 | 固定の同期拒否 | p2のSL17：8通りすべて拒否。PΔはMT70・MT81〜MT83 | 部分的（w） |
+| P0 4引数以上 | 個数で拒否し、第4の値を判定に使わない | p2のSL17：2通り拒否（第4は `undefined` だけ）。第4の値を使わないことはG01のR6。PΔはMT71 | 部分的（w。第4のほかの値はsourceの照合だけ） |
+| P0 callback・getter・trap | 参照も採用もしない | p2のSL17：7つのcallbackは0、getterとProxyは0。PΔはMT75〜MT78・MT100〜MT102・MT105 | 合格（用意した入力の範囲） |
+| P0 C06 | 旧claim・専用型の不在と、通常moduleの正常なload | p2のSL23、G01のC1〜C4。PΔはMT57〜MT65・MT67・MT93〜MT97 | 合格（mapは `sources` と `names` まで） |
+| P+ 明示の `undefined` | JSで3個の引数を受け入れ、通常どおり。宣言は2引数 | p2のSL17（直接・転送）・SL12（親→`matched`→metadata）、p1のSL10、p2のSL23（宣言）。PΔはMT72・MT98 | 合格（SL10にPΔの行はない） |
+| P+ 2引数 | 実sessionへの結合、Permit、後続の利用、停止・close | p1のSL08・SL09、p2のSL12、G01のR2・R3。PΔはMT32・MT46〜MT48 | 部分的（s。参照の同一性はsourceの照合だけ） |
+| 会計 拒否の前後 | 同じsessionで、後続の計上の前に、C・G・P・予約・停止・診断が同じ。P≠0からの開始。別run | p2のSL17：0・0・2のまま、外から読める状態も同じ。PΔはMT79・MT80・MT103・MT104 | 部分的（予約は見ていない。o） |
+| 会計 後続の計上 | 同じsessionで `chargePayload('x')` が1 byteだけ。C・Gは増えない | p2のSL17：Pは+1。PΔはMT66・MT68 | 部分的（q） |
+| 会計 健全な別run | 拒否なしの別runで、条件をそろえて同じ計上が成立 | p1のSL06（GETの後に `chargePayload('日本')` で6 byte） | 部分的（p） |
+| 会計 終わり | そのrunのclose・解放を別の証拠に結ぶ | 系列の記録（属性の一致、残った処理なし）。SL09・SL12はそれぞれ自分のsessionのcloseを見る | 部分的（r） |
+| 候補で回復しない点 | 3つの `key` で旧claimが `false` を返す | 候補にclaimがない | 回復しない（個別再審査で扱う） |
+
+#### ED05（ACK-35）の案
+
+| 層 | 受入れの条件が求めること | 対応する証拠 | 判定 |
+|---|---|---|---|
+| H | 成功を返すstaticを設置しても、旧creationが同期 `invalid_input`、capture未呼出し | `32a24ae` の正式な再実行で合格。旧試験はmainでも同じ内容（[G01](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§8） | 保持している（旧版の記録で、候補の証拠ではない） |
+| H（別欄） | 設置・close・除去の確認 | 旧試験は `finally` で行うが、確かめるassertionはなく、再実行でも別には確かめていない | 未確認（v） |
+| P+ K04 | 同じsession・snapshot・core・lease・ownerで初期結合と会計接続。同期summary、予約返却、固定close、dispatch不可 | p1のSL08（summary、予約0、C/G/P=0、`unavailable`、`closed`）。参照の同一性はG01のR3 | 部分的（s） |
+| P+ K02 | 2引数のsourceから、同じPermit・port・owner・readyの照合、同じPermitで次の操作 | p1のSL09（metadataまで進み、別sourceのPermitは `release_not_admitted`。close後は使えない）。PΔはMT32 | 合格 |
+| P+ 共通 | K04とK02を別run、未変更の候補、合成入力、Hのstaticを持ち込まない | SL08とSL09は別のコンテナ。同じ展開物。staticは設置していない | 合格 |
+| P+ 境界 | 正式発行・本文非露出を弱めない | SL08・SL09とも発行は `disabled`。SL08は認証情報が出ない | 合格（本文非露出は見た範囲だけ） |
+| P0 拒否 | 旧creationを信頼しない（拒否、callback未呼出し） | p2のSL17。PΔはMT69・MT76〜MT78・MT84〜MT86・MT100〜MT102・MT105 | 合格 |
+| P0 定義・登録 | class static・prototype、moduleの旧named・namespace、claim・slot・登録 | p2のSL23：すべて0件。PΔはMT57〜MT59・MT95・MT96 | 合格 |
+| P0 到達 | 別名・再export・shim・解決済みの動的な辺 | p2のSL23：名前による到達0件、行き先の分からない動的import 0件。G01のC1。PΔはMT60・MT97 | 部分的（t・y） |
+| P0 旧creation・capture側の呼出し | 残っていない | p2のSL23（引数2つ、観測callback 0件。PΔはMT61・MT64）、G01のC3、SL17の動き | 合格（`capture` などの呼出しは、sourceの照合と動きで確認） |
+| P0 宣言・map・古い出力 | 専用の宣言、JSと宣言のmap、stale出力がない | p2のSL23、r1のSL02・SL04。PΔはMT62・MT63・MT67・MT93・MT94 | 合格（mapは `sources` と `names` まで） |
+| P0 正常なload | 通常moduleが正常にloadできる | p2のSL23、p1のSL16〜SL21 | 合格 |
+| PΔ | 一変異ごとの別copyで、指定の箇所・理由が一致。変異したartifactを実行しない | SL23の15行は、p2の後に隔離copyで、どれも期待した1つちょうど | 部分的（u） |
+| 候補で回復しない点 | 拒否の位置が、旧key照合から入口に変わる | 候補の拒否は入口（C07-B） | 条件に明記はない（ac。個別再審査で扱う） |
+
+#### ED01（SA-25）の案
+
+| 層 | 受入れの条件が求めること | 対応する証拠 | 判定 |
+|---|---|---|---|
+| H | 4つの直接assertion（claimが `false`、同期 `invalid_input`、capture未呼出し、`requests=0`）を元の位置で保つ | `32a24ae` の正式な再実行で合格。旧試験はmainでも同じ内容（[G01](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§8） | 保持している（旧版の記録で、候補の証拠ではない） |
+| P0 拒否 | 通常生成したsessionと正規入力に旧creationを渡し、中を読まずに同期 `BoundedReadError`（`invalid_input`） | p2のSL17：旧creation（`key` が空object）を直接と転送で拒否、読み取り0。拒否の位置はG01のR6。PΔはMT69・MT73・MT75・MT84 | 部分的（w） |
+| P0 capture | 未呼出し | p2のSL17：7つのcallbackは0。PΔはMT76〜MT78・MT100〜MT102・MT105 | 合格 |
+| P0 会計 | 同じsessionで `requests=0` | p2のSL17：拒否の前後でC・G・Pが0・0・2のまま。PΔはMT103・MT104・MT79 | 合格 |
+| P0 外部採用辺 | 旧claim・登録、creation・callback、宣言・JSの公開境界がない | p2のSL23：すべて0件。G01のC1〜C6。PΔはMT57〜MT65・MT67・MT95・MT96 | 合格 |
+| P0 到達 | named・namespace、別名・再export・deep import・転送から届かない。名前検索だけ・未解決の動的な辺は不在としない | p2のSL23：namespaceに旧名なし、名前の到達0件、行き先の分からない動的import 0件、moduleはpathで正常にload。転送はSL17。PΔはMT60・MT97 | 部分的（t・y） |
+| P0 宣言・map・登録 | 別欄で確かめる | p2のSL23（宣言0件、map 216個で旧名0件、登録0件）。PΔはMT59・MT62・MT63・MT67・MT93・MT94 | 合格（mapは `sources` と `names` まで） |
+| P0 正対照 | 残す通常moduleのload | p2のSL23、p1のSL16〜SL21 | 合格 |
+| P+ K04 | 同じsession・sourceの初期結合と会計、`constructor_bound`、auth=false・ready世代0、C/G/P=0、予約返却・固定close、発行無効 | p1のSL08。参照の同一性はG01のR3 | 部分的（s・x） |
+| P+ K02 | 親 → release → matched → 同じPermit・portを同じowner・readyへ → 同じPermitでmetadata | p1のSL09（ready世代1、`claimed`、別sourceのPermitは `release_not_admitted`、close後は使えない）。PΔはMT32 | 合格 |
+| P+ 内部呼出し | 省略時も2引数 | G01のR2 | 合格（sourceの照合） |
+| P+ C07の互換 | 2引数の宣言と、明示の `undefined` を別に確かめる | p1のSL10、p2のSL17・SL12・SL23。PΔはMT61・MT72・MT98 | 合格（SL10にPΔの行はない） |
+| PΔ | 一変異ごとの構造対照で、変異したartifactを実行しない | 上の各行 | 部分的（u） |
+| 記録 | Permit・lease・認証情報を記録に出さない | p1・p2の結果・log・記録を探し、合成の認証情報の値は0件 | 合格（探した名前の範囲） |
+| 終端・pin | 終了四軸、段階別のpin | 系列の記録（終了、両方のEOF、残った処理なし、属性の一致） | 合格 |
+| 候補で回復しない点 | 通常sessionへの推測keyで、旧claimが `false` を返す | 候補にclaimがない。条件も「不在で埋めない」としている | 回復しない（個別再審査で扱う） |
+
+#### ED07（CR04）の案
+
+| 層 | 受入れの条件が求めること | 対応する証拠 | 判定 |
+|---|---|---|---|
+| H | 同期 `invalid_input` と、3つのcallbackの未呼出しを元の位置で保つ | `32a24ae` の正式な再実行で合格。旧試験はmainでも同じ内容（[G01](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)§8） | 保持している（旧版の記録で、候補の証拠ではない） |
+| P+ 観測日時 | 通常の `#observeRelease`、pin済みpolicy、`startedAt`・全 `deadlineMs`、通常clockの `observed_at` | p2のSL12：開始時刻・期限（60000）・policyはrunの間同じ、`observed_at` は呼出しの前後の間。PΔはMT48・MT87 | 合格（開始時刻と同じミリ秒の場合は区別できない） |
+| P+ 判断 | 成功、競合、空・観測不可とfallbackの可否、不完全・上限超過を別入力 | p2のSL12：成功・競合・403＋設定・不完全・`mismatched` の5入力。ほかの分岐はG01のR4。PΔはMT88〜MT91・MT99 | 部分的（z） |
+| P+ Permit | `unknown`・`mismatched` にPermitを作らず、条件を満たす `matched` は妨げない。`operator_config` に時刻を足さない | p2のSL12。PΔはMT90・MT99 | 合格 |
+| P+ 同じPermit | Permit・port・owner・readyの結合と、同じPermitで後続metadata | p1のSL09。PΔはMT32 | 合格 |
+| P+ 停止（取消） | 一次理由、ownerの失効、signal、close・解放、失効後の継続拒否 | p2のSL12：`stopped`・`cancelled`、signal中断、資源は解放、Permit拒否。PΔはMT46・MT47 | 合格 |
+| P+ 停止（期限） | 同じ項目を期限でも | p2のSL12：`deadline_exceeded` で本体を待たずに終わる。PΔはMT92 | 部分的（aa） |
+| P+ rollback | 部分生成のrollbackの解放 | G01のR5（経路が変わっていない） | 部分的（m） |
+| P0 拒否 | 3 hook付きの旧creationを、中を読まずに同期 `BoundedReadError` | p2のSL17。PΔはMT69・MT73・MT84〜MT86 | 部分的（w） |
+| P0 callback | 3つとも未呼出し | p2のSL17：7つとも0。PΔはMT76〜MT78・MT100〜MT102・MT105 | 合格 |
+| P0 C07の区別 | 2引数、明示の `undefined`、ほかの第3値、4引数を別判定 | p1のSL10、p2のSL17・SL12。PΔはMT70〜MT72・MT81〜MT83・MT98 | 合格 |
+| P0 S02の受け口 | 型・第3引数・claim側の採用辺・3 hookの接続、宣言2引数、到達辺 | p2のSL23、G01のC1〜C5。PΔはMT57〜MT65・MT67・MT95〜MT97 | 部分的（t・y） |
+| P0 時刻の辺 | 旧時刻の接続が、sessionのJS・宣言・両mapにない | p1のSL20、G01のC7。PΔはMT33〜MT43 | 合格（mapの判定は `sources` と埋め込みだけ） |
+| P0 純粋値module | 同梱は接続と数えず、通常側の停止・解放は残る | p1のSL11、G01のR7・R5。PΔはMT44・MT45 | 合格 |
+| P0 正常なload・分離 | 同じ展開物から正常にload、開発loaderへのfallbackなし | p1のSL16〜SL21、p2のSL23。PΔはMT52〜MT55 | 合格 |
+| PΔ | 一変異ずつ、指定理由で検出。変異したartifactを実行しない | 上の各行 | 部分的（u） |
+| 記録 | clock・Permit・receiptの実体、認証情報、本文を出さない | 合成の認証情報の値は0件 | 部分的（ab） |
+| 候補で回復しない点 | 旧key照合の位置での拒否。NS05の同時刻・receipt・旧handoffの保証 | 候補の拒否は入口（C07-B） | 回復しない（ac。個別再審査で扱う） |
+
+#### 見つかった不足と扱い
+
+| # | 条件 | 今の検査 | 関係するED | 扱い（承認） |
+|---|---|---|---|---|
+| o | 会計の対照は、拒否の判定や明示の `undefined` の正対照と別run | SL17は、どれも1つのsessionの1回のrun | 04 | SL17に足す |
+| p | 健全なrunは、開始状態・入力・期限・会計条件をそろえる | SL06は入力も開始状態も違う | 04 | SL17に足す |
+| q | 後続の計上でC・Gが増えない | SL17はPの+1だけ | 04 | SL17に足す |
+| r | そのrunのcloseと解放 | SL17は、自分のsessionのcloseの後を見ていない | 04 | SL17に足す |
+| s | K04の実参照の結合（summaryの `bound` だけでは不可） | SL08はsummaryだけで、参照の同一性はsourceの照合 | 01・04・05 | 部分的とし、個別再審査で判断 |
+| t | 別名・再export・動的な辺の到達 | SL23は2つの旧名を名前で追う。別の名前の口、`export *`、変数に入れた名前での到達は見ていない（候補には旧claimの定義がない） | 01・05・07 | 部分的とし、個別再審査で判断 |
+| u | PΔで変異したartifactを実行しない | SL23は変異したmoduleをloadし、SL12・SL17の行は変異したコードを動かす（後の承認による。[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§8・§12・§13） | 01・05・07 | 受入れの条件の文書に、後の承認による変更を追記する |
+| v | Hの設置・close・除去を別欄で確かめる | 旧試験の `finally` だけ | 05 | 部分的とし、個別再審査で判断 |
+| w | 拒否が同期の `BoundedReadError` であること | SL17は `code` だけで、classは見ていない（sourceでは `BoundedReadError`） | 01・04・07 | SL17に足す |
+| x | K04で `auth=false` | SL08はsummaryの `auth_ready` を見ていない | 01 | 部分的とし、個別再審査で判断（SL08は変えない） |
+| y | named importの失敗、deep importの解決 | SL23は実際の静的なnamed importを試していない（exportがないことからの帰結） | 01・05・07 | 部分的とし、個別再審査で判断 |
+| z | 空の行、fallbackできない場合、上限超過 | 実行では見ておらず、G01のR4だけ（fの承認のとおり） | 07 | 部分的とし、個別再審査で判断 |
+| aa | 期限の停止でも、一次理由・失効・signal・解放 | SL12は、終わりの理由と本体を待たないことだけ | 07 | SL12に足す |
+| ab | clockの実体を記録に出さない | SL12は `started_at` の値を、SL09は残り時間を記録する | 07 | 記録の形を直す（SL12は範囲内かだけを残し、SL09は残り時間を落とす） |
+| ac | 拒否の位置が変わること（旧key照合 → 入口） | 対応表の枠で、ED05・ED07の「候補で回復しない点」を「―」としていた | 05・07 | 枠を訂正する |
+
+予約（d）と途中のrollback（m）は、前の承認のとおり部分的のまま。直す検査はSL09・SL12・SL17の3本で、系列のやり直しは、p系列3本と、今の変異の行39行（SL09が1行、SL12が11行、SL17が27行）、新しい行（設計で決める）になる（チャットの案では、SL17を28行、合計を40行と書いていたが、数え直した）。検査の中身、実装、系列の枠と実行は、未承認。
 
 ## 7 非提供案の個別再審査（条件付きの確定）
 

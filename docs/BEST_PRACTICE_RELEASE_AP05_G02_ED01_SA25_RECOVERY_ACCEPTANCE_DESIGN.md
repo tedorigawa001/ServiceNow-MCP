@@ -1,8 +1,10 @@
 # AP05 G02：ED01／SA-25の回復先行案・受入条件
 
-Version: release-ap05-g02-ed01-sa25-recovery-acceptance-draft-0.2 / Date: 2026-11-20。
+Version: release-ap05-g02-ed01-sa25-recovery-acceptance-draft-0.3 / Date: 2026-11-20。
 
 Status: **設計のみ。ED01の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `05a0abf` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.3の決裁記録：記録時のHEADは`3005e44`。2026-11-25、ユーザーの承認により、PΔの「変異したartifactを実行しない」が後の承認で変わったことを、末尾に追記した。受入れの条件の本文（§1〜§4）は変更していない。
 
 draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザーがED01の処遇を本書の回復先行案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。Statusと§4末尾の停止条件の表現を更新した。受入条件・固定境界・受渡し欄と、再審査の条件は変更していない。
 
@@ -44,3 +46,5 @@ draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザ
 - Hの四観測と停止位置、P0の同期理由・未呼出し・会計と外部採用辺の照合、P+のK04／K02をそれぞれ独立に記録する。残す通常moduleとartifactの由来、段階別pinを[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)へ、slot／attempt別の終了四軸・未確認時の保全責務を[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)へ結ぶ。実参照を照合した結果を保持し、参照の生値、Permit・lease・認証情報を記録へ出さない。照合のための新friend・公開getter・代替旧入口は作らない。
 - source／session ownerはS02の旧claim拒否境界と通常K02、登録owner・会計ownerはK04の初期参照と同core、配布審査側はC06と未解決到達辺、旧試験担当はHの四観測と注入位置を引き受ける。人の担当・期限は未割当。ED01の処遇、保証低下の受容、AP02実装／friend撤去、候補検証、旧試験切替、公開は個別の承認事項。本MDはどれも承認しない。
 - Hの四点、P+の同一性、P0の拒否／不在、または対応する終了・pin・承認が欠ければ、未確認はUnknownとして審査保留。候補PがC07-B・C06を満たしても、撤去後に同じ旧claimを呼んで `false` を観測する保証は候補に移っていない。この残差を不在で埋めず、同位置の保証が必要なら回復先を示すまで保留する。**ED01の回復は未確認（回復先行案の承認のみ）、G02は未充足、SL01は起動0**とする。
+
+追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件は、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§8・§12・§13）により、通信のない隔離コンテナの中で、SL23の行は変異したmoduleのload（関数は呼ばない）、SL12・SL17の行は変異したコードの実行を含む形に変わっている。どちらも事前実行として動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。
