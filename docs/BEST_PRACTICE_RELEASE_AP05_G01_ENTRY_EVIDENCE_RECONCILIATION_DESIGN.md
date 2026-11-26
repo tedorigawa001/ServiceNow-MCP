@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.28 / Date: 2026-11-20。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.29 / Date: 2026-11-20。
 Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は2026-11-25に段階 `full` の候補 `9ad7d6d` でsourceを照合済みで、配布層と実行時の一部は追加の系列（p2・pd3・pd4）で確かめた（§8）。ED02・03・06の行も2026-11-27に `9ad7d6d` でsourceを照合し直し、G01は同日に充足とした（§9。候補patchは `9ad7d6d`、Unknownの行は保留のまま）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.29のレビュー修正：レビュー修正の基準HEADは`a707b78`（修正時のHEADは`a707b78`）。§9は、§5〜§7で使った辺を照合し直したように読めたが、スクリプトに入れていない辺があった。§9に、スクリプトに入れた範囲と、入れていない辺を書いた（sessionの旧観測・handoffのimport、通常のconstructorと `close()`、S02の休眠した部品は§8のC7・R1・C1・C2・C6で `9ad7d6d` で照合済み。§6のR3はND側の撤去で残す辺ではなくなった。§5のoptionsの受付は照合し直していない）。あわせて、文字列として数えた形に、ハイフンと点を含む名前（`review-composition-fake-io`、`native.begin` など）を加えた。照合の結果と、G01の充足の判断（論点1〜4）は変えていない。
 
 draft-0.28の決裁記録：記録時のHEADは`9ac7fca`。2026-11-27、ユーザーがG01・G02の充足の票をおすすめ案で承認したため、ED02・03・06の行を `9ad7d6d` のsourceで照合し直し（56の辺すべてで期待どおり）、その結果とG01の充足を§9に記録し、§3とStatusを更新した。
 
@@ -254,7 +256,9 @@ Hは、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae
 | 3 Unknown | 外部利用（ED06の外部影響確認の段階1）はUnknownのままとし、対応する行を保留した形で入場を認める（§3の2）。Unknownは解除せず、AP06は止めたまま |
 | 4 部分的な点と回復しない点 | G01の対象外とする。扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8に残す |
 
-照合の方法は、候補のcommitのobjectを `git grep`（`src/` の中、名前は単語として、`#` で始まる名前と引用符を含む形は文字列として）で数え、ファイルの有無を `git cat-file` で確かめるもの。候補のworktreeと展開物には触れず、build・検査・試験はしていない。期待は、動かす前にスクリプトに書いて固定した（切る辺は0、残す辺はあること、`claimStatusBinding` は3行（§6・§8と同じ）、ND旧rootのhelperの3つのファイルはあること）。§5の残す辺（K03・停止）にあった `stop()` からの `#compositionRevoke?.()` は、S02の段階でS07の残りとして撤去した（[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§6のA7）ため、期待を0とした。停止と解放の順番は§8のR5で照合済み。
+照合の方法は、候補のcommitのobjectを `git grep`（`src/` の中。名前は単語として数え、単語として数えられない形（`#`・引用符・ハイフン・点を含むもの）は文字列として数えた）で数え、ファイルの有無を `git cat-file` で確かめるもの。候補のworktreeと展開物には触れず、build・検査・試験はしていない。期待は、動かす前にスクリプトに書いて固定した（切る辺は0、残す辺はあること、`claimStatusBinding` は3行（§6・§8と同じ）、ND旧rootのhelperの3つのファイルはあること）。§5の残す辺（K03・停止）にあった `stop()` からの `#compositionRevoke?.()` は、S02の段階でS07の残りとして撤去した（[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§6のA7）ため、期待を0とした。停止と解放の順番は§8のR5で照合済み。
+
+スクリプトに入れたのは、§5〜§7の切る辺と、残す辺のうち下の表のものである。次の辺は入れていない。sessionから `createReleaseObservation`・`createReleaseTimeHandoff`・`createReviewBootstrapContract` へのimport（§5）は§8のC7で、通常のconstructorと `close()`（§6・§7のR1）は§8のR1で、S02の休眠した部品（§7のR3）は§8のC1・C2・C6で、それぞれ `9ad7d6d` で照合済み。§6のR3（NDと共有）は、ND側を撤去したため残す辺ではなくなり、NDの部品は下の表のED03の切る辺として見た。§5のoptionsの受付（`signal` と `limits` だけを受け付け、ownの `synthetic_io` とProxyは入口で同期の `invalid_input`）は、照合し直していない（r1のSL04で、配布層に `synthetic_io` という名前がないことは見ているが、sourceの入口の振る舞いを見たものではない）。
 
 | ED | 切る辺（期待は0） | 残す辺 | 結果 |
 |---|---|---|---|
@@ -266,4 +270,4 @@ Hは、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae
 
 sourceでは決められない辺（配布層、正常なload、namedとnamespace、動的な辺、wrapperのdeep解決）は、`9ad7d6d` の事前実行の記録を参照した。p1でSL16〜SL21（SL18・SL19を含む）とSL23が段階 `full` で合格し、r1のSL04で配布層に12の名前と旧fake I/Oの成果物がなかった（どちらも照会は合格。[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§17）。
 
-これで、7件のEDの行は、候補patch `9ad7d6d` で、切る辺が消え、残す辺が残ることをsourceで説明でき、配布層と動的な辺は事前実行の記録で確かめた。G01は、2026-11-27に充足とした。外部利用はUnknownのままで、対応する行は保留している。部分的な点、回復しない点、旧claimが `false` を返す保証は、G01の対象外で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8のとおり。G01の充足は、AP05の候補検証の入場や実行の許可ではない（G02の充足は[G02](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)§5。G03・G04は未充足）。
+これで、7件のEDの行は、候補patch `9ad7d6d` で、切る辺が消え、残す辺が残ることをsourceで説明でき（§5のoptionsの受付は、上のとおり照合し直していない）、配布層と動的な辺は事前実行の記録で確かめた。G01は、2026-11-27に充足とした。外部利用はUnknownのままで、対応する行は保留している。部分的な点、回復しない点、旧claimが `false` を返す保証は、G01の対象外で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8のとおり。G01の充足は、AP05の候補検証の入場や実行の許可ではない（G02の充足は[G02](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)§5。G03・G04は未充足）。
