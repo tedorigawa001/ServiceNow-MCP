@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.12 / Date: 2026-11-20。
-Status: **静的整理のみ。G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.13 / Date: 2026-11-20。
+Status: **静的整理と充足の記録。G02は2026-11-27に充足とした（§5。入場と実行は別の承認）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。
+
+draft-0.13の決裁記録：記録時のHEADは`9ac7fca`。2026-11-27、ユーザーがG01・G02の充足の票をおすすめ案で承認したため、処遇・AP05候補検証の許可範囲・旧試験・AP04・承認者とG02の充足を§5に記録し、§3とStatusを更新した。あわせて、冒頭と§2の処遇の記述を、ED03の変更（2026-11-23）を含む今の処遇に改めた（論点10）。
 
 draft-0.12の決裁記録：記録時のHEADは`35356d7`。2026-11-22、ユーザーの承認でSL12を直した検査器（`35356d7`）により、P+とP0、PΔの37行を事前実行として動かし直し、すべて合格・検出したため、今の状態を書いた箇所の「P+とP0……PΔも先の33行……残りの4行とSL22は起動0」を改めた。その他の記述は変更していない。
 
@@ -25,7 +27,7 @@ draft-0.3のレビュー修正：レビュー修正の基準HEADは`781c9b6`（�
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`7162f0c`（修正時のHEADは`7162f0c`）。AP01残差台帳への参照がA1-P01〜09で、§2の承認分離に対応する「A1-P10 他AP」（AP02撤去・AP03互換・AP04結果差・AP05旧試験・AP06公開への影響は別承認）を落としていたため、A1-P01〜10とした。§4に静的確認を追加し、候補入場設計draft-0.3から本書への参照を加えた。各ED行・判定は変更していない。
 
-[AP05候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)のAP5-G02を、[G01の仕様根拠・到達辺照合](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02、A1-X01〜03、A1-R02／05、A1-P01〜10に結ぶ。ED01〜07は既存の入口7件。正規分類は全件未対応。個別処遇はED02・ED06が非提供案、他の5件が回復先行案で承認済み（ED06は2026-11-22に回復先行案から変更。回復と、ED02・ED06の分離は未確認）。保証低下の受容は未承認。現行の旧試験・期待値・故障位置の維持は既定の扱いであって、将来の処遇やfriend撤去の承認ではない。
+[AP05候補入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)のAP5-G02を、[G01の仕様根拠・到達辺照合](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)と[AP01残差台帳](BEST_PRACTICE_RELEASE_AP01_INDIVIDUAL_APPROVAL_RESIDUAL_LEDGER.md)のA1-I02、A1-X01〜03、A1-R02／05、A1-P01〜10に結ぶ。ED01〜07は既存の入口7件。正規分類は全件未対応。個別処遇はED02・ED03・ED06が非提供案、他の4件が回復先行案で承認済み（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更。7件とも条件付きで確定。回復と、ED02・ED03・ED06の分離は未確認）。保証低下の受容は未承認。現行の旧試験・期待値・故障位置の維持は既定の扱いであって、将来の処遇やfriend撤去の承認ではない。
 
 `53eff59` でコミットされた先行AP03の採用記録（本書では変更しない）、通常経路未切替、正式発行口・C実行入口／body起動閉鎖、全体受付無効、Unknown・VM／監視／telemetry調査保留、元期限・既定並列度を維持する。今回は本MDのみ。実装・実測・試験実行・build／梱包／展開・実接続・実通信・設定変更・公開・コミット・Pushは行わない。
 
@@ -47,7 +49,7 @@ ACK行の専用根拠は[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARA
 
 ## 2 個別の処遇記録と、3つの承認を分ける
 
-AP01の個別票には、元ID・revision／入力・直接assertion・失われ得る条件、通常維持条件、未代替項目、停止／失効／未確認の保持先、将来回復の判定、承認者・日付・除外条件を記録する。対象ごとの維持／回復先行／保証低下受容の審査／受容不可・停止は、ED02・ED06が非提供、他の5件が回復先行で承認済み（ED06は2026-11-22に変更）。個別承認のない残差を非提供済み・代替済みとせず、通常K条件は受容で弱めない。[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)も別判断で、旧rejectとDのunknown／withheldは非同等。
+AP01の個別票には、元ID・revision／入力・直接assertion・失われ得る条件、通常維持条件、未代替項目、停止／失効／未確認の保持先、将来回復の判定、承認者・日付・除外条件を記録する。対象ごとの維持／回復先行／保証低下受容の審査／受容不可・停止は、ED02・ED03・ED06が非提供、他の4件が回復先行で承認済み（ED06は2026-11-22、ED03は2026-11-23に変更。7件とも条件付きで確定）。個別承認のない残差を非提供済み・代替済みとせず、通常K条件は受容で弱めない。[AP04の結果差](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)も別判断で、旧rejectとDのunknown／withheldは非同等。
 
 | 別承認 | 申請時に必要な範囲・証拠 | 承認しても含まないこと／欠落時 |
 |---|---|---|
@@ -55,14 +57,31 @@ AP01の個別票には、元ID・revision／入力・直接assertion・失われ
 | AP05候補検証 | 旧Hを維持した別のPの対象・許可操作・entry／対照・禁止範囲。G01仕様、G02処遇／許可、G03段階別pin、G04終了四軸・通常枠／cleanup予約・残存責務の根拠 | 限定対照の個別承認や候補patchの許可は候補検証を代替しない。旧試験切替の承認は検証前に要求しないが、旧試験の維持と影響行の検証時の扱いは固定する。必要証拠・承認が欠ければ起動0 |
 | AP05旧試験切替 | 旧ID・故障位置・assertion単位でHと移行先を対応付け、承認済み版の独立正負対照・compiled等の成果物・確認済み終了、新旧の残差／個別処遇／回復条件を提示。切替対象となる試験・fixture・期待値を限定 | Pの不在・Dの成功・候補検証許可だけで旧Hを削除／skip／改変しない。未代替はAP01の個別判断を別に要し、処遇・証拠が不足なら旧試験を維持。公開・AP06は別承認 |
 
-ED01〜07の個別票は[個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)に、7件の回復先行案の横断照合は[横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)にまとめている。処遇はED02・ED06が非提供案、他の5件が回復先行案で承認済み（ED06は2026-11-22に回復先行案から変更。回復と、ED02・ED06の分離は未確認）で、いずれも本節の3つの承認を代替しない。
+ED01〜07の個別票は[個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)に、7件の回復先行案の横断照合は[横断審査表](BEST_PRACTICE_RELEASE_AP05_G02_ED_RECOVERY_CROSS_REVIEW_DESIGN.md)にまとめている。処遇はED02・ED03・ED06が非提供案、他の4件が回復先行案で承認済み（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更。回復と、ED02・ED03・ED06の分離は未確認）で、いずれも本節の3つの承認を代替しない。
 
 ## 3 回復判定と現時点の停止
 
 - **回復と認める範囲を固定する。** 元入力・元の注入／停止位置・同session／source／slot・元assertion・元期限を先に記録する。同じ障害の判別では比較する正対照と負対照を分け、元source／対象compiled artifact・終了確認を揃えてから行単位で再レビューする。旧経路を非提供にする場合、P側で確認した「通常が動く／禁止入口に到達しない」は別の保証として記録し、旧経路の不具合検出が回復したとは書かない。
 - **維持できない、または確認できない場合は止める。** 通常K条件・共有ownerに未確認がある、元assertionが弱くなる、残差の引受先が定まらない、あるいは対象・処遇・許可範囲が欠けるならUnknown／調査保留。既存試験と閉鎖条件を保持する。新friend・公開supplier・互換shim、期限延長や検査の読み替えで不足を埋めない。
 - **G02は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。** 本票は候補検証の入場材料であり、AP02実装・候補検証・旧試験切替のいずれも承認しない。候補revision・digest、数値・観測手段・保全方式・保全先は確定しない。
+- **2026-11-27、G02は充足とした（§5）。** 上の「G02は未充足」は充足の前の記述。充足は、入場や実行の許可ではない。
 
 ## 4 静的確認
 
 基準`ef6be90`で、AP01残差台帳のA1-I02・A1-X01〜03・A1-R02／05・A1-P01〜10、NS02のN2-X07／X08／R11（ACK-34〜36）、NS05のN5-C04（CR04）の各行、旧testの直接assertion（SA-25のcapture未呼出しと `requests` 0、ACK-34の `chargePayload('x')` 後のpayload 1、ACK-35のclass staticへの `claimCompositionSource` 設置、ACK-36のprototype `bindReviewReleaseSource` のno-op置換と `internal_review_error` 拒否、CR04の3 callback未呼出し）、[FX04](../tests/review/fixtures/compiled-source-status-binding.mjs)のhasOwnと `code` 検査、[FX03](../tests/review/fixtures/compiled-native-session-composition.mjs)のhasOwnと正規表現検査を静的に照合した。draft-0.3で§2末尾に個別処遇案・承認票と横断審査表への参照を加えた。以下の数はdraft-0.3時点で、本書に新規IDはなく（ED／A1／N2／N5／S／K／FXは他文書への参照キー）、表2・ローカル参照22（重複を除き17。draft-0.2時点の20（同15）に上記2件を加えたもの）・明示anchor0、参照先・表列数・末尾改行・差分空白を確認した。製品・試験・設定の差分はなく、実行・build／pack・process操作は行っていない。
+
+## 5 G02の充足（2026-11-27承認）
+
+2026-11-27、ユーザーがG01・G02の充足の票をおすすめ案で承認した。G02について承認したのは、次の5点。
+
+| 論点 | 承認した内容 |
+|---|---|
+| 5 処遇 | 7件の条件付きの処遇（ED02・ED03・ED06は非提供案、ED01・ED04・ED05・ED07は回復先行案。[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§7・§8）を、G02の処遇とする。条件の「AP05候補検証での確認」は、その検証の系列で確かめる |
+| 6 AP05候補検証の許可範囲（§2の別承認） | 対象は候補 `9ad7d6d` の配布物（P）だけ。許す操作は、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§21・[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§26の固定物の中での、SL01〜SL04の取得・build・pack・展開、P+・P0の実行、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の条件の中でのPΔの変異と実行、SL22の照合・保全・後片付け。禁止するのは、mainの変更、旧試験・fixture・期待値の変更、実PDIへの接続・token・設定やACLの変更、npmのレジストリ以外への通信、公開・Push、正式発行口の開放。欠けたものがあれば起動0 |
+| 7 旧試験 | 旧試験（H）は維持する。mainの旧試験・fixture・期待値は変えず、候補に対して動かさない。旧試験の切替の承認は求めない（§2の3つ目の別承認は、まだ申請しない） |
+| 8 AP04の結果差 | ED02・ED03・ED06の結果差の受容は、入場の条件にしない。公開の前の別の審査とする |
+| 9 承認者・担当・期日 | 承認者と担当はユーザー。日付は各承認の日付。期日は設けない |
+
+§2の3つの別承認のうち、AP02実装は段階ごとに候補用branchで承認済み（mainは変えていない。[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のStatus）で、AP05候補検証は上の論点6で許可範囲を固定した。G02は、2026-11-27に充足とした。
+
+G02の充足は、AP05の候補検証の入場や実行の許可ではない。次は、別の承認として残る：`B_obs` とSL22の枠、PΔ以外の隔離の値とSL01のnpmの取得で使う通信、系列の実行の許可、npmの取得の許可（G03・G04は未充足）。この承認で決まらないもの：回復の認定、外部利用（Unknown）、AP04、旧試験の切替、AP06。

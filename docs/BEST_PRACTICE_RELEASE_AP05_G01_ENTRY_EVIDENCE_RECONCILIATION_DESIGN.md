@@ -1,7 +1,9 @@
 # AP05 G01：ED01〜07の候補仕様根拠・到達辺照合表
 
-Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.27 / Date: 2026-11-20。
-Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は2026-11-25に段階 `full` の候補 `9ad7d6d` でsourceを照合済みで、配布層と実行時の一部は追加の系列（p2・pd3・pd4）で確かめた（§8）。G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+Version: release-ap05-g01-entry-evidence-reconciliation-draft-0.28 / Date: 2026-11-20。
+Status: **AP03の採用方針の文書根拠を `53eff59` に固定。段階A（候補用branchの`7ea1102`、ED06の行のみ）は2026-11-21にsourceと配布層を照合済み（§5）。次の段階（候補 `e34bfd1`、ED02の行）は2026-11-22にsourceを照合済みで、配布層は事前実行の記録を参照した（§6）。NDの段階（候補 `773c3bd`、ED03の行）は2026-11-23にsourceを照合済みで、配布層と動的な辺は事前実行の記録を参照した（§7）。ED01・04・05・07の行は2026-11-25に段階 `full` の候補 `9ad7d6d` でsourceを照合済みで、配布層と実行時の一部は追加の系列（p2・pd3・pd4）で確かめた（§8）。ED02・03・06の行も2026-11-27に `9ad7d6d` でsourceを照合し直し、G01は同日に充足とした（§9。候補patchは `9ad7d6d`、Unknownの行は保留のまま）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は`7ea1102`（G03）、digestは未確定。G03・G04の段階Aの値は2026-11-21に承認済み。** `53eff59` は採用根拠の文書コミットであり、製品候補ではない。
+
+draft-0.28の決裁記録：記録時のHEADは`9ac7fca`。2026-11-27、ユーザーがG01・G02の充足の票をおすすめ案で承認したため、ED02・03・06の行を `9ad7d6d` のsourceで照合し直し（56の辺すべてで期待どおり）、その結果とG01の充足を§9に記録し、§3とStatusを更新した。
 
 draft-0.27の決裁記録：記録時のHEADは`810e34b`。2026-11-25、ユーザーがED07の項目1の判定表（おすすめ案。論点1は案イ、論点2〜4は案ア）を承認したため、§8の末尾に、ED07の項目1の新しい不足への参照を加えた。照合の範囲と結果、Status、§1〜§7と、§8のほかの記述は変更していない。
 
@@ -92,6 +94,7 @@ source上の照合起点は[session](../src/servicenow/bounded-read.ts)、[sourc
 1. **採用方針の文書根拠は確定。** `53eff59` の5文書と参照ラベルを照合し、§1の2つの主記録をED各行の適用根拠とする。確定したのはC05-B／C07-B、C02〜04案P、C06の方針とその適用範囲に限る。AP02実装・friend撤去・旧保証の処遇・候補検証・公開は承認しない。
 2. **切る側と残す側の到達辺を対にする。** 定義・登録／取得・呼出し・停止／解放・型／再export／動的解決・JS／宣言／両mapを行別に記録し、共有先のownerと残す理由を明示する。旧試験が参照するH側、候補配布物P、開発Dを区別。外部利用、未解決の動的辺、共有writer／解放責務が不明なら、Unknownのまま対応する行を保留する。
 3. **G01は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。** ED各行の未確認事項が切る／残す境界や共有責務にかかわる場合、候補patchへの対応と必要な根拠が揃うまで起動しない。段階Aの候補patchは`7ea1102`（sourceの照合は§5）。他の段階のpatchは未確定で、配布層を含む到達閉包と通常経路の維持は未証明。G02の旧保証処遇と実行許可、G03の段階別pin、G04の終了確認・予約は別gate。ここで先に必要なのは変更範囲と通常ownerを説明できる根拠であり、AP05実行後にしか得られない配布物の出力・digest・実行結果をG01の前提にはしない。それらを確認済みとも扱わない。
+4. **2026-11-27、G01は充足とした（§9）。** 候補patchを `9ad7d6d` とし、7件のEDの行を説明できた。外部利用のUnknownの行は保留のままで、3の記述は充足の前のもの。
 
 ## 4 静的確認
 
@@ -239,3 +242,28 @@ Hは、固定版の経路（`32a24ae`、作業場所 `ServiceNow-MCP-old-32a24ae
 上の表の「部分的とした点、個別再審査に残る点」は、照合のときのもの。その後、項目1の案を書くときに見つかった不足o〜acの扱いが承認され、部分的とする点や個別再審査に残る点が増えている（s・t・v・x・y・z、ED05・ED07の拒否の位置のac、検査を直す点）。今の一覧は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「項目1の案と、不足の扱い」にある。
 
 検査を直す点（o〜r・w・aa・ab）は、その後に直し、同日のp3・pd5・pd6系列で動かした（どれも照会は合格、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§19）。ED04の項目1は同日に記入し、そのときに見つかった不足adとaeが加わった（どちらも部分的。一覧は、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「ED04の項目1の記入」）。ED05の項目1も同日に記入し、不足afが加わった（部分的。同§6の「ED05の項目1の記入」）。ED01の項目1も同日に記入し、afはED01にもかかり、不足agがED01とED04に加わった（ED01は合格のまま限界、ED04は部分的。同§6の「ED01の項目1の記入」）。ED07の項目1も同日に記入し、afはED07にもかかり、不足ah・ai（部分的）とaj（合格のまま限界）が加わった（同§6の「ED07の項目1の記入」）。
+
+## 9 段階 `full` の候補 `9ad7d6d` でのED02・03・06の行の照合と、G01の充足（2026-11-27）
+
+2026-11-27、ユーザーがG01・G02の充足の票をおすすめ案で承認した。G01について承認したのは、次の4点。
+
+| 論点 | 承認した内容 |
+|---|---|
+| 1 候補patch | G01の候補patchを、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§21で承認した段階 `full` の `9ad7d6d46d2f682a43f0a4a055f8b06007754026`（tree `4d035227bdbb6b7c057393d96ee7584264591221`）とする。AP02のS01〜S07を撤去した最後の段階で、正式の検証の対象と同じ |
+| 2 ED02・03・06の行の照合 | §5〜§7で使った辺を、`9ad7d6d` のsourceで、読むだけでもう一度照合する。期待は、動かす前に決めた |
+| 3 Unknown | 外部利用（ED06の外部影響確認の段階1）はUnknownのままとし、対応する行を保留した形で入場を認める（§3の2）。Unknownは解除せず、AP06は止めたまま |
+| 4 部分的な点と回復しない点 | G01の対象外とする。扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8に残す |
+
+照合の方法は、候補のcommitのobjectを `git grep`（`src/` の中、名前は単語として、`#` で始まる名前と引用符を含む形は文字列として）で数え、ファイルの有無を `git cat-file` で確かめるもの。候補のworktreeと展開物には触れず、build・検査・試験はしていない。期待は、動かす前にスクリプトに書いて固定した（切る辺は0、残す辺はあること、`claimStatusBinding` は3行（§6・§8と同じ）、ND旧rootのhelperの3つのファイルはあること）。§5の残す辺（K03・停止）にあった `stop()` からの `#compositionRevoke?.()` は、S02の段階でS07の残りとして撤去した（[AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§6のA7）ため、期待を0とした。停止と解放の順番は§8のR5で照合済み。
+
+| ED | 切る辺（期待は0） | 残す辺 | 結果 |
+|---|---|---|---|
+| ED06（§5） | `PreparedSummary`、`#prepareCompositionIO`、`#finishCompositionTime`、`review-composition-fake-io`、`pinCompositionFakeIO`、`CompositionFakeIO`、`#releaseInput`、`ReleaseInputOrigin`、`ReleaseInputProjection`、`#releaseObservation`、`#releaseComparison`、`#releaseTimeDiagnostic`、`#captureReleaseInput`、`#consumeReleaseInput`、`#failReleaseInput`、`#clearReleaseComparison`、`src/review/review-composition-fake-io.ts`（ファイル） | `#openComposition` 2、`bindInitialSource` 3、`claimStatusBinding` 3、`bindReviewReleaseSource` 2、`releasePortFor` 3、`#requirePermit` 4、`'registered_owner'` 8、`'core'` 19、`'abort_listener'` 7。`#compositionRevoke` は0（A7） | 期待どおり |
+| ED02（§6） | `takeStatusAcceptanceProbe`、`statusProbe`、`#runStatusAcceptanceProbe`、`pinStatusProbeFake`、`StatusAcceptanceProbe`、`StatusAcceptanceSummary`、`probeNewStatusAcceptance`、旧SA wrapperのファイルとそれを指す参照 | `createBoundedReadSession` 4 | 期待どおり |
+| ED03（§7） | `takeNativeStatusCompositionProbe`、`nativeStatusProbe`、`#runNativeStatusProbe`、`#probeStatusAcceptance`、`native.begin`、`native.run`、`NativeStatusProbeScope`、`NativeStatusDriver`、`NativeStatusCompositionResult`、`NativeStatusProbe`、`StatusProbeFake`、`StatusObservation`、`probeNativeStatusComposition`、ND旧rootのファイルとそれを指すimport | ND旧rootのhelper（`-state`・`-facts`・`-pure-fixture`）の3つのファイル | 期待どおり |
+
+56の辺のすべてで期待どおりで、一致しないものは0だった。数は行の数で、残す辺の数は記録のためのもの（期待は「あること」。`claimStatusBinding` だけは3行を期待した）。スクリプトと出力は、HDDの `/Volumes/HD/ServiceNow-MCP-ed06-ap02/static-checks-9ad7d6d/` に置き、SHA256SUMSを付けた（スクリプト `70a81cd9e3fa…`、出力 `13c5282f2a45…`）。
+
+sourceでは決められない辺（配布層、正常なload、namedとnamespace、動的な辺、wrapperのdeep解決）は、`9ad7d6d` の事前実行の記録を参照した。p1でSL16〜SL21（SL18・SL19を含む）とSL23が段階 `full` で合格し、r1のSL04で配布層に12の名前と旧fake I/Oの成果物がなかった（どちらも照会は合格。[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§17）。
+
+これで、7件のEDの行は、候補patch `9ad7d6d` で、切る辺が消え、残す辺が残ることをsourceで説明でき、配布層と動的な辺は事前実行の記録で確かめた。G01は、2026-11-27に充足とした。外部利用はUnknownのままで、対応する行は保留している。部分的な点、回復しない点、旧claimが `false` を返す保証は、G01の対象外で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8のとおり。G01の充足は、AP05の候補検証の入場や実行の許可ではない（G02の充足は[G02](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)§5。G03・G04は未充足）。

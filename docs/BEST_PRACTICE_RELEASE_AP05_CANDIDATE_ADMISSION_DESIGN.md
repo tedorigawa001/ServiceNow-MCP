@@ -1,7 +1,9 @@
 # AP05：候補入場条件・必要証拠・起動0の停止条件
 
-Version: release-ap05-candidate-admission-draft-0.24 / Date: 2026-11-19。
-Status: **設計のみ。候補の指定は段階Aの`7ea1102`（G03、2026-11-21承認）。SL01〜SL04を2026-11-21にユーザーの指示で事前固定として実行し、tarballのSHA-256を固定した（G03§6）。G01・G02は未充足のままで、AP05の候補検証の入場ではない。観測と保全の方式はG04で承認済み（旧試験のH02〜H05の拡張、保全先はHDD）。G03・G04の段階Aの値も承認済み（G03§5、G04§6）。P+とP0は2026-11-22に、ユーザーの承認で段階Aの事前実行として動かし、15本すべて合格した（G03§7、G04§9）。これもAP05の候補検証の入場ではない。PΔは、先の33行を段階Aの事前実行として2026-11-22に動かし、33行すべてで意図した失敗を検出した（変異manifest§7、G03§8、G04§11）。残りの4行も同日に動かし、SL12を直した検査器でP+とP0、PΔの37行を動かし直して、すべて合格・検出した（変異manifest§9、G03§9、G04§13）。SL22は、段階Aでは動かさず、AP05の候補検証の系列の最後で動かす（2026-11-22承認、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§14）。AP05の候補検証の実行は未承認。G01〜G04はいずれも未充足。** 静的照合基準は `aac5c47`。これは文書の基準であり、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。
+Version: release-ap05-candidate-admission-draft-0.25 / Date: 2026-11-19。
+Status: **設計のみ。候補の指定は段階Aの`7ea1102`（G03、2026-11-21承認）。SL01〜SL04を2026-11-21にユーザーの指示で事前固定として実行し、tarballのSHA-256を固定した（G03§6）。G01・G02は未充足のままで、AP05の候補検証の入場ではない。観測と保全の方式はG04で承認済み（旧試験のH02〜H05の拡張、保全先はHDD）。G03・G04の段階Aの値も承認済み（G03§5、G04§6）。P+とP0は2026-11-22に、ユーザーの承認で段階Aの事前実行として動かし、15本すべて合格した（G03§7、G04§9）。これもAP05の候補検証の入場ではない。PΔは、先の33行を段階Aの事前実行として2026-11-22に動かし、33行すべてで意図した失敗を検出した（変異manifest§7、G03§8、G04§11）。残りの4行も同日に動かし、SL12を直した検査器でP+とP0、PΔの37行を動かし直して、すべて合格・検出した（変異manifest§9、G03§9、G04§13）。SL22は、段階Aでは動かさず、AP05の候補検証の系列の最後で動かす（2026-11-22承認、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§14）。AP05の候補検証の実行は未承認。G01・G02は2026-11-27に充足とした（G01照合§9、G02§5）。G03・G04は未充足。** 静的照合基準は `aac5c47`。これは文書の基準であり、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。
+
+draft-0.25の決裁記録：記録時のHEADは`9ac7fca`。2026-11-27、ユーザーがG01・G02の充足を承認したため、Statusと§1に記録した。G03・G04は未充足で、§5の「AP05の候補検証の入場は起動0」は変えていない。
 
 draft-0.24の決裁記録：記録時のHEADは`5771e9f`。2026-11-27、ユーザーが正式のAP05候補検証の固定物を承認したため（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§21、G04§26）、§7の「具体の値と手順」にその参照を加えた。§7の条件は変えていない。入場は起動0のまま。
 
@@ -64,7 +66,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`7ad19c9`（�
 
 系列前の審査は入力指定と承認記録の照合まで。候補実体の読取・hash、先行保全の登録、領域確保は、許可された準備slot（SL01）の費用に含める。これらを無料の先行作業にせず、必要な先行保持と絶対時間枠を確保できなければSL01も起動0。未生成の成果物のdigestを先に要求する代わりに、その生成・照合手順と停止条件を事前に固定する。
 
-AP5-G01は[ED01〜07の候補仕様根拠・到達辺照合 draft-0.15](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、AP5-G02は[旧assertion・未代替保証・回復条件 draft-0.12](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)で行ごとに整理した。AP5-G03は[同一候補の固定項目と段階別pin draft-0.47](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、AP5-G04は[候補検証の隔離・起動条件・終了と保全 draft-0.38](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)で具体化した。いずれも未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9、G04§13）。SL22は段階Aでは動かさず、G01・G02を満たした後のAP05の候補検証の系列の最後で動かす（2026-11-22承認）。
+AP5-G01は[ED01〜07の候補仕様根拠・到達辺照合 draft-0.15](BEST_PRACTICE_RELEASE_AP05_G01_ENTRY_EVIDENCE_RECONCILIATION_DESIGN.md)、AP5-G02は[旧assertion・未代替保証・回復条件 draft-0.12](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)で行ごとに整理した。AP5-G03は[同一候補の固定項目と段階別pin draft-0.47](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)、AP5-G04は[候補検証の隔離・起動条件・終了と保全 draft-0.38](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)で具体化した。G01・G02は2026-11-27に充足とした（G01照合§9、G02§5。入場や実行の許可ではない）。G03・G04は未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9、G04§13）。SL22は段階Aでは動かさず、G01・G02を満たした後のAP05の候補検証の系列の最後で動かす（2026-11-22承認）。
 
 ## 2 段階別pin：その時点で揃えるもの
 
