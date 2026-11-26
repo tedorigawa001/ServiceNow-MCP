@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07 回復先行案の横断審査表
 
-Version: release-ap05-g02-ed-recovery-cross-review-draft-0.12 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-recovery-cross-review-draft-0.13 / Date: 2026-11-20。
 
-Status: **静的審査案のみ。ED02・ED03・ED06は非提供案、他の4件は回復先行案で承認済み（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更）。元保証の回復は7件とも未確認、ED02・ED03・ED06の分離も未確認、G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `dd36197` は既存文書と旧testの読取り用であり、製品候補ではない。
+Status: **静的審査案のみ。ED02・ED03・ED06は非提供案、他の4件は回復先行案で承認済み（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更）。元保証の回復は7件とも未確認、ED02・ED03・ED06の分離も未確認、G02未充足。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `dd36197` は既存文書と旧testの読取り用であり、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。
+
+draft-0.13の決裁記録：記録時のHEADは`9baa889`。2026-11-26、ユーザーがAP05の方針案Aの文言（おすすめ案。論点1〜4とも案A）を承認したため、§2の「変異artifactを実行しない」を、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の参照に改め、Statusを改めた。審査表のほかの欄は変更していない。
 
 draft-0.12の決裁記録：記録時のHEADは`65e239c`。2026-11-23、ユーザーがED03の処遇を非提供案へ変更したため、Statusを改めた。§1〜§4は変更していない。
 
@@ -58,7 +60,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`7eadf37`（�
 | [ED06／ACK-36](BEST_PRACTICE_RELEASE_AP05_G02_ED06_ACK36_RECOVERY_ACCEPTANCE_DESIGN.md)・N2-R11 | 旧synthetic runのprototype `bindReviewReleaseSource` を非throwのno-opにし、返ったPromiseが `code: internal_review_error` で拒否。候補の禁止own `synthetic_io` の**同期** `invalid_input` やFX05正常preparedでは代替不可 | 通常実bindと、matched材料／同source内Permit・portは正規で**登録ownerへの結合だけが欠ける**別runを区別。同未変更候補と両立する注入・観測方式は未確定。診断を先に呼んで停止させず、最初の通常metadata guardで取得前に拒否、一次理由・後続取得／dispatchなし・停止／解放を別確認する。別artifactのDやPΔは代用不可 | session／source／Permit／port・登録ready、旧試験、AP04結果差 |
 | [ED07／CR04](BEST_PRACTICE_RELEASE_AP05_G02_ED07_CR04_RECOVERY_ACCEPTANCE_DESIGN.md)・N5-C04 | 旧creationの推測key位置で同期 `invalid_input`、`capture`／`observeReleaseUtc`／`acceptReleaseObservation` は各未呼出し。全時計非実行・receipt全状態は元assertionでない | SL17の候補拒否・各hookと、S02／04／07・SL20の旧観測／receipt／handoff辺・出力層を別確認。通常観測日時・pin済みpolicyと純粋値module、通常stop／rollback／共有writerを切らない証拠が必要。MT11の旧synthetic入口やFX06・固定Oでは代えない | 同source／sessionの観測・receipt、lifecycle／回収、旧試験、配布審査 |
 
-P0の入口拒否、名前の不在、実行／型／出力層の到達辺不在は別証拠。PΔは[固定slot／変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)で指定済みの一次理由と単独差分だけを確認する案で、変異artifactを実行しない。SAとNDの変異、旧時刻辺と通常欠落の変異を流用しない。未解決動的辺・対象不明・依存欠落・別理由を不在／検出済みとしない。追加の行固有対照は独立に審査し、既存manifestで網羅済みとはしない。
+P0の入口拒否、名前の不在、実行／型／出力層の到達辺不在は別証拠。PΔは[固定slot／変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)で指定済みの一次理由と単独差分だけを確認する案で、変異artifactは、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の条件の中でだけload・実行する。SAとNDの変異、旧時刻辺と通常欠落の変異を流用しない。未解決動的辺・対象不明・依存欠落・別理由を不在／検出済みとしない。追加の行固有対照は独立に審査し、既存manifestで網羅済みとはしない。
 
 ## 3 承認前に埋める欄と、別承認後にしか得られない証拠
 

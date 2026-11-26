@@ -1,7 +1,9 @@
 # AP05：未導出項目の静的確認・実確認と証拠の受入条件
 
-Version: release-ap05-unresolved-evidence-acceptance-draft-0.3 / Date: 2026-11-19。
-Status: **審査設計のみ。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準は `a6a49ba`。候補固定・実測・方式選定・証拠受入は未実施。
+Version: release-ap05-unresolved-evidence-acceptance-draft-0.4 / Date: 2026-11-19。
+Status: **審査設計のみ。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準は `a6a49ba`。候補固定・実測・方式選定・証拠受入は未実施。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。
+
+draft-0.4の決裁記録：記録時のHEADは`9baa889`。2026-11-26、ユーザーがAP05の方針案Aの文言（おすすめ案。論点1〜4とも案A）を承認したため、PΔの行の「変異artifactは実行しない」を、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の参照に改め、Statusを改めた。ほかの受入条件は変更していない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`d1497f7`（修正時のHEADは`d1497f7`）。§3末尾に静的不足表・承認票案への参照段落を追加し、§4の参照数をdraft-0.3時点の9に更新した。各EV行・判定は変更していない。
 
@@ -24,7 +26,7 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`9f8479e`（�
 | ID／未導出項目・対応 | 静的に確認できる範囲 | 別承認後に必要な実確認と証拠 | 受入条件／不成立時 |
 |---|---|---|---|
 | AP5-EV01／候補・artifactの同一性（L01〜04／08、SP01〜05、FP02） | AP5-G01〜04、SL01〜04の順序、追跡済みsource／lock・固定entryの候補。作業ツリーの状態と候補pinの区別 | 承認記録付きcommit／tree・実Node／依存・検査器のpin、空buildの出力manifest、同tarballと隔離展開manifest、添付物・実解決先、開始前後の照合 | 各段階で得る証拠だけを同候補へ結び、別dist／tsx／隣の依存・registryへのfallbackなし。未確定pin・driftは後段へ進めない |
-| AP5-EV02／slot・変異・呼出しの網羅（L02〜04、SP05〜10、FP03／06） | SL22枠とMT56行の案、所定理由・構造判定のID、SPの順序、P+／P0前後関係、複数入力を分離する箇所。具体site・対象の一意性は未確定 | 同候補での固定entry／subcheck、実siteと有界な内部呼出しの対応、変異前後の同copy pin・単一差分、指定predicateの結果と独立終端 | 元候補の全P+／P0を確認してからPΔ。一変異ごとの所定理由・終端に一致し、変異artifactは実行しない。他の失敗・一般起動不能は不合格。不明な生成元・retryをゼロにしない |
+| AP5-EV02／slot・変異・呼出しの網羅（L02〜04、SP05〜10、FP03／06） | SL22枠とMT56行の案、所定理由・構造判定のID、SPの順序、P+／P0前後関係、複数入力を分離する箇所。具体site・対象の一意性は未確定 | 同候補での固定entry／subcheck、実siteと有界な内部呼出しの対応、変異前後の同copy pin・単一差分、指定predicateの結果と独立終端 | 元候補の全P+／P0を確認してからPΔ。一変異ごとの所定理由・終端に一致し、変異artifactは、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の条件の中でだけload・実行する。他の失敗・一般起動不能は不合格。不明な生成元・retryをゼロにしない |
 | AP5-EV03／実I/O・bytes・同時保持（L01〜04／07〜11、UB01〜03） | 対象種別×上限・pass別計上、記録型と符号化の最大幅の算式、共有／別copy／失敗prefixごとの保持欄。既存buffer指定は別の量 | 固定入力と実出力manifest、圧縮／展開・読取／copy・通過／廃棄・保持bytesの別記録、到達可能な重なりと実backing／scratchの境界、上限直前・一致・超過での消費証拠 | 受付guardと最大通過回数から上界を説明し、遅延・部分生成・超過時にも費目を捨てない。測定ピークやファイルの宣言長、保持capで通過量・heap上界を代用しない |
 | AP5-EV04／時計・待受・外側owner独立性（UB04、FP10〜12） | `T0`、`D_obs`／`D_end`、`W_i` と `R1〜R7`、固定guard・受付不等号、時計domain／故障時の規則。既存timeoutの適用箇所 | 承認済みprovider、同一単調時計の開始・受理・cutoff記録、対象側の同期停滞／clock不良／通知遅着時の外側停止、引継ぎとR7の封印。稼働条件・処理時間と待受は別計測 | 等号を含め `t_i + W_i < D_obs` を満たさなければ起動0、締切を更新しない。時計不明なら期限内確認なし。待受終了を実退出にせず、外側owner喪失時も別保全の責務があること |
 | AP5-EV05／停止・runner／子孫・threadの観測（L05〜06、VM01／03〜05、FP04） | 既存の同期起動、worker生成元・exit／terminate処理は位置候補。runner復帰・ready等だけでは子集合や回収を示さない | 同attemptの生成試行・handle／世代と登録完全性、承認済み停止の到達、runnerのexit／回収、子／孫・threadそれぞれのjoin。handle遅着・未登録tail・runnerだけ終了の対照 | 既知の全退出と生成受付の閉鎖を別に確認。PID単独やcode 0、成功ログで埋めない。観測不能・対象不明ならUnknown、追加停止・削除なし |

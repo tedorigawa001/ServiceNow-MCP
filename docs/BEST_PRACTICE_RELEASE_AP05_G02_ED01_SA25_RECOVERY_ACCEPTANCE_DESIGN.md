@@ -1,8 +1,10 @@
 # AP05 G02：ED01／SA-25の回復先行案・受入条件
 
-Version: release-ap05-g02-ed01-sa25-recovery-acceptance-draft-0.5 / Date: 2026-11-20。
+Version: release-ap05-g02-ed01-sa25-recovery-acceptance-draft-0.6 / Date: 2026-11-20。
 
-Status: **設計のみ。ED01の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `05a0abf` は文書・現行source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED01の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `05a0abf` は文書・現行source／旧testの読取り用で、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。
+
+draft-0.6の決裁記録：記録時のHEADは`9baa889`。2026-11-26、ユーザーがAP05の方針案Aの文言（おすすめ案。論点1〜4とも案A）を承認したため、末尾に追記し、Statusを改めた。受入条件と停止条件の本文は変更していない。
 
 draft-0.5の決裁記録：記録時のHEADは`0773f3b`。2026-11-26、ユーザーがED01の再審査票を承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）ため、Statusを改め、§4の末尾に追記した。受入条件・固定境界・受渡し欄と、§2〜§4の条件と停止条件の文言は変更していない。
 
@@ -54,3 +56,5 @@ draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザ
 追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件について、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§8・§12・§13）により、**事前実行では**、通信のない隔離コンテナの中で、この条件と違う形（SL23の行は変異したmoduleのload（関数は呼ばない）、SL12・SL17の行は変異したコードの実行）で動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。受入れの条件と、AP05候補検証での扱いを変える承認ではない（AP05候補検証での扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「変異したartifactの実行とAP05の条件」）。
 
 追記（2026-11-26、ユーザーの承認。条件の本文は書き換えない）：ED01の個別再審査（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）では、§4の「Hの四点、P+の同一性、P0の拒否／不在、または対応する終了・pin・承認が欠ければ、未確認はUnknownとして審査保留」に当たる部分的な点（s：K04の参照の同一性はsourceの照合だけ、x：K04の `auth=false` はSL08のsummaryでは見ていない、af：K02のportとownerの照合はsourceの照合だけ、t：別名・再export・動的な辺、y：named・deep import）を、個別承認票§8の論点3により部分的な点として受け入れた。tは§2の「名前検索だけ・依存欠落・未解決の動的辺は不在成功にしない」にも近いが、SL23は名前による到達のほかに、namespace、pathでのload、行き先の分からない動的import 0件まで見ていて、名前検索だけではない。§4の「この残差を不在で埋めず、同位置の保証が必要なら回復先を示すまで保留する」については、旧claimが `false` を返す保証を不在で埋めたとせず、回復していない点として、同じ位置の保証は要らないと判断して保証低下として受け入れた（推測keyで既存のsessionにconsumerを付ける経路も、claimの呼出し元も、候補にない）。そのうえで、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した。§2〜§4の文言は変えていない。正式のAP05候補検証も同じ検査器を使い、同じ限界を持ち越す。
+
+追記（2026-11-26、ユーザーの承認。条件の本文は書き換えない）：AP05の方針案Aの文言を承認し、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7に定めた。AP05候補検証では、この文書の「変異artifactを実行しない」は、その節の条件（通信のない隔離コンテナの中に限り、変異artifactをload・実行してよい。結果は検査器の感度の証拠にだけ使う）の中で動かすことに読み替える。2026-11-25の追記のとおり、これまでの事前実行は、これまでの承認のまま記録に残す。
