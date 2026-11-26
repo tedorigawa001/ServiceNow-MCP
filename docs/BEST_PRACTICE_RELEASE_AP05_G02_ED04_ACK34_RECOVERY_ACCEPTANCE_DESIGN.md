@@ -1,8 +1,10 @@
 # AP05 G02：ED04／ACK-34の回復先行案・受入条件
 
-Version: release-ap05-g02-ed04-ack34-recovery-acceptance-draft-0.3 / Date: 2026-11-20。
+Version: release-ap05-g02-ed04-ack34-recovery-acceptance-draft-0.4 / Date: 2026-11-20。
 
-Status: **設計のみ。ED04の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認で、処遇の確定は個別再審査まで行わない。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a57400b` は文書・現行source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED04の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a57400b` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.4の決裁記録：記録時のHEADは`a89a295`。2026-11-26、ユーザーがED04の再審査票を承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）ため、Statusを改め、§4の末尾に追記した。受入条件・固定境界・受渡し欄と、§3・§4の停止条件の文言は変更していない。
 
 draft-0.3の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザーがED04の処遇を本書の回復先行案とすることを承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。Statusと§4末尾の停止条件の表現を更新した。受入条件・固定境界・受渡し欄と、再審査の条件は変更していない。
 
@@ -53,3 +55,5 @@ draft-0.2のレビュー修正：レビュー修正の基準HEADは`a4e680a`（�
 - 3層の証拠のいずれかが不足する、通常会計を同sessionで維持できない、または実施方法が未承認なら、元保証を回復済みにせず審査保留。**ED04の回復は未確認（回復先行案の承認のみ）、G02は未充足、SL01は起動0**のままとする。
 
 本書の後の審査は[ED04回復先行審査：C07-Bと拒否後の同session会計](BEST_PRACTICE_RELEASE_AP05_G02_ED04_ACK34_RECOVERY_BOUNDARY_REVIEW.md)にある。審査の記録で、ED04の処遇の選択や回復の認定ではなく、本節の停止条件を変更しない。
+
+追記（2026-11-26）：ED04の個別再審査（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）では、§3の「通常owner／会計の同一性が未確認ならUnknown」と、§4の「証拠の不足は審査保留」に当たるae（ownerとcoreの同一性はsourceの照合だけ）とd（予約は見ていない）を、個別承認票§8の論点3により部分的な点として受け入れ、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した。§3・§4の文言は変えていない。正式のAP05候補検証も同じ検査器を使い、同じ限界を持ち越す。
