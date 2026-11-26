@@ -1,12 +1,12 @@
 // AP05 PΔ mutation generator for the stage-A candidate, the SA rows of the next stage, the ND rows of
-// the ND stage, the S02 rows and the ED01/ED04/ED05/ED07 rows (groups ed and ed2) of the stage-full candidate
+// the ND stage, the S02 rows and the ED01/ED04/ED05/ED07 rows (groups ed, ed2 and ed3) of the stage-full candidate
 // (development-only; never shipped).
 // Each AP5-MT row puts exactly one mutation into a fresh copy of the extracted candidate root.
 // A row's target must be found exactly once; otherwise the row is not started (target_missing /
 // target_not_unique) and no file is written. The judge accepts a row only when the checker fails
 // with the row's expected reason and every other reason is on the row's allow-list.
 // Usage:
-//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02|ed|ed2]
+//   node tests/candidate/mutate.mjs list [first|runtime|sa|nd|s02|ed|ed2|ed3]
 //   node tests/candidate/mutate.mjs plan  <root> [group]  (locate the targets, write nothing;
 //                                                          default: the stage-A groups first+runtime)
 //   node tests/candidate/mutate.mjs apply <root> <MTxx>   (mutate the copy at <root>)
@@ -374,6 +374,15 @@ const ROWS = [
     n.type === 'ArrowFunctionExpression' && parents.at(-1)?.type === 'VariableDeclarator' && parents.at(-1).id?.name === 'onStop', '() => undefined', w)], 'ed2'],
   ['MT113', 'SL12', 'normal_close_release_missing', ['edit', `${SESSION}.js`, (t, w) =>
     replaceNode(t, 'BoundedReadSession', deadlineStop, "(this.close = () => { }, this.stop('deadline_exceeded'))", w)], 'ed2'],
+  // Rows for gaps ag and aj (group 'ed3', design approved 2026-11-26): MT114 changes the class of a rejection only after
+  // the session has charged payload, so only the accounting run of SL17 meets it (the judgement run never charges);
+  // MT115 lowers the default deadline of a session made without `limits` by one millisecond.
+  ['MT114', 'SL17', 'source_rejection_class_mismatch', ['edit', `${SOURCE}.js`, (t, w) => intoSourceConstructor(t,
+    `if ((${REJECTED}) && session.stats().payload_bytes > 0) throw Object.assign(new Error('mutation'), { code: 'invalid_input' });`, w)], 'ed3'],
+  ['MT115', 'SL12', 'normal_deadline_not_full', ['edit', `${SESSION}.js`, (t, w) => {
+    const from = 'deadlineMs: 60000, requestTimeoutMs', at = once(t, from, w);
+    return t.slice(0, at) + 'deadlineMs: 59999, requestTimeoutMs' + t.slice(at + from.length);
+  }], 'ed3'],
   ['MT12', 'SL05', 'required_canonical_kernel_missing', ['delete', 'dist/servicenow/review-canonical-budget.js']],
   ['MT32', 'SL09', 'required_source_kernel_missing', ['delete', 'dist/servicenow/review-kernel/source-values.js']],
   ['MT33', 'SL20', 'legacy_observation_constructor_edge', ['edit', `${SESSION}.js`, (t, w) =>
@@ -427,7 +436,8 @@ const ROWS = [
  * rows of the ND stage (MT14/16/18/20/25..28/30/31), which need a candidate without ND, and 's02' for the
  * ten SL23 rows and the eight SL17 rows of the stage-full candidate (MT57..MT74), which need a candidate
  * without S02, and 'ed' for the thirty-one rows of ED01, ED04, ED05 and ED07 (MT75..MT105, SL12, SL17 and SL23), which
- * need the same candidate, as do the eight rows of group 'ed2' (MT106..MT113, SL12 and SL17). `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before
+ * need the same candidate, as do the eight rows of group 'ed2' (MT106..MT113, SL12 and SL17) and the two rows of group 'ed3'
+ * (MT114 for SL17, MT115 for SL12). `allow` lists the extra reasons the row may carry besides `expect`; it is fixed before
  * the run. It is empty for every row except MT29, MT66 and the 'ed' and 'ed2' rows named above.
  */
 export const rows = ROWS.map(([id, slot, expect, op, group = 'first', allow = []]) => ({ id, group, slot, expect, allow: [...allow], op: op[0], path: op[1] }));

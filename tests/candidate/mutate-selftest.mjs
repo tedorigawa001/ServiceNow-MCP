@@ -31,6 +31,8 @@
 // shape; the SL12 rows by the normal judgements of SL12 (`normalJudgements`) on a second stub package whose source has
 // the shape of the normal release judgement and whose session has the deadline timer (neither is the real one; the
 // other SL12 judgements need the real session). Each normal judgement and each SL23 addition is also broken by hand.
+// The two 'ed3' rows: MT114 (SL17) is judged by SL17 on the stub package; MT115 (SL12) needs the real session for SL12 as a
+// whole, so here it must change only the default deadline of the stub session, which then is no longer the full one.
 // It also checks that an absent or duplicated target is refused without writing, and the judge.
 // Usage: node tests/candidate/mutate-selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
@@ -45,7 +47,7 @@ import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
 import { sl05 } from './sl05-sl08-pk01.mjs';
 import { check as sl09 } from './sl09-normal-binding.mjs';
-import { sl11, normalJudgements } from './sl11-sl12-pk03.mjs';
+import { sl11, normalJudgements, deadlineFull } from './sl11-sl12-pk03.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { check as sl18 } from './sl18-sa-absence.mjs';
 import { check as sl19 } from './sl19-nd-absence.mjs';
@@ -296,9 +298,10 @@ for (const [name, text] of [
   const ok = groupRows().length === 37 && groupRows('sa').length === 9 && groupRows('nd').length === 10 && groupRows('s02').length === 18
     && groupRows('ed').length === 31
     && groupRows('ed2').length === 8
+    && groupRows('ed3').length === 2
     && groupRows('first').length === 33
     && groupRows(undefined, { stageAByDefault: false }).length === rows.length && unknown === 'unknown_group';
-  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} ed=${groupRows('ed').length} ed2=${groupRows('ed2').length} unknown=${unknown}`);
+  report(ok, `groups default=${groupRows().length} sa=${groupRows('sa').length} nd=${groupRows('nd').length} s02=${groupRows('s02').length} ed=${groupRows('ed').length} ed2=${groupRows('ed2').length} ed3=${groupRows('ed3').length} unknown=${unknown}`);
 }
 const saRow = rows.find(r => r.id === 'MT29');
 for (const [name, out, want] of [
@@ -564,7 +567,7 @@ for (const [name, js, id, code] of [
 }
 
 // 'ed' rows. SL17 on the stub package.
-const isEd = r => r.group === 'ed' || r.group === 'ed2';
+const isEd = r => r.group === 'ed' || r.group === 'ed2' || r.group === 'ed3';
 for (const row of rows.filter(r => isEd(r) && r.slot === 'SL17')) {
   const root = sl17Stub();
   try {
@@ -622,7 +625,8 @@ for (const [name, edit, want] of sl23Extras) {
 }
 // SL12's normal judgements on a stub package: a source with the shape of the candidate's normal release judgement and
 // a session with a budgetless `get`, a pinned policy, a deadline timer and the normal binding hook.
-const SL12_SESSION_JS = `export class BoundedReadError extends Error {
+const SL12_SESSION_JS = `export const BOUNDED_LIMITS = Object.freeze({ deadlineMs: 60000, requestTimeoutMs: 10000 });
+export class BoundedReadError extends Error {
     constructor(code) { super(code); this.code = code; }
 }
 export class BoundedReadSession {
@@ -630,7 +634,7 @@ export class BoundedReadSession {
         this.fetcher = options.fetch;
         this.origin = config.instanceUrl;
         this.started = performance.now();
-        this.deadlineMs = options.limits?.deadlineMs ?? 60000;
+        this.deadlineMs = options.limits?.deadlineMs ?? BOUNDED_LIMITS.deadlineMs;
         const release = config.reviewReleaseConfig;
         this.releasePolicy = { assertion: release && { source: 'operator_config', resolution_status: 'asserted', family: release.assertion.family } };
         this.failed = new Promise((_, reject) => { this.abort = reject; });
@@ -751,7 +755,7 @@ const runSl12 = async root => {
   await normalJudgements({ ...await mod('dist/servicenow/client.js'), ...await mod(`${SRC}.js`) }, reasons, checks);
   return { verdict: reasons.length ? 'fail' : 'pass', reasons: [...new Set(reasons)].sort(), checks };
 };
-for (const row of [undefined, ...rows.filter(r => isEd(r) && r.slot === 'SL12')]) {
+for (const row of [undefined, ...rows.filter(r => isEd(r) && r.slot === 'SL12' && r.group !== 'ed3')]) {
   const root = sl12Stub();
   try {
     const before = snapshot(root);
@@ -760,6 +764,23 @@ for (const row of [undefined, ...rows.filter(r => isEd(r) && r.slot === 'SL12')]
     const out = await runSl12(root);
     report(row ? diff.length === 1 && diff[0] === row.path && judge(row, out).ok && row.allow.length === 0 : out.verdict === 'pass',
       `SL12 stub ${row ? `${row.id} expect ${row.expect}` : 'clean'} -> ${out.verdict} ${out.reasons.join(',')}`);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+// MT115 changes only the default deadline of the stub session (the clean one is the full deadline, the mutated one not).
+{
+  const root = sl12Stub(), row = rows.find(r => r.id === 'MT115');
+  try {
+    const load = n => import(`${pathToFileURL(join(root, `${SES}.js`)).href}?v=${n}`);
+    const clean = (await load(1)).BOUNDED_LIMITS.deadlineMs;
+    const before = snapshot(root);
+    applyRow(root, row.id);
+    const diff = changed(before, snapshot(root));
+    const text = readFileSync(join(root, `${SES}.js`), 'utf8');
+    let parses = true;
+    try { moduleEdges(text); } catch { parses = false; }
+    const mutated = (await load(2)).BOUNDED_LIMITS.deadlineMs;
+    report(diff.length === 1 && diff[0] === row.path && parses && deadlineFull(clean) && !deadlineFull(mutated) && row.allow.length === 0,
+      `SL12 ${row.id} default deadline ${clean} -> ${mutated} diff=${diff.length} parses=${parses}`);
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 const sl12Extras = [

@@ -22,6 +22,9 @@
 // after the rejections is compared by its change, not by the final value, so a row that raises a value during the
 // rejections keeps one reason. Reservations are not compared: they exist only in the preparation path. "Not read" and
 // "not called" hold for the inputs used here.
+// For gap ag (approved 2026-11-26) the accounting run judges its own rejections too, with counters of its own: each must be
+// the candidate's own BoundedReadError with `invalid_input`, and no callback may run and nothing may be read, with the
+// reasons of the judgement run, so a row that breaks a rejection in both runs keeps one reason.
 // Runtime check against the extracted candidate only. Reason code for a missing early guard
 // follows AP5-MT11.
 import { pathToFileURL } from 'node:url';
@@ -141,15 +144,15 @@ export async function check(root, { stage } = {}) {
   const open = token => new ServiceNowClient(snapshot({ perUserBearerToken: token }))
     .createBoundedReadSession({ fetch: async () => { throw new Error('no dispatch in SL17'); } });
   const parsed = parseBoundedSourceInput(input);
-  const calls = Object.fromEntries(CALLBACKS.map(n => [n, 0]));
-  let getterReads = 0, proxyTraps = 0;
+  /** Counters of one run: the callbacks called, the getters read and the Proxy traps hit. */
+  const counters = () => ({ calls: Object.fromEntries(CALLBACKS.map(n => [n, 0])), getters: 0, traps: 0 });
   /** Every rejection in a fixed order; the fourth argument comes last (AP5-MT66 stops the session there). */
-  const rejectionsIn = session => {
-    const creation = key => ({ key, ...Object.fromEntries(CALLBACKS.map(n => [n, () => { calls[n]++; return {}; }])) });
+  const rejectionsIn = (session, count) => {
+    const creation = key => ({ key, ...Object.fromEntries(CALLBACKS.map(n => [n, () => { count.calls[n]++; return {}; }])) });
     const getters = Object.defineProperties({}, Object.fromEntries(['key', ...CALLBACKS].map(n =>
-      [n, { enumerable: true, get() { getterReads++; return undefined; } }])));
+      [n, { enumerable: true, get() { count.getters++; return undefined; } }])));
     const trapped = new Proxy({}, Object.fromEntries(['get', 'has', 'ownKeys', 'getOwnPropertyDescriptor', 'getPrototypeOf'].map(n =>
-      [n, (...args) => { proxyTraps++; return Reflect[n](...args); }])));
+      [n, (...args) => { count.traps++; return Reflect[n](...args); }])));
     const make = third => () => attempt(() => new BoundedUpdateSetSource(session, parsed, third()), BoundedReadError);
     const forward = third => () => attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, third()]), BoundedReadError);
     const both = (name, third) => [[name, make(third)], [`${name}_forwarded`, forward(third)]];
@@ -172,37 +175,47 @@ export async function check(root, { stage } = {}) {
   });
   healthy.close = closeOf(healthySession, BoundedReadSession);
   // The judgement of the arguments.
-  const ctor = {}, session = open('CANDIDATE_CHECK_ONLY_A'), rejections = rejectionsIn(session);
+  const ctorCount = counters(), ctor = {}, session = open('CANDIDATE_CHECK_ONLY_A'), rejections = rejectionsIn(session, ctorCount);
   await inRun(session, ctor, async () => {
     ctor.explicit_undefined = await attempt(() => new BoundedUpdateSetSource(session, parsed, undefined));
     ctor.explicit_undefined_forwarded = await attempt(() => Reflect.construct(BoundedUpdateSetSource, [session, parsed, undefined]));
     for (const [name, run] of rejections) ctor[name] = await run();
   });
-  ctor.callbacks = { ...calls };
-  ctor.creation_reads = { getters: getterReads, traps: proxyTraps };
-  // The accounting across the same rejections, in its own session.
-  const accounting = {}, accountingSession = open('CANDIDATE_CHECK_ONLY_B');
+  ctor.callbacks = { ...ctorCount.calls };
+  ctor.creation_reads = { getters: ctorCount.getters, traps: ctorCount.traps };
+  // The accounting across the same rejections, in its own session; the rejections are judged there too (ag).
+  const accountingCount = counters(), accounting = { rejections: {} }, accountingSession = open('CANDIDATE_CHECK_ONLY_B');
+  const accountingRejections = rejectionsIn(accountingSession, accountingCount);
   await inRun(accountingSession, accounting, async () => {
     accountingSession.chargePayload('ab');
     accounting.before = accountingOf(accountingSession);
     accounting.state_before = stateOf(accountingSession);
-    for (const [, run] of rejectionsIn(accountingSession)) await run();
+    for (const [name, run] of accountingRejections) {
+      const r = await run();
+      accounting.rejections[name] = { code: r.code, own_class: r.own_class };
+    }
     accounting.after = accountingOf(accountingSession);
     accounting.state_after = stateOf(accountingSession);
     accounting.charge = await attempt(() => accountingSession.chargePayload('x'));
     accounting.final = accountingOf(accountingSession);
   });
+  accounting.callbacks = { ...accountingCount.calls };
+  accounting.creation_reads = { getters: accountingCount.getters, traps: accountingCount.traps };
   accounting.close = closeOf(accountingSession, BoundedReadSession);
   checks.healthy = healthy; checks.source_constructor = ctor; checks.accounting = accounting;
 
   if (ctor.explicit_undefined?.threw || ctor.explicit_undefined_forwarded?.threw) reasons.push('explicit_undefined_rejected');
-  // A rejection that was never reached (the body ended early) is not a rejection.
-  for (const [k] of rejections) {
-    if (ctor[k]?.code !== 'invalid_input') reasons.push('source_extra_argument_accepted');
-    else if (!ctor[k].own_class) reasons.push('source_rejection_class_mismatch');
+  // A rejection that was never reached (the body ended early) is not a rejection. Both runs are judged alike.
+  for (const [seenIn, list] of [[ctor, rejections], [accounting.rejections, accountingRejections]]) {
+    for (const [k] of list) {
+      if (seenIn[k]?.code !== 'invalid_input') reasons.push('source_extra_argument_accepted');
+      else if (!seenIn[k].own_class) reasons.push('source_rejection_class_mismatch');
+    }
   }
-  if (Object.values(ctor.callbacks).some(n => n !== 0)) reasons.push('source_callback_invoked');
-  if (ctor.creation_reads.getters || ctor.creation_reads.traps) reasons.push('source_creation_read');
+  for (const run of [ctor, accounting]) {
+    if (Object.values(run.callbacks).some(n => n !== 0)) reasons.push('source_callback_invoked');
+    if (run.creation_reads.getters || run.creation_reads.traps) reasons.push('source_creation_read');
+  }
   const healthyChange = change(healthy.before, healthy.after);
   if (healthy.before !== stats(0, 0, 2) || healthyChange !== stats(0, 0, 1) || healthy.charge?.threw) reasons.push('healthy_accounting_mismatch');
   if (accounting.before !== stats(0, 0, 2) || accounting.before !== accounting.after) reasons.push('rejection_accounting_changed');

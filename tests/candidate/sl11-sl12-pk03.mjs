@@ -8,11 +8,19 @@
 // deadline too, with the reasons of the cancelled case. A missing revocation at the deadline alone cannot be told
 // apart: reading the status revokes an expired run by itself.
 // They are fixed inputs, not every branch of the legacy judgement. Reason codes follow AP5-MT87..MT92, MT98, MT99.
+// For gap aj (ED07, approved 2026-11-26) SL12 also judges that a session made without `limits` starts with the full
+// deadline (`normal_deadline_not_full`, AP5-MT115). The expected value is fixed here, before any run, from the candidate's
+// source (`BOUNDED_LIMITS.deadlineMs` in src/servicenow/bounded-read.ts) and its ceilings (review-canonical-budget.ts);
+// it is not read from the candidate at run time, where a changed constant would pass. Only true or false is recorded.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { exists, importFrom, listFiles, read, resolveSpecifier, moduleEdges, probe, result } from './lib.mjs';
 
 const KDIR = 'dist/servicenow/review-kernel';
+/** The full deadline of a session made without `limits` (fixed from the source; see the header). */
+export const FULL_DEADLINE_MS = 60000;
+/** Whether a session's deadline is the full one; anything but the same integer is not. */
+export const deadlineFull = value => value === FULL_DEADLINE_MS;
 const KERNEL = ['release-family', 'release-comparison', 'release-observation', 'release-comparison-receipt',
   'release-time-owner', 'release-time-handoff'];
 
@@ -227,6 +235,8 @@ export async function sl12(root) {
   // The clock values themselves stay out of the record (ED07): only whether they are as expected.
   checks.started_at_in_range = Number.isFinite(Date.parse(started)) && Date.parse(started) >= before - 1000 && Date.parse(started) <= Date.now() + 1000;
   checks.deadline_positive_integer = Number.isInteger(deadline) && deadline > 0;
+  checks.deadline_full = deadlineFull(deadline);
+  if (!checks.deadline_full) reasons.push('normal_deadline_not_full');
   await probe(reasons, checks, 'normal_time', 'normal_time_origin_changed', () => {
     const t = Date.parse(started);
     assert(Number.isFinite(t) && t >= before - 1000 && t <= Date.now() + 1000, 'startedAt is not the construction time');

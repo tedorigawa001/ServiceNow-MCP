@@ -2,7 +2,8 @@
 //  - Static checks (SL16, SL20, SL21) and the presence guards of SL05, SL11 and SL13: for each AP5-MT
 //    row in scope it builds a fresh copy of a clean synthetic package, applies exactly one mutation,
 //    and expects that row's reason code.
-//  - SL12: the owner-at-stop judgement used for MT46 (ownerRevokedAtStop) on fixed status values.
+//  - SL12: the owner-at-stop judgement used for MT46 (ownerRevokedAtStop) and the full-deadline judgement used for
+//    MT115 (deadlineFull, gap aj) on fixed values.
 //  - Stage argument: run.mjs accepts A|B|C|full and records the stage; SL10 and SL17 refuse B and C.
 //  - SL23 is registered in run.mjs.
 //  - SL17 at stage full on a stub package: the result does not depend on when `run()` settles (a stub whose
@@ -10,7 +11,8 @@
 //    fails or never finishes still gives a verdict. Each C07-B argument judgement is also found on its own, and so
 //    are the ED01/ED04/ED05/ED07 judgements (old creation objects and scalars, by `new` and forwarded; reads;
 //    callbacks; the error class; C/G/P across the rejections and at the charge after them; the healthy run; the close;
-//    readable state). `new` and forwarding are told apart by position, not by the constructor.
+//    readable state). `new` and forwarding are told apart by position, not by the constructor. The accounting run also
+//    judges its own rejections (gap ag): a break that appears only after payload has been charged is found too.
 // Usage: node tests/candidate/selftest.mjs   (exit 0 = all cases behave as expected)
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,7 +21,7 @@ import { check as sl16 } from './sl16-fake-io-absence.mjs';
 import { check as sl20 } from './sl20-legacy-time-absence.mjs';
 import { check as sl21 } from './sl21-payload-boundary.mjs';
 import { sl05 } from './sl05-sl08-pk01.mjs';
-import { sl11, ownerRevokedAtStop } from './sl11-sl12-pk03.mjs';
+import { sl11, ownerRevokedAtStop, deadlineFull } from './sl11-sl12-pk03.mjs';
 import { withoutClock } from './sl09-normal-binding.mjs';
 import { sl13 } from './sl13-sl15-pk04.mjs';
 import { rmSync as rm } from 'node:fs';
@@ -133,6 +135,13 @@ for (const [name, status, want] of stopCases) {
   const ok = ownerRevokedAtStop(status) === want;
   if (!ok) failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} SL12 MT46 owner-at-stop ${name} -> ${ownerRevokedAtStop(status)}`);
+}
+// SL12's full deadline (gap aj): only the same integer as the fixed full deadline counts.
+const deadlineCases = [[60000, true], [59999, false], [60001, false], ['60000', false], [60000.5, false], [undefined, false]];
+for (const [value, want] of deadlineCases) {
+  const ok = deadlineFull(value) === want;
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} SL12 MT115 full deadline ${JSON.stringify(value)} -> ${deadlineFull(value)}`);
 }
 // SL09 keeps the remaining time out of its record; everything else of the status stays.
 const clockCases = [
@@ -283,13 +292,22 @@ const sl17Cases = [
   ['healthy start metered short', '', ['healthy_accounting_mismatch', 'rejection_accounting_changed'], sl17Session('this.bytes += text.length;', 'this.bytes += 1;')],
   ['rejected with another class', '', ['source_rejection_class_mismatch'], SL17_SESSION, false, "if (arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) throw Object.assign(new Error('x'), { code: 'invalid_input' });"],
   ['one rejection with another class', '', ['source_rejection_class_mismatch'], SL17_SESSION, false, "if (arguments.length === 3 && arguments[2] === 0) throw Object.assign(new Error('x'), { code: 'invalid_input' });"],
+  // Gap ag: breaks that appear only after payload has been charged, so only the accounting run meets them.
+  ['rejected with another class only after a charge', '', ['source_rejection_class_mismatch'], SL17_SESSION, false,
+    "if ((arguments.length > 3 || (arguments.length === 3 && arguments[2] !== undefined)) && session.bytes > 0) throw Object.assign(new Error('x'), { code: 'invalid_input' });"],
+  ['accepted only after a charge', 'if (session.bytes > 0) return;', EXTRA],
+  ['one value accepted only after a charge', 'if (session.bytes > 0 && arguments[2] === 0) return;', EXTRA],
+  ['callback called only after a charge', `if (session.bytes > 0 && ${OBJ} && !types.isProxy(arguments[2])) Object.getOwnPropertyDescriptor(arguments[2], 'capture')?.value?.();`, ['source_callback_invoked']],
+  ['getter read only after a charge', `if (session.bytes > 0 && ${OBJ} && !types.isProxy(arguments[2])) void arguments[2].key;`, READ],
+  ['Proxy read only after a charge', 'if (session.bytes > 0 && types.isProxy(arguments[2])) void arguments[2].key;', READ],
   // One of the three runs (1 = healthy, 2 = judgement, 3 = accounting) fails or stays open on its own.
   ...[1, 2, 3].map(n => [`only run ${n} fails`, '', ['normal_session_failed'], sl17Session('.then(work).then(res, rej);',
     `.then(work).then(v => { if ((globalThis.sl17Run = (globalThis.sl17Run ?? 0) + 1) === ${n}) throw fail('closed'); return v; }).then(res, rej);`)]),
   ...[1, 3].map(n => [`only session ${n} left open`, '', OPEN, sl17Session('close() {', `close() { if ((globalThis.sl17Run = (globalThis.sl17Run ?? 0) + 1) === ${n}) return;`)]),
   ['charge metered but refused', '', ['healthy_accounting_mismatch', 'post_rejection_accounting_lost'], sl17Session('this.bytes += text.length;', "this.bytes += text.length; if (text === 'x') throw fail('closed');")],
   ['charge after the rejections metered but refused', "const charge = session.chargePayload.bind(session); session.chargePayload = p => { charge(p); throw new BoundedReadError('closed'); };", ['post_rejection_accounting_lost']],
-  ['first charge refused', '', ['healthy_accounting_mismatch', 'normal_session_failed', 'post_rejection_accounting_lost', 'rejection_accounting_changed', 'rejection_state_changed'],
+  // The accounting run ends at its first charge, before any rejection: an unreached rejection is not a rejection (ag).
+  ['first charge refused', '', ['healthy_accounting_mismatch', 'normal_session_failed', 'post_rejection_accounting_lost', 'rejection_accounting_changed', 'rejection_state_changed', 'source_extra_argument_accepted'],
     sl17Session('chargePayload(text) {', "chargePayload(text) { if (text === 'ab') throw fail('closed');")],
   ['no error class exported', '', ['required_session_missing'], SL17_SESSION.replace('export class BoundedReadError extends', 'export const BoundedReadError = 1;\nclass OwnError extends').replace('new BoundedReadError(code)', 'new OwnError(code)')],
   ['status not readable', '', ['rejection_state_changed'], sl17Session('reviewRunStatus() {', "reviewRunStatus() { throw fail('internal_review_error');")],
@@ -312,5 +330,5 @@ for (const [name, onReject, want, session = SL17_SESSION, unsettled = false, bef
   } finally { rm(root, { recursive: true, force: true }); }
 }
 for (const [name, ok] of stageCases) { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} stage ${name}`); }
-console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + clockCases.length + stageCases.length + sl17Cases.length} cases ok`);
+console.log(failed ? `${failed} case(s) failed` : `all ${cases.length + 3 + stopCases.length + deadlineCases.length + clockCases.length + stageCases.length + sl17Cases.length} cases ok`);
 process.exitCode = failed ? 1 : 0;
