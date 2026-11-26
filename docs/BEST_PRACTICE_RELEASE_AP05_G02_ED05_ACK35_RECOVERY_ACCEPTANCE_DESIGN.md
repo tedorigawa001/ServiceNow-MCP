@@ -1,8 +1,10 @@
 # AP05 G02：ED05／ACK-35の回復先行案・受入条件
 
-Version: release-ap05-g02-ed05-ack35-recovery-acceptance-draft-0.5 / Date: 2026-11-20。
+Version: release-ap05-g02-ed05-ack35-recovery-acceptance-draft-0.6 / Date: 2026-11-20。
 
 Status: **設計のみ。ED05の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `8c1d7ca` は文書・現行source／旧testの読取り用で、製品候補ではない。
+
+draft-0.6のレビュー修正：レビュー修正の基準HEADは`116a4a7`（修正時のHEADは`116a4a7`）。§4の末尾の追記で、vも§4の文言に当たるとしていたが、vは、Hの区分（注入位置と同期拒否／capture）が `32a24ae-20261121-r2` の合格でそろっていて、§4の「3区分のいずれかが欠ける」には当たらず、§2のHの行の「設置・close・除去の確認は別欄」に当たるため、直した。判断と、§2〜§4の文言は変えていない。
 
 draft-0.5の決裁記録：記録時のHEADは`8cf276c`。2026-11-26、ユーザーがED05の再審査票を承認した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）ため、Statusを改め、§4の末尾に追記した。受入条件・固定境界・受渡し欄と、§2〜§4の条件と停止条件の文言は変更していない。
 
@@ -44,4 +46,4 @@ draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザ
 
 追記（2026-11-25、ユーザーの承認。条件の本文は書き換えない）：PΔで変異したartifactを実行しないという条件について、後の承認（[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§8・§12・§13）により、**事前実行では**、通信のない隔離コンテナの中で、この条件と違う形（SL23の行は変異したmoduleのload（関数は呼ばない）、SL12・SL17の行は変異したコードの実行）で動かした（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6のu）。受入れの条件と、AP05候補検証での扱いを変える承認ではない（AP05候補検証での扱いは[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§6の「変異したartifactの実行とAP05の条件」）。
 
-追記（2026-11-26、ユーザーの承認。条件の本文は書き換えない）：ED05の個別再審査（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）では、§2の「通常の観測範囲で実参照の結合が確認できなければUnknown」に当たるs（K04の参照の同一性はsourceの照合だけ）とaf（K02のportとownerの照合はsourceの照合だけ）と、§4の「3区分のいずれかが欠ける、…なら、元保証を回復済みにせず審査保留」に当たる部分的な点（s、af、t：別名・再export・動的な辺、y：named・deep import、v：Hの設置・close・除去は確かめていない）を、個別承認票§8の論点3により部分的な点として受け入れ、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した。§2〜§4の文言は変えていない。正式のAP05候補検証も同じ検査器を使い、同じ限界を持ち越す。§3の3の「ED05固有の旧claim／verifier再露出を検出する変異行・指定判定・期待理由はまだ固定しておらず」は本書の記入の時点の状態で、SL23の行は後に[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12・§13で固定し、承認した。
+追記（2026-11-26、ユーザーの承認。条件の本文は書き換えない）：ED05の個別再審査（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）では、§2の「通常の観測範囲で実参照の結合が確認できなければUnknown」に当たるs（K04の参照の同一性はsourceの照合だけ）とaf（K02のportとownerの照合はsourceの照合だけ）と、§4の「3区分のいずれかが欠ける、…なら、元保証を回復済みにせず審査保留」に当たる部分的な点（s、af、t：別名・再export・動的な辺、y：named・deep import）と、§2のHの行の「設置・close・除去の確認は別欄」に当たるv（Hの設置・close・除去は確かめていない。Hの区分そのものは `32a24ae-20261121-r2` の合格でそろっている）を、個別承認票§8の論点3により部分的な点として受け入れ、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した。§2〜§4の文言は変えていない。正式のAP05候補検証も同じ検査器を使い、同じ限界を持ち越す。§3の3の「ED05固有の旧claim／verifier再露出を検出する変異行・指定判定・期待理由はまだ固定しておらず」は本書の記入の時点の状態で、SL23の行は後に[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)§12・§13で固定し、承認した。
