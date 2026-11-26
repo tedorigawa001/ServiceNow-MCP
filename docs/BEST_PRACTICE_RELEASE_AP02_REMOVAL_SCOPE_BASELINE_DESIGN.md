@@ -1,9 +1,11 @@
 # AP02：撤去対象と維持する通常経路の範囲基準
 
-Version: release-ap02-removal-scope-baseline-draft-0.42 / Date: 2026-11-19。
+Version: release-ap02-removal-scope-baseline-draft-0.43 / Date: 2026-11-19。
 Status: **対象範囲の設計基準。ED06の撤去単位（S03・S05・S07のうち旧時刻継続の切断）の実装を候補用branchで承認（2026-11-21。旧試験の正式な再実行の後、同日に候補用branch `candidate/ed06-ap02-stage-a`の`7ea1102`に入れた）。S01・S06のSA側の撤去も承認し、2026-11-22に候補用branch `candidate/ed02-ap02-stage-b` の `e34bfd1`（`7ea1102` の上）に入れた。mainは未変更。残りの段階の順序（NDを先に、S02を後に）を2026-11-22に承認した（§5）。S01・S06のND側の撤去の範囲（ND旧rootを丸ごと削除する案1）を2026-11-23に承認し、同日に候補用branch `candidate/ed03-ap02-stage-c` の `773c3bd`（`e34bfd1` の上）に入れた。この候補では、r系列・p系列・pd系列を2026-11-23に、系列s23（SL23・SL17・SL10、段階 `full`）を2026-11-25に承認して動かし、どれも期待どおりで、照会は合格（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§15・§16）。S02の撤去の範囲（S02とS07の残りを一緒に撤去し、段階 `full` の候補にする案B）は2026-11-24に、撤去の一覧（§6）は2026-11-25に承認した。S02の撤去の実装も同日に承認し、候補用branch `candidate/s02-ap02-stage-full` の `9ad7d6d`（`773c3bd` の上）に入れた。この候補の系列（r・p・pd1・pd2）の案は同日に承認し、r系列を動かして期待どおりで、照会は合格。p系列（SL05〜SL21・SL23の18本）も同日に動かして18本とも合格で、照会も合格。pd1系列（変異の37行）も同日に動かして37行すべてで検出し、照会も合格。pd2系列（段階Aの37行）も同日に動かして37行すべてで検出し、照会も合格（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§17、[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§22）。旧試験の変更は未承認。** 読取り基準HEADは`2837181`。[AP02／03親設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のR01〜08、K01〜06と[入口7件の引渡し](BEST_PRACTICE_RELEASE_AP02_AP03_AP05_ENTRY_DECISION_HANDOFF.md)を、同revisionの定義／利用／停止・解放／成果物に結ぶ。AP03のC05-B＋C07-B、C02〜04の案P、C06の方針を前提とする。これらの採用記録は基準HEAD時点では未コミットで、当時の[C07比較設計](BEST_PRACTICE_RELEASE_AP03_C07_SOURCE_CONSTRUCTOR_ARGUMENT_DESIGN.md)・AP02／03親設計のD04は未選択だった。採用記録は `53eff59` でコミットされ、採用判断の根拠は[C05／C07採用記録 draft-0.4](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)と[C02〜04／06採用記録 draft-0.2](BEST_PRACTICE_RELEASE_AP03_C02_C04_C06_COMPATIBILITY_REVIEW.md)に置く。AP02-S02のC07-B、AP02-S03の案Pの記述は、その採用範囲の範囲設計として読む。具体patchの全到達辺・外部利用・実tarballは未確認で、閉包不在の証明ではない。
 
-draft-0.42の経過記録：記録時のHEADは`da3d571`。2026-11-26、ユーザーが不足ag・ajの検査器の設計を承認し、ユーザーの指示で実装したため、§5の追記の「足りない検査」の残りの行に加えた。Status、§1〜§4、§6と、§5のほかの記述は変更していない。
+draft-0.43のレビュー修正：レビュー修正の基準HEADは`1850515`（修正時のHEADは`1850515`）。`1850515` で加えたdraft-0.42の記録を「経過記録」としていたが、同じ実装の変異manifestの記録と、前の実装（`8921ad2`）の記録はどれも「決裁記録」のため、見出しを「決裁記録」に改めた。記録の文言、Status、§1〜§6は変更していない。
+
+draft-0.42の決裁記録：記録時のHEADは`da3d571`。2026-11-26、ユーザーが不足ag・ajの検査器の設計を承認し、ユーザーの指示で実装したため、§5の追記の「足りない検査」の残りの行に加えた。Status、§1〜§4、§6と、§5のほかの記述は変更していない。
 
 draft-0.41の決裁記録：記録時のHEADは`810e34b`。2026-11-25、ユーザーがED07の項目1の判定表（おすすめ案。論点1は案イ、論点2〜4は案ア）を承認したため、§5の追記の「足りない検査」の残りの行を改めた。Status、§1〜§4、§6と、§5のほかの記述は変更していない。
 
