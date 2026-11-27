@@ -1,8 +1,10 @@
 # AP05 G02：ED04／ACK-34の回復先行案・受入条件
 
-Version: release-ap05-g02-ed04-ack34-recovery-acceptance-draft-0.5 / Date: 2026-11-20。
+Version: release-ap05-g02-ed04-ack34-recovery-acceptance-draft-0.6 / Date: 2026-11-20。
 
-Status: **設計のみ。ED04の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a57400b` は文書・現行source／旧testの読取り用で、製品候補ではない。
+Status: **設計のみ。ED04の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `a57400b` は文書・現行source／旧testの読取り用で、製品候補ではない。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED04の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。
+
+draft-0.6の決裁記録：記録時のHEADは`676b2e3`。2026-11-27、ED04の処遇を、正式のAP05候補検証の系列 `f1` で確定の条件を満たしたとして確定したため（個別承認票§9）、Statusに記録した。本文は変えていない。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`beebf10`（修正時のHEADは`beebf10`）。§4の末尾の追記で、§4の引用が文言どおりでなく、§4の文言はs・adにも当たるため、文言どおりに引き、s・adも同じく受け入れたことを書いた。判断と、§3・§4の文言は変えていない。
 
