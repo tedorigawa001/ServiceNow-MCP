@@ -1,8 +1,10 @@
 # AP05 G02：ED03／ND-30の回復先行案・受入条件
 
-Version: release-ap05-g02-ed03-nd30-recovery-acceptance-draft-0.8 / Date: 2026-11-20。
+Version: release-ap05-g02-ed03-nd30-recovery-acceptance-draft-0.9 / Date: 2026-11-20。
 
-Status: **設計のみ。ED03の処遇は本書の回復先行案で承認した（2026-11-21）が、2026-11-23に非提供案へ変更した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。本書の受入れの条件は、項目1の対応表（同§6）の根拠として残す。Hは固定版の経路で保持する。2026-11-24の個別再審査で、段階 `full` の候補での再確認を条件に、非提供案を確定した（同§7）。G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認。** 静的照合基準 `01fb5f7` は現行文書・source／旧testの読取り用で、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED03の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。
+Status: **設計のみ。ED03の処遇は本書の回復先行案で承認した（2026-11-21）が、2026-11-23に非提供案へ変更した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）。本書の受入れの条件は、項目1の対応表（同§6）の根拠として残す。Hは固定版の経路で保持する。2026-11-24の個別再審査で、段階 `full` の候補での再確認を条件に、非提供案を確定した（同§7）。G02は2026-11-27に充足し（G02§5）、同日に正式のAP05候補検証の系列 `f1` を動かした（照会は合格）。候補は `9ad7d6d`（G03§21）、tarballのSHA-256は `4d2b3e5d…`（G03§26）。数値・観測手段・保全方式・保全先はG04§26〜§31で承認した。** 静的照合基準 `01fb5f7` は現行文書・source／旧testの読取り用で、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED03の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。
+
+draft-0.9のレビュー修正：レビュー修正の基準HEADは`5f55ee0`（修正時のHEADは`5f55ee0`）。Statusの「G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認」が、同じStatusの2026-11-27の確定の文と食い違っていたため、今の状態（G02の充足、`f1`、候補とtarballのSHA-256、G04§26〜§31の承認）に直した。過去の決裁記録と本文は変えていない。
 
 draft-0.8の決裁記録：記録時のHEADは`676b2e3`。2026-11-27、ED03の処遇を、正式のAP05候補検証の系列 `f1` で確定の条件を満たしたとして確定したため（個別承認票§9）、Statusに記録した。本文は変えていない。
 
