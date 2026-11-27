@@ -1,7 +1,9 @@
 # リリース準備：未代替保証の回復・非提供範囲・互換変更レビュー案
 
-Version: release-guarantee-recovery-scope-review-draft-0.3 / Date: 2026-11-19。
-Status: **限定リリースの公開方針だけ採用。AP01の個別保証低下・非提供範囲の詳細審査、互換変更・撤去・公開は未承認。** 旧試験・期待値、通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留を維持する。LOAD6／LOAD7の選択も未承認。実装・試験変更・発行・claim消費・負荷採取・試験再実行・実process対照・実接続・実通信・実機操作・設定変更・コミット・公開・Pushは行わない。
+Version: release-guarantee-recovery-scope-review-draft-0.4 / Date: 2026-11-19。
+Status: **限定リリースの公開方針だけ採用。AP01の個別保証低下・非提供範囲の詳細審査、互換変更・撤去・公開は未承認。2026-11-27に、AP04のうちED02・ED03・ED06の結果差の受容だけを承認した（§5のAP04のチェック欄の注記）。** 旧試験・期待値、通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留を維持する。LOAD6／LOAD7の選択も未承認。実装・試験変更・発行・claim消費・負荷採取・試験再実行・実process対照・実接続・実通信・実機操作・設定変更・コミット・公開・Pushは行わない。
+
+draft-0.4の決裁記録：記録時のHEADは`27a7361`。2026-11-27、ユーザーがAP04の判定表をおすすめ案で承認したため、§5のAP04のチェック欄に、ED02・ED03・ED06の結果差の受容の注記を足し、Statusに書き添えた。チェックは付けていない。AP04の定め（§5の表）と、ほかのチェック欄は変えていない。
 
 ## 1 今回の判断対象と推奨
 
@@ -93,7 +95,7 @@ Status: **限定リリースの公開方針だけ採用。AP01の個別保証低
 - [ ] AP01：限定非提供範囲・実class保証低下と将来回復条件の個別承認。
 - [ ] AP02：friend／callback／claim helperの撤去範囲と通常生成の維持。
 - [ ] AP03：synthetic overload削除・固定拒否・同期／非同期の互換影響。
-- [ ] AP04：reject／unknown／withheldの非同等性と公開制限。
+- [ ] AP04：reject／unknown／withheldの非同等性と公開制限。（2026-11-27：ED02・ED03・ED06の結果差は受容。一般の定めは維持。[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§10。AP04全体の承認ではないため、チェックは付けない）
 - [ ] AP05：case・fault・compiled fixtureの移行保証と旧試験の処遇。
 - [ ] AP06：公開版・最終検証・品質／公開審査。
 
