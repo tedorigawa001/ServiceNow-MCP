@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.20 / Date: 2026-11-20。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.21 / Date: 2026-11-20。
 Status: **静的整理と充足の記録。G02は2026-11-27に充足とした（§5。入場と実行は別の承認）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は、2026-11-27に正式のAP05候補検証の系列 `f1` の最後で動かした（G03§26）。候補の指定は段階Aの`7ea1102`（今の候補は段階 `full` の `9ad7d6d`。G03§21）、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。 2026-11-27、7件の処遇を、正式のAP05候補検証の系列 `f1` で確定の条件を満たしたとして確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§9）。
+
+draft-0.21のレビュー修正：レビュー修正の基準HEADは`e259338`（修正時のHEADは`e259338`）。§6の静的な確かめの「49ファイル（試験のファイル27、fixture 20、PK01・PK03の2つ）」は、候補にも残っている通常のAPIの `prepareNewReviewComposition` を、撤去した名前として探した数だった。撤去した10の名前だけで探し直して47ファイル（26・19・2）に直し、探した名前を書いた。あわせて、「試験の全体を動かした記録はない」は確かめた範囲を超えていたため、旧試験の経路の記録（`32a24ae-20261121`・`-r2`）に限った。承認した論点と、ほかの記録は変えていない。
 
 draft-0.20の決裁記録：記録時のHEADは`2c5bb42`。2026-11-28、ユーザーが旧試験の失敗の実測の判定表をおすすめ案で承認したため、§5の論点7の例外としての測定の承認を§6に記録した。§5の論点7と、過去の記録は変えていない。
 
@@ -112,9 +114,9 @@ G02の充足は、AP05の候補検証の入場や実行の許可ではない。�
 承認の前に、読むだけで次を確かめた。
 
 - [AP02の撤去範囲](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§6には「旧試験の失敗の全体は実測していない」とある。
-- これまでの旧試験の記録は、固定版の経路の正式な再実行 `32a24ae-20261121-r2`（H02〜H05の方式）で、Hの7ファイル・145件がすべて合格し、build・PK01・PK03もexit 0だった。全体は265秒で、試験の全体を動かした記録はない。
+- これまでの旧試験の記録は、固定版の経路の正式な再実行 `32a24ae-20261121-r2`（H02〜H05の方式）で、Hの7ファイル・145件がすべて合格し、build・PK01・PK03もexit 0だった。全体は265秒。H02〜H05の方式で試験の全体を動かした記録は、旧試験の経路の記録（`32a24ae-20261121`・`-r2`）にはない（どちらもHの7ファイルだけ）。
 - 候補 `9ad7d6d` は、`32a24ae` に比べて `src` の3ファイルを削除し（ND旧root、SAのprobe、fake I/O）、2ファイルを変えている。`package.json` とlockの差はない。`tests` は2ファイルを足しただけ（試験のファイルは390から392）。
-- 撤去した名前を `tests` の中で部分一致で探すと、49ファイル（試験のファイル27、fixture 20、PK01・PK03の2つ）に当たった。部分一致のため、残したhelper（`…-native-diagnostic-facts` など）も拾っていて、当たっても失敗するとは限らず、当たらなくても間接に失敗しうる。
+- 撤去した10の名前（`abort-scope-evidence-native-diagnostic`、`abort-scope-evidence-source-status-probe`、`review-composition-fake-io`、`claimPrivateCompositionSource`、`sourceConstructionClaim`、`takeStatusAcceptanceProbe`、`takeNativeStatusCompositionProbe`、`synthetic_io`、`observeReleaseUtc`、`acceptReleaseObservation`）を、候補 `9ad7d6d` の `tests` の中で部分一致で探すと、47ファイル（試験のファイル26、fixture 19、PK01・PK03の2つ）に当たった。部分一致のため、残したhelper（`…-native-diagnostic-facts` など）も拾っていて、当たっても失敗するとは限らず、当たらなくても間接に失敗しうる。
 
 | # | 論点 | 承認した案 |
 |---|---|---|
