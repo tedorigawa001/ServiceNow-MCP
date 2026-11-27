@@ -1,8 +1,10 @@
 # AP05 G02：ED01／SA-25の回復先行案・受入条件
 
-Version: release-ap05-g02-ed01-sa25-recovery-acceptance-draft-0.9 / Date: 2026-11-20。
+Version: release-ap05-g02-ed01-sa25-recovery-acceptance-draft-0.10 / Date: 2026-11-20。
 
-Status: **設計のみ。ED01の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は、2026-11-27に、候補では成り立たないと判定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§11。旧の位置の保証は保証低下として受け入れ、合格の行を別の保証として認定。処遇は回復先行案のまま）。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は2026-11-27に充足し（G02§5）、同日に正式のAP05候補検証の系列 `f1` を動かした（照会は合格）。候補は `9ad7d6d`（G03§21）、tarballのSHA-256は `4d2b3e5d…`（G03§26）。数値・観測手段・保全方式・保全先はG04§26〜§31で承認した。** 静的照合基準 `05a0abf` は文書・現行source／旧testの読取り用で、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED01の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。
+Status: **設計のみ。ED01の処遇は本書の回復先行案で承認済み（2026-11-21）。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は2026-11-27に充足し（G02§5）、同日に正式のAP05候補検証の系列 `f1` を動かした（照会は合格）。候補は `9ad7d6d`（G03§21）、tarballのSHA-256は `4d2b3e5d…`（G03§26）。数値・観測手段・保全方式・保全先はG04§26〜§31で承認した。** 静的照合基準 `05a0abf` は文書・現行source／旧testの読取り用で、製品候補ではない。 PΔの変異artifactの実行の条件は、2026-11-26に方針案Aの文言へ改めた（[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7。正式のAP05候補検証から適用）。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED01の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。 同日、回復は候補では成り立たないと判定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§11。旧の位置の保証は保証低下として受け入れ、合格の行を別の保証として認定。処遇は回復先行案のまま）。
+
+draft-0.10のレビュー修正：レビュー修正の基準HEADは`67b48a9`（修正時のHEADは`67b48a9`）。Statusに足した回復の判定の文が、2026-11-26の個別再審査の文より前に入り、日付の順になっていなかったため、2026-11-27の確定の文の後に移した。§4の太字の「ED01の回復は未確認（回復先行案の承認のみ）、G02は未充足、SL01は起動0」が今の状態と食い違っていたため、§4の末尾に2026-11-27の追記を足した（本文は変えていない）。
 
 draft-0.9の決裁記録：記録時のHEADは`99901ad`。2026-11-27、個別承認票§11の回復の判定を、Statusの「回復は未確認」に書いた。過去の決裁記録と本文は変えていない。
 
@@ -64,3 +66,5 @@ draft-0.2の決裁記録：記録時のHEADは`1358b0e`。2026-11-21、ユーザ
 追記（2026-11-26、ユーザーの承認。条件の本文は書き換えない）：ED01の個別再審査（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8）では、§4の「Hの四点、P+の同一性、P0の拒否／不在、または対応する終了・pin・承認が欠ければ、未確認はUnknownとして審査保留」に当たる部分的な点（s：K04の参照の同一性はsourceの照合だけ、x：K04の `auth=false` はSL08のsummaryでは見ていない、af：K02のportとownerの照合はsourceの照合だけ、t：別名・再export・動的な辺、y：named・deep import）を、個別承認票§8の論点3により部分的な点として受け入れた。tは§2の「名前検索だけ・依存欠落・未解決の動的辺は不在成功にしない」にも近いが、SL23は名前による到達のほかに、namespace、pathでのload、行き先の分からない動的import 0件まで見ていて、名前検索だけではない。§4の「この残差を不在で埋めず、同位置の保証が必要なら回復先を示すまで保留する」については、旧claimが `false` を返す保証を不在で埋めたとせず、回復していない点として、同じ位置の保証は要らないと判断して保証低下として受け入れた（推測keyで既存のsessionにconsumerを付ける経路も、claimの呼出し元も、候補にない）。そのうえで、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した。§2〜§4の文言は変えていない。正式のAP05候補検証も同じ検査器を使い、同じ限界を持ち越す。
 
 追記（2026-11-26、ユーザーの承認。条件の本文は書き換えない）：AP05の方針案Aの文言を承認し、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7に定めた。AP05候補検証では、この文書の「変異artifactを実行しない」は、その節の条件（通信のない隔離コンテナの中に限り、変異artifactをload・実行してよい。結果は検査器の感度の証拠にだけ使う）の中で動かすことに読み替える。2026-11-25の追記のとおり、これまでの事前実行は、これまでの承認のまま記録に残す。
+
+追記（2026-11-27）：上の「ED01の回復は未確認（回復先行案の承認のみ）、G02は未充足、SL01は起動0」は、その時点の記述である。G02は2026-11-27に充足し（G02§5）、同日に正式のAP05候補検証の系列 `f1` を動かした（照会は合格）。ED01の処遇は同日に確定し（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§9）、回復は候補では成り立たないと判定した（個別承認票§11）。
