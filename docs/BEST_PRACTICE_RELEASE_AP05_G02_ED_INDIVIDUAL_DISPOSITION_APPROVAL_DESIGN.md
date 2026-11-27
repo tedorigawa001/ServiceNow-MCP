@@ -1,8 +1,10 @@
 # AP05 G02：ED01〜07の個別処遇案・承認票
 
-Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.82 / Date: 2026-11-20。
+Version: release-ap05-g02-ed-individual-disposition-approval-draft-0.83 / Date: 2026-11-20。
 
 Status: **審査案のみ。7件とも個別処遇を選択・承認済み：ED02・ED03・ED06は非提供案（ED06は2026-11-22、ED03は2026-11-23に回復先行案から変更）、ED01・04・05・07は回復先行案（2026-11-21）。回復と、ED02・ED03・ED06の分離はいずれも未確認。処遇は、個別再審査（§7・§8）の後、2026-11-27に正式のAP05候補検証で確定した（§9）。項目1は、ED06・ED02を§5に、ED03（受入れの条件と証拠の対応）を§6に記入した（2026-11-23）。ED03の項目2〜4は§5に記入した（2026-11-23）。ED01・04・05・07の項目1は、直した検査の系列（p3・pd5・pd6）の照会の合格の後に、1件ずつ§6に記入した（2026-11-25。進め方、対応表の枠・検査の設計、4件の案と不足の扱いも同日に承認）。4件とも、部分的な点と候補で回復しない点などが残り、その時点では個別再審査は行っていない。個別再審査の進め方と、共通の不足の横断の票は2026-11-26に承認した（§8。再審査は、下のとおりED04・ED05・ED01・ED07を行った）。手順2のag・ajの検査器の設計も同日に承認し、実装した（候補では動かしていない。追加の系列p4・pd7・pd8の案は同日に承認し、p4・pd7・pd8は同日に動かして期待どおり、どれも照会は合格。ED01の行4・ED04の行9・10・ED07の行2は同日に見直し、ag・ajは埋まった。件数は変わらない）。回復先行案の個別再審査は、2026-11-26にED04を、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇（回復先行案）を確定した（§8。部分的な点と、候補で回復しない点は受け入れた。回復の認定ではない）。同日にED05も、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇（回復先行案）を確定した（§8。部分的な点と、拒否の位置が変わること（ac）は受け入れた。回復の認定ではない）。同日にED01も、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇（回復先行案）を確定した（§8。部分的な点と、候補で回復しない点は受け入れた。回復の認定ではない）。同日にED07も、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇（回復先行案）を確定した（§8。部分的な点と、候補で回復しない点は受け入れた。回復の認定ではない）。これで、回復先行案の4件（ED01・04・05・07）は、どれも条件付きで処遇を確定した。AP05の方針案Aの文言は同日に承認し、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7に定めた（4件の確定の条件のうち、この条件は満たした）。非提供案3件の個別再審査は、2026-11-24に進め方（1件ずつ、段階 `full` の候補での再確認を条件に確定）を承認し、ED02・ED03・ED06の3件を条件付きで確定した（§7）。AP04の結果差の受容は別の審査に残し、2026-11-27に受け入れた（§10。AP04の一般の定めは維持）。G02は2026-11-27に充足（G02§5）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は、2026-11-27に正式のAP05候補検証の系列 `f1` の最後で動かした（G03§26）。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 静的照合基準 `8bf7fb5` とAP03採用記録の `53eff59` は文書根拠であり、製品候補ではない。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で7件とも確定の条件を満たし、処遇を確定した（§9。回復の認定ではない）。
+
+draft-0.83のレビュー修正：レビュー修正の基準HEADは`5a3e81d`（修正時のHEADは`5a3e81d`）。§10の論点3の②の限界の文「`unknown` の結果を分けて見る欄は、`f1` のslotの結果にない…確かめたとはしない」は誤りだった。SL12の検査器は、`conflict` と `incomplete` で結果が `unknown` で拒否されることを判定しているため、その判定の内容を書き、確かめた範囲をSL12のこれらの入力に限った。§10の冒頭の「AP01の閉じたlane（RV06〜RV11）は、AP02の撤去で候補にないため」は、確かめていない理由で、元の文書にない呼び方だったため、保証回復・互換変更レビュー案§3の延期候補として書き直し、理由を削った。あわせて、③のファイルを `tests/review/` から書いた。受容の判断と、ほかの記録は変えていない。
 
 draft-0.82の決裁記録：記録時のHEADは`27a7361`。2026-11-27、ユーザーがAP04の判定表をおすすめ案で承認したため、ED02・ED03・ED06の結果差の受容と、守る定めの確かめを§10に記録し、Statusと§3のED06の票の「AP04の結果差の受容は別の審査に残す」に受け入れたことを書き添えた。§7・§9の過去の記録は変えていない。
 
@@ -966,7 +968,7 @@ ED01・ED07に残る確かめ（読取りだけ。スクリプトと出力は `/
 
 ## 10 AP04の結果差の受容（2026-11-27）
 
-2026-11-27、ユーザーがAP04の判定表をおすすめ案で承認した。[AP04](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)（§5の「元callerのrejectとDのunknown／withheld」）のうち、ここで決めるのは、ED02・ED03・ED06の結果差を受け入れるかだけである（論点1の案A）。AP04の一般の定め（「値draftのok=trueをreview開始・Permit・実証拠へ昇格しない。通常adapterのunknown／mismatched結果は既存契約のまま。旧試験の期待値を緩めない」）と、元の呼出し元のrejectとDのunknown／withheldを同じに扱わないことは、今の定めのまま守る。Dの結果は回復に数えない。AP01の閉じたlane（RV06〜RV11）は、AP02の撤去で候補にないため、この審査に含めていない。
+2026-11-27、ユーザーがAP04の判定表をおすすめ案で承認した。[AP04](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)（§5の「元callerのrejectとDのunknown／withheld」）のうち、ここで決めるのは、ED02・ED03・ED06の結果差を受け入れるかだけである（論点1の案A）。AP04の一般の定め（「値draftのok=trueをreview開始・Permit・実証拠へ昇格しない。通常adapterのunknown／mismatched結果は既存契約のまま。旧試験の期待値を緩めない」）と、元の呼出し元のrejectとDのunknown／withheldを同じに扱わないことは、今の定めのまま守る。Dの結果は回復に数えない。[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3で延期候補としたRV06〜RV11は、この審査に含めていない。
 
 | ED | 旧（開発のbuild） | 候補 `9ad7d6d` | `f1` の記録 |
 |---|---|---|---|
@@ -986,7 +988,7 @@ ED01・ED07に残る確かめ（読取りだけ。スクリプトと出力は `/
 論点3の確かめ（読取りだけ。2026-11-27）：
 
 1. 値のdraftを昇格しない：`f1` のSL23は `pass`・理由なしで、宣言の型（`declaration_types`）は空だった。draftの型を足す変異のMT63は、`s02_status_draft_type_present` で検出した（変異側の宣言の型は `StatusAcceptanceDraft`）。
-2. 通常のadapterの結果は今の契約のまま：`f1` のSL12は `pass`・理由なしで、判定の欄の `incomplete`・`mismatched`・`conflict`・`fallback` はどれも `"ok"` だった。限界：`unknown` の結果を分けて見る欄は、`f1` のslotの結果にない（`unknown` の文字列を含むslotの結果は0件）。`unknown` について、今の契約のままであることを `f1` で確かめたとはしない。
-3. 旧試験の期待値を緩めない：mainの旧試験のファイル（`source-status-binding.test.ts`・`private-composition-ack.test.ts`・`release-comparison-receipt-session.test.ts`・`native-session-composition.test.ts`・`fixtures/compiled-native-session-composition.mjs`）は、`32a24ae` と同じ内容だった（`git diff` が空）。候補 `9ad7d6d` の `tests` は、`32a24ae` に比べて2ファイルを足しただけで（`ed06-normal-source-positive.test.ts`・`ed06-owner-registration-contrast.test.ts`）、変えたファイルと消したファイルはない。旧試験（H）を維持することは、[G02](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)§5の論点7で決めている。
+2. 通常のadapterの結果は今の契約のまま：`f1` のSL12は `pass`・理由なしで、判定の欄の `incomplete`・`mismatched`・`conflict`・`fallback` はどれも `"ok"` だった。検査器（`tests/candidate/sl11-sl12-pk03.mjs`）は、`conflict` と `incomplete` では、結果が `unknown`（`instance.source` はそれぞれ `conflict` と `none`）で拒否されること（`metadata` が `release_not_admitted`、`served` が2）を、`mismatched` では、結果が `mismatched` で拒否されることを判定する。結果のファイルは判定の欄に `"ok"` を残すだけで、`unknown` の文字列は残らない。確かめたのは、SL12のこれらの入力の範囲だけである。
+3. 旧試験の期待値を緩めない：mainの旧試験のファイル（`tests/review/source-status-binding.test.ts`・`tests/review/private-composition-ack.test.ts`・`tests/review/release-comparison-receipt-session.test.ts`・`tests/review/native-session-composition.test.ts`・`tests/review/fixtures/compiled-native-session-composition.mjs`）は、`32a24ae` と同じ内容だった（`git diff` が空）。候補 `9ad7d6d` の `tests` は、`32a24ae` に比べて2ファイルを足しただけで（`tests/review/ed06-normal-source-positive.test.ts`・`tests/review/ed06-owner-registration-contrast.test.ts`）、変えたファイルと消したファイルはない。旧試験（H）を維持することは、[G02](BEST_PRACTICE_RELEASE_AP05_G02_OLD_ASSERTION_RECOVERY_DESIGN.md)§5の論点7で決めている。
 
 この受容で決まらないもの：外部利用（Unknown。ED06の外部影響確認の段階1）、回復の認定、旧試験の切替、AP02の撤去のmainへの取り込み、AP05（旧case・fixtureの移行）、AP06・公開（CHANGELOGとREADMEの文案の見直しを含む）、AP01（限定非提供の範囲の個別承認）、AP04のほかの部分。
