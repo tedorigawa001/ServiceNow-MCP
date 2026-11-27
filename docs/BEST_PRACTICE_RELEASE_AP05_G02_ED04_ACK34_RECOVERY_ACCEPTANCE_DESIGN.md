@@ -1,8 +1,10 @@
 # AP05 G02：ED04／ACK-34の回復先行案・受入条件
 
-Version: release-ap05-g02-ed04-ack34-recovery-acceptance-draft-0.7 / Date: 2026-11-20。
+Version: release-ap05-g02-ed04-ack34-recovery-acceptance-draft-0.8 / Date: 2026-11-20。
 
-Status: **設計のみ。ED04の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は未確認。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は2026-11-27に充足し（G02§5）、同日に正式のAP05候補検証の系列 `f1` を動かした（照会は合格）。候補は `9ad7d6d`（G03§21）、tarballのSHA-256は `4d2b3e5d…`（G03§26）。数値・観測手段・保全方式・保全先はG04§26〜§31で承認した。** 静的照合基準 `a57400b` は文書・現行source／旧testの読取り用で、製品候補ではない。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED04の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。
+Status: **設計のみ。ED04の処遇は本書の回復先行案で承認済み（2026-11-21）。回復は、2026-11-27に、候補では成り立たないと判定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§11。旧の位置の保証は保証低下として受け入れ、合格の行を別の保証として認定。処遇は回復先行案のまま）。2026-11-26の個別再審査で、正式のAP05候補検証とAP05の方針案Aの文言の承認を条件に処遇を確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8。回復の認定ではない）。G02は2026-11-27に充足し（G02§5）、同日に正式のAP05候補検証の系列 `f1` を動かした（照会は合格）。候補は `9ad7d6d`（G03§21）、tarballのSHA-256は `4d2b3e5d…`（G03§26）。数値・観測手段・保全方式・保全先はG04§26〜§31で承認した。** 静的照合基準 `a57400b` は文書・現行source／旧testの読取り用で、製品候補ではない。 2026-11-27、正式のAP05候補検証の系列 `f1`（照会は合格）で、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のED04の確定の条件を満たし、処遇を確定した（個別承認票§9）。回復の認定ではない。
+
+draft-0.8の決裁記録：記録時のHEADは`99901ad`。2026-11-27、個別承認票§11の回復の判定を、Statusの「回復は未確認」に書いた。過去の決裁記録と本文は変えていない。
 
 draft-0.7のレビュー修正：レビュー修正の基準HEADは`5f55ee0`（修正時のHEADは`5f55ee0`）。Statusの「G02は未充足、SL01は起動0。候補revision・digestは未確定。数値・観測手段・保全方式・保全先は未承認」が、同じStatusの2026-11-27の確定の文と食い違っていたため、今の状態（G02の充足、`f1`、候補とtarballのSHA-256、G04§26〜§31の承認）に直した。過去の決裁記録と本文は変えていない。
 
