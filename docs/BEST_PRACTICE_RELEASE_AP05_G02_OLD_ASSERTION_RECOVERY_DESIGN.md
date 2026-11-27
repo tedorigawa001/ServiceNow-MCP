@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.13 / Date: 2026-11-20。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.14 / Date: 2026-11-20。
 Status: **静的整理と充足の記録。G02は2026-11-27に充足とした（§5。入場と実行は別の承認）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は起動0。候補の指定は段階Aの`7ea1102`、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。
+
+draft-0.14のレビュー修正：レビュー修正の基準HEADは`aefaebe`（修正時のHEADは`aefaebe`）。§5の許可範囲の禁止の「npmのレジストリ以外への通信」について、名前の解決（DNS）をレジストリへの通信に付随するものとして数えない読み方がG04§28にだけあったため、§5の禁止の欄からG04§28を参照するようにした。禁止の範囲は変えていない。
 
 draft-0.13の決裁記録：記録時のHEADは`9ac7fca`。2026-11-27、ユーザーがG01・G02の充足の票をおすすめ案で承認したため、処遇・AP05候補検証の許可範囲・旧試験・AP04・承認者とG02の充足を§5に記録し、§3とStatusを更新した。あわせて、冒頭と§2の処遇の記述を、ED03の変更（2026-11-23）を含む今の処遇に改めた（論点10）。
 
@@ -77,7 +79,7 @@ ED01〜07の個別票は[個別処遇案・承認票](BEST_PRACTICE_RELEASE_AP05
 | 論点 | 承認した内容 |
 |---|---|
 | 5 処遇 | 7件の条件付きの処遇（ED02・ED03・ED06は非提供案、ED01・ED04・ED05・ED07は回復先行案。[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§7・§8）を、G02の処遇とする。条件の「AP05候補検証での確認」は、その検証の系列で確かめる |
-| 6 AP05候補検証の許可範囲（§2の別承認） | 対象は候補 `9ad7d6d` の配布物（P）だけ。許す操作は、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§21・[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§26の固定物の中での、SL01〜SL04の取得・build・pack・展開、P+・P0の実行、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の条件の中でのPΔの変異と実行、SL22の照合・保全・後片付け。禁止するのは、mainの変更、旧試験・fixture・期待値の変更、実PDIへの接続・token・設定やACLの変更、npmのレジストリ以外への通信、公開・Push、正式発行口の開放。欠けたものがあれば起動0 |
+| 6 AP05候補検証の許可範囲（§2の別承認） | 対象は候補 `9ad7d6d` の配布物（P）だけ。許す操作は、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§21・[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§26の固定物の中での、SL01〜SL04の取得・build・pack・展開、P+・P0の実行、[候補の入場条件](BEST_PRACTICE_RELEASE_AP05_CANDIDATE_ADMISSION_DESIGN.md)§7の条件の中でのPΔの変異と実行、SL22の照合・保全・後片付け。禁止するのは、mainの変更、旧試験・fixture・期待値の変更、実PDIへの接続・token・設定やACLの変更、npmのレジストリ以外への通信（名前の解決の扱いは[G04](BEST_PRACTICE_RELEASE_AP05_G04_EXECUTION_CUSTODY_DESIGN.md)§28）、公開・Push、正式発行口の開放。欠けたものがあれば起動0 |
 | 7 旧試験 | 旧試験（H）は維持する。mainの旧試験・fixture・期待値は変えず、候補に対して動かさない。旧試験の切替の承認は求めない（§2の3つ目の別承認は、まだ申請しない） |
 | 8 AP04の結果差 | ED02・ED03・ED06の結果差の受容は、入場の条件にしない。公開の前の別の審査とする |
 | 9 承認者・担当・期日 | 承認者と担当はユーザー。日付は各承認の日付。期日は設けない |
