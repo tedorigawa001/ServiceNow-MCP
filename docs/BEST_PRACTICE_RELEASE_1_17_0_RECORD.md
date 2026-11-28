@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.2 / Date: 2026-11-28。
-Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しの書き直し、releaseの検証、版の番号、公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+Version: release-1-17-0-record-draft-0.3 / Date: 2026-11-28。
+Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGの直し、releaseのbranchの切り直し、検証、公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.3の決裁記録：記録時のHEADは`5c0c48a`。2026-11-28、`AU-BR-005` の直しの書き直しと、ユーザーがおすすめ案で承認したAP06を§4に記録し、Statusを改めた。§1〜§3は変えていない。
 
 draft-0.2の決裁記録：記録時のHEADは`493bece`。2026-11-28、ユーザーの指示（「1と2に進めましょう」）により、2回目の試し当ての結果を§3に記録し、Statusを改めた。§1・§2は変えていない。
 
@@ -55,3 +57,26 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 - 1回目に24ファイルで競合したのは、見込みのとおり、`AU-CL-007` を取り消したためだった。`CHANGELOG.md` のほかに競合は出なかった。
 - `release/1.17-trial` は、v1.16.2の上に新しい規則の6つのcommitを載せた形になった。`src` の差は規則の11ファイル（足したのは `src/review/onchange-flow.ts` の1つ）・約700行で、`bounded-read.ts`、`src/servicenow/review-*`、`abort-scope-evidence*` などの閉じたreviewの部品は入っていない。`package.json` は変わっていない。全体の差は46ファイル（規則のcommitに入っている文書・schema・README・試験を含む）。
 - `CHANGELOG.md` の `[Unreleased]` には、`AU-QRY-002`・`AU-CL-005`・`AU-CL-007` の3つの項がある。`AU-CL-002`・`AU-CL-008`・`AU-CL-003` の項は、mainでは規則のcommitとは別の文書のcommitで足されたので、持ってきていない。規則のcommitに入っているmainの文書（`docs/E2E_…_SYNTHETIC_2026-10-25.md` など）も、releaseのbranchに入った。どちらも、AP06の判定表で扱いを決める。
+
+## 4 AP06（2026-11-28承認）
+
+2026-11-28、§2の論点2のとおり `AU-BR-005` の直しを書き直し（`release/1.17-trial` の `9be8b14`。元は `9b7d92f` で、開発の中だけのBR-006の部分を除いた。作業側がユーザーの依頼でレビューし、指摘はなかった）、ユーザーがAP06の判定表をおすすめ案で承認した。判定表の材料は次のとおり。
+
+- 中身は、v1.16.2の上の7つのcommit（新しい規則6つと、`AU-BR-005` の直し）で、差は46ファイル（`src` は規則の11ファイル、ほかにschema 4つ、README、試験、文書（設計の文書7つと、合成のE2Eの記録6つ））。
+- CHANGELOGの `[Unreleased]` は、`### Fixed`（`AU-BR-005`）と `### Added`（`AU-QRY-002`・`AU-CL-005`・`AU-CL-007`）。`AU-CL-002`・`AU-CL-008`・`AU-CL-003` の項は、mainの別の文書のcommit（`9f0db39`・`ab9d5d3`・`164ecb8`）にある。
+- `package.json` の `files` は `bin/`・`dist/`・`instances.example.json` で、`dist/review/` の一部を除く。文書・schema・試験はpackに入らない。1.16.2のtarballは365ファイルで、足したsourceのファイルは `src/review/onchange-flow.ts` の1つだけ。
+- 1.16.1では、同じcheckoutで別のbranchをbuildしたため、`dist/` にmainのファイルが混ざって617ファイルで公開し、非推奨にした。releaseのbranchは別のworktreeで、`rm -rf dist` してからbuildし、`npm pack --dry-run` のファイル数を確かめてから公開する。push・publish・deprecateはユーザーが自分で行う（npmのpublishはブラウザでの認証が要る）。
+- `m1` の隔離したコンテナでは、安全な一時フォルダと `getfacl` がないため、trusted-configの試験が旧版でも223件失敗した。通常の並列で起きる既知のtimeoutは3件ある（2026-11-14の記録）。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 版の番号 | 案A。1.17.0（規則が増え、公開の結果のschemaが変わる） |
+| 2 | CHANGELOG | 1.17.0の項として、Added：6つの規則（`AU-CL-002`・`AU-CL-008`・`AU-CL-003` の項は、mainの文書のcommitからその文のまま持ってくる）、Fixed：`AU-BR-005`。並びはKeep a Changelogの順（Added → Fixed）、日付は公開の日 |
+| 3 | 一緒に入ったmainの文書 | 案A。残す（設計の文書7つと、合成のE2Eの記録6つ。持ってきた規則の説明と確かめの記録で、packには入らない） |
+| 4 | releaseのbranch | 中身が固まったら、`release/1.17-trial` のHEADから `release/1.17.0` を切り直し、CHANGELOGのcommitと、`package.json`・lockの版を上げるcommit（「chore: release 1.17.0」）を足す。worktreeは `../ServiceNow-MCP-release-1.17.0` を新しく作る |
+| 5 | 検証の環境 | 案A。releaseのworktreeで、手元のマシン（host）で動かす：`npm ci` → `rm -rf dist` → build → 型検査・lint → vitestの全体 → PK01・PK03 → `npm pack --dry-run`。`npm ci` の取得の許可は別に要る |
+| 6 | 合格の基準（動かす前に決める） | build・型検査・lintが通る。vitestの全体で、失敗が既知の3件のtimeoutの範囲を超えない（超えたら止めて報告する）。PK01・PK03が通る。`npm pack --dry-run` のファイル数が、365に新しい `onchange-flow` の分（`.js`・`.js.map`・`.d.ts`・`.d.ts.map` の4つ）を足した369である。ファイルの一覧が、1.16.2のtarballの一覧に、その4つを足したものと同じである |
+| 7 | 公開の手順 | 検証が合格したら、ユーザーがreleaseのworktreeから `npm publish`（ブラウザでの認証）を行い、tag `v1.17.0` を付けてpushする。作業側は手順の文を用意し、公開の後にnpmの上の版とファイル数を読むだけで確かめる |
+| 8 | AP04の条件 | ED02・ED03・ED06の結果差を書く条件は、AP02の撤去を含めて公開するときのもので、1.17.0には当てはまらない |
+
+この承認で、CHANGELOGのcommitの中身（レビューを受ける）、検証の実行の許可と `npm ci` の取得の許可、検証の結果、公開は決まらない。
