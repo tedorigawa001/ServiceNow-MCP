@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.3 / Date: 2026-11-28。
-Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGの直し、releaseのbranchの切り直し、検証、公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+Version: release-1-17-0-record-draft-0.4 / Date: 2026-11-28。
+Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検証と公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.4の決裁記録：記録時のHEADは`bba1300`。2026-11-28、releaseのbranchと版を上げたcommit、許可を受けずにレジストリへ問い合わせたこと、ユーザーがおすすめ案で承認した検証の許可を、§5に記録した（動かす前の記録）。§1〜§4は変えていない。
 
 draft-0.3の決裁記録：記録時のHEADは`5c0c48a`。2026-11-28、`AU-BR-005` の直しの書き直しと、ユーザーがおすすめ案で承認したAP06を§4に記録し、Statusを改めた。§1〜§3は変えていない。
 
@@ -80,3 +82,23 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 | 8 | AP04の条件 | ED02・ED03・ED06の結果差を書く条件は、AP02の撤去を含めて公開するときのもので、1.17.0には当てはまらない |
 
 この承認で、CHANGELOGのcommitの中身（レビューを受ける）、検証の実行の許可と `npm ci` の取得の許可、検証の結果、公開は決まらない。
+
+## 5 releaseのbranchと、検証の許可（2026-11-28）
+
+2026-11-28、§4の論点4のとおり、`release/1.17-trial` のHEAD（`8c8c8ac`。CHANGELOGに6つの規則と `AU-BR-005` をAdded → Fixedの順で載せたcommit）から、`release/1.17.0` とworktree `../ServiceNow-MCP-release-1.17.0` を作り、版を上げるcommit（`a4decda`、`package.json` と `package-lock.json` の2か所を1.17.0に）を足した。CHANGELOGは、公開の日が決まるまで `[Unreleased]` のままにする。`8c8c8ac` と `a4decda` は、作業側がユーザーの依頼でレビューし、どちらも指摘はなかった。
+
+検証の許可の票の材料を集めるとき、作業側は許可を受けずに `npm view`（scopeのない誤った名前で）を1回動かし、npmのレジストリに問い合わせた。404が返り、何も取得していないが、取得や外への通信は許可を受けてから行う定めに反した。
+
+同日、ユーザーが検証の許可の票をおすすめ案で承認した。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 取得の許可 | releaseのworktreeで `npm ci` を1回だけ。取得先は `registry.npmjs.org` だけ（lockのとおり）。約155 MB（展開後）の見込み |
+| 2 | 1.16.2の一覧の作り方 | 案B。公開済みの1.16.2のtarballの一覧を、`npm pack @tedorigawa001/servicenow-mcp@1.16.2 --dry-run --json` の1回で取得して読む |
+| 3 | 動かす順番と止める条件 | `npm ci` → `rm -rf dist` → `npm run build` → `npm run type-check` → `npm run lint`（errorが0なら通る。warningは数を記録する）→ `npx vitest run`（既定の設定と並列度）→ PK01 → PK03 → `npm pack --dry-run --json`。どれかが基準に合わなければ、そこで止めて報告する。動かした後で期待や基準を変えない |
+| 4 | 試験の失敗の扱い | 許される失敗は0件（既知の3件のtimeoutの試験は、mainにしかなく、このbranchにない）。1件でもあれば止めて報告し、作業側は原因を推し量って直さない |
+| 5 | 動かす場所と、ほかの作業 | releaseのworktreeだけで動かす。動かしている間は、mainのcheckoutでbuildせず、ほかの重い処理も動かさない |
+| 6 | 記録 | 各段の出力をHDDの `/Volumes/HD/ServiceNow-MCP-release/1.17.0/<実行日>-v1/` に残し、SHA256SUMSで封印する。結果は本書に書く |
+| 7 | 時間 | 決まった枠は設けない。どれかの段が15分を超えたら、止めて報告する |
+
+この許可で、検証の結果、CHANGELOGの日付、公開（ユーザーが行う）は決まらない。
