@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.8 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4・5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.9 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.9の決裁記録：記録時のHEADは`20bb335`。2026-11-28、ユーザーが族4の対応表の案をおすすめ案で承認したため、§7を加え、656件の一覧を付属の文書（族4の一覧）に分けて作り、Statusと§3の族4の状態を改めた。§1〜§6は変えていない。
 
 draft-0.8の決裁記録：記録時のHEADは`05c44b2`。2026-11-28、ユーザーが族3の対応表の案をおすすめ案で承認したため、§6（43件の一覧を含む）を加え、Statusと§3の族3の状態を改めた。§1〜§5は変えていない。
 
@@ -51,7 +53,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表を承認（§4）。実装は未着手 |
 | 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件は①-保留で、laneごとのAP01の審査が要る |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 対応表を承認（§6）。35件は①-保留で、RV06・RV08のAP01の審査が要る |
-| 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 未着手 |
+| 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 対応表を承認（§7）。655件は①-保留で、laneごとのAP01の審査が要る |
 | 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 未着手 |
 
 族1の旧IDの試験は、族2〜4のファイルの中にある。族1で決めた処遇は、族2〜4の表にそのまま写し、二重に決めない。
@@ -254,3 +256,29 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 43 | `source-status-probe-friend` | rejects a accessor observation from a caller-built fake without accepting | FR-02〜FR-06 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
 
 この承認で、35件の最終的な処遇（RV06・RV08のAP01の審査）、ED01の新しい試験の中身、族4・5、実装、AP02の撤去のmainへの取り込みは決まらない。
+
+## 7 族4：ND旧rootの族（2026-11-28承認）
+
+2026-11-28、ユーザーが族4の対応表の案をおすすめ案で承認した。`m1` の記録と[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)・[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§4を突き合わせた。族4は656件で、どれも旧版で合格している。1件ごとの一覧は[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)に分けた。
+
+| グループ | 件数 | `m1` | 台帳 | lane（§4） |
+|---|---|---|---|---|
+| `native-session-composition`（ED03のND-30を含む） | 30 | ファイルが読み込めない | ND-01〜30（部分対応23・未対応7） | ND-01はRV01／RV06（MP04）、ND-02〜29はRV06／08／12（MP05）、ND-30はRV13（MP06） |
+| `native-session-boundary` | 8 | 同上 | NDB-01〜08（部分対応6・未対応2） | RV06／08（MP07） |
+| `native-diagnostic-workflow` | 62 | 同上 | UN-01〜62（未対応34・部分対応28） | RV12（MP12） |
+| `native-construction-recovery`・`native-control-preparation`・`native-diagnostic-facts-workflow`・`native-status-diagnostic` | 84（10・11・8・55） | 同上 | 台帳の外 | 表になし |
+| `native-join-*` の7ファイル | 460 | 試験ごとの①（`ENOENT …native-diagnostic.ts`。試験が撤去したソースのファイルを読む） | 台帳の外 | 表になし |
+| `native-join-generation` | 11 | 候補で読み込めない（旧版で1件timeoutしたので②のファイルの単位） | 台帳の外 | 表になし |
+| `native-diagnostic-pure` | 1（50件のうち） | 試験ごとの① | 台帳の外 | 表になし |
+
+台帳の外の556件は、§4の割り振りの表にない。RV12の説明「旧ND単体のissuer・consumer・同reader cleanup・故障と診断」に当たる見込みだが、確かめていない。RV12は「D／純粋側の保証回復を先行」「単体保証まで一括放棄しない」と定める。ED03の非提供の範囲（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3）は「対象は、旧ND friendの取得から専用driverへの経路と、同じslotの再取得の同期拒否の保証に限る。通常lifecycle、共有診断・resource所有・無bridgeの注入、B-03／UN62は含めない」。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 655件（ND-30以外）の処遇 | 案A。①-保留。laneごと（RV06・RV08・RV12、ND-01はRV01も）のAP01の審査で、削除か移行かを決める。ND旧rootを配布物から外していたことは、保証低下を受け入れた根拠にならない。ND-30（ED03）は族1のとおり①-削除 |
+| 2 | 台帳の外の556件のlane | 案A。AP01の審査の前の下ごしらえとして、各ファイルが確かめているもの（issuer・join・status診断など）を読んで割り振りの案を作る。確かめずに決めない |
+| 3 | `native-join-*` が撤去したソースを読むこと | ①-移行にする場合でも、撤去したファイルを試験のために戻さない（AP02-S06の「新friend…で代替しない」と同じ考え方）。どう移すかは、AP01の審査で決める |
+| 4 | ファイルの扱い | どのファイルにも①-保留があるので、候補でも変えずに残す。ED03は印だけ付ける（ファイルは変えない） |
+| 5 | 一覧の置き場所 | 案A。656件の一覧は[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)に分け、本節にはグループの表と参照を置く |
+
+この承認で、655件の最終的な処遇（laneごとのAP01の審査）、台帳の外の556件のlane、族5（fixture、compiledの対照、B-03）、実装、AP02の撤去のmainへの取り込みは決まらない。
