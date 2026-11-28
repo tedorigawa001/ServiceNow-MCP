@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.5 / Date: 2026-11-28。
-Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検証と公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+Version: release-1-17-0-record-draft-0.6 / Date: 2026-11-28。
+Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検証は合格の基準をすべて満たし、照会は合格（§6）。CHANGELOGの日付と公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.6の決裁記録：記録時のHEADは`72f67dd`。2026-11-28、検証の結果と、ユーザーが照会を合格と判断したことを§6に記録し、Statusを改めた。§1〜§5は変えていない。
 
 draft-0.5の決裁記録：記録時のHEADは`a513991`。2026-11-28、PK01・PK03がこのbranchにないことと、ユーザーがおすすめ案で承認した置き換え（`package-worker.mjs`、offlineで動かす）を§5の末尾に記録した（動かす前の記録）。§5の表は変えていない。
 
@@ -106,3 +108,22 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 この許可で、検証の結果、CHANGELOGの日付、公開（ユーザーが行う）は決まらない。
 
 動かす前に、手順の「PK01 → PK03」の2つの試験（`tests/review/package-canonical-budget.mjs`・`package-http-classification.mjs`）が `release/1.17.0` にないことが分かった（mainで2026-10-31以降に足されたもので、v1.16.2の線にはない）。AP06の判定表を作るとき、作業側はこれを確かめずにmainの試験の名前を手順に入れていた。止めて報告し、同日、ユーザーがおすすめ案で承認した：「PK01 → PK03」を、この線の配布物の確かめ `node tests/review/package-worker.mjs`（`package.json` の `test:pack` と `prepublishOnly` が使う）に置き換え、合格の基準はexit 0とする。ほかの段と基準は上の表のとおり。`package-worker.mjs` は、tarballを作って一時フォルダに展開し、`npm ci --omit=dev --ignore-scripts --prefer-offline` で入れてからcompiledのsmokeを2つ動かす。承認した取得は `npm ci` の1回だけなので、この段は `npm_config_offline=true` を付けて動かし、外への通信が起きないようにする（cacheにないものがあれば失敗して止まる）。
+
+## 6 検証の結果と照会（2026-11-28）
+
+2026-11-28、§5の手順で、releaseのworktree（`a4decda`）を手元のマシンで検証した。止まらずに最後まで通り、全体は83.8秒。記録先は `/Volumes/HD/ServiceNow-MCP-release/1.17.0/20261128-v1/`（SHA256SUMSで20ファイル）。
+
+| 段 | 結果 |
+|---|---|
+| 入口 | HEADは `a4decda`、作業ツリーはclean |
+| 公開済みの1.16.2の一覧 | 版は1.16.2、365ファイル |
+| `npm ci` | exit 0（2.7秒）。取得の記録（`npm http fetch` の行）は0件で、依存はどれも手元のcacheから入ったと見られる |
+| build・型検査 | どちらもexit 0（3.0秒・2.9秒） |
+| lint | exit 0。error 0、warning 374（`32a24ae` のlintのwarningの数と同じ。v1.16.2とは比べていない） |
+| vitestの全体 | 3,792件がすべて合格。失敗0、skip・todo 0、読み込めないファイル0（61.7秒） |
+| `package-worker.mjs`（offline） | exit 0（6.4秒） |
+| `npm pack --dry-run` | 版は1.17.0、369ファイル。1.16.2の一覧に比べ、足されたのは `dist/review/onchange-flow.js`・`.js.map`・`.d.ts`・`.d.ts.map` の4つだけで、なくなったものは0 |
+
+終わった後も、HEADは `a4decda` のままで、追跡しているファイルの変更はなかった。§4の論点6の合格の基準（§5で置き換えた `package-worker.mjs` を含む）をすべて満たした。2026-11-28、ユーザーが照会を合格と判断した。
+
+この照会で、CHANGELOGの日付（公開の日）と、公開（ユーザーが行う）は決まらない。
