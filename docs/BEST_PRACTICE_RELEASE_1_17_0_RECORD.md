@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.1 / Date: 2026-11-28。
-Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを1回行い、進め方を承認した。2回目の試し当て、`AU-BR-005` の直しの書き直し、releaseの検証、版の番号、公開は、どれもまだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+Version: release-1-17-0-record-draft-0.2 / Date: 2026-11-28。
+Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しの書き直し、releaseの検証、版の番号、公開は、まだ行っていない。** mainは変えていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.2の決裁記録：記録時のHEADは`493bece`。2026-11-28、ユーザーの指示（「1と2に進めましょう」）により、2回目の試し当ての結果を§3に記録し、Statusを改めた。§1・§2は変えていない。
 
 draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザーが試し当ての結果を踏まえた進め方の判定表をおすすめ案で承認したため、本書を作り、試し当ての結果（§1）と承認した進め方（§2）を記録した。
 
@@ -39,3 +41,17 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 | 7 | 作業のbranch | `release/1.17-trial` は試し当てのためのものとして残し、2回目の試し当てもそこで続ける。本番のreleaseのbranchは、中身が固まってから切り直す |
 
 この承認で、2回目の試し当ての結果、2の書き直しの中身、releaseの検証、版の番号、公開は決まらない。
+
+## 3 2回目の試し当て（2026-11-28）
+
+§2の論点1のとおり、`release/1.17-trial` で、`39530ff`（`AU-CL-007`）・`6c6df56`（`AU-CL-005`）・`b58a47c`（`AU-QRY-002`）を順にcherry-pickした。試験は動かさず、pushも公開もしていない。
+
+| commit | 結果 |
+|---|---|
+| `39530ff`（`AU-CL-007`） | `CHANGELOG.md` の競合だけを解いて当たった（`e7927a2`）。`39530ff` がCHANGELOGに足すのは `AU-CL-007` の1行だけで、v1.16.2の項（1.16.2と1.16.1の記録）をそのまま残し、`[Unreleased]` に `### Added` とその1行を置いた |
+| `6c6df56`（`AU-CL-005`） | そのまま当たった（`d1321ed`） |
+| `b58a47c`（`AU-QRY-002`） | そのまま当たった（`92ac103`） |
+
+- 1回目に24ファイルで競合したのは、見込みのとおり、`AU-CL-007` を取り消したためだった。`CHANGELOG.md` のほかに競合は出なかった。
+- `release/1.17-trial` は、v1.16.2の上に新しい規則の6つのcommitを載せた形になった。`src` の差は規則の11ファイル（足したのは `src/review/onchange-flow.ts` の1つ）・約700行で、`bounded-read.ts`、`src/servicenow/review-*`、`abort-scope-evidence*` などの閉じたreviewの部品は入っていない。`package.json` は変わっていない。全体の差は46ファイル（規則のcommitに入っている文書・schema・README・試験を含む）。
+- `CHANGELOG.md` の `[Unreleased]` には、`AU-QRY-002`・`AU-CL-005`・`AU-CL-007` の3つの項がある。`AU-CL-002`・`AU-CL-008`・`AU-CL-003` の項は、mainでは規則のcommitとは別の文書のcommitで足されたので、持ってきていない。規則のcommitに入っているmainの文書（`docs/E2E_…_SYNTHETIC_2026-10-25.md` など）も、releaseのbranchに入った。どちらも、AP06の判定表で扱いを決める。
