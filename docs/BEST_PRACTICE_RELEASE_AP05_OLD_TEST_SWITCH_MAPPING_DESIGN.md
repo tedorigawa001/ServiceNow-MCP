@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.13 / Date: 2026-11-28。
+Version: release-ap05-old-test-switch-mapping-draft-0.14 / Date: 2026-11-28。
 Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。今は新しいリリースを出さず、先に通常経路の変更を棚卸しする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.14のレビュー修正：レビュー修正の基準HEADは`094623f`（修正時のHEADは`094623f`）。§9の「次のリリースの目的」で、`src/servicenow/review-*`・`review-kernel/` を20ファイルとしていたが、20には `bounded-read.ts` が入っていて、`review-*`・`review-kernel/` は19（足したもの18、変えたもの1）だったため直した（58＋19＋1＋1で79ファイル）。あわせて、760のcommitの数え方の基準（`32a24ae` まで。その後は文書の変更だけ）を書き添えた。承認した論点は変えていない。
 
 draft-0.13の決裁記録：記録時のHEADは`85dcee7`。2026-11-28、ユーザーが次のリリースの目的の判定表をおすすめ案で承認したため、§9に「次のリリースの目的」を加え、Statusに書き添えた。§9の論点1〜5は変えていない。
 
@@ -356,7 +358,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 2026-11-28、ユーザーが次のリリースの目的の判定表をおすすめ案で承認した。承認の前に、gitの記録を読むだけで次を確かめた。
 
 - 公開済みの最新はv1.16.2（`5b393b9`）。1.16.0（`0929c6f`）から枝分かれした線で、その後のcommitは4つだけ（依存の脆弱性の直し2つと、1.16.1・1.16.2のrelease）。1.16.1は、開発branchのファイルを誤って含んだため非推奨にした。
-- main（`32a24ae`、版は1.16.2のまま）には、1.16.0からのcommitが760あり、v1.16.2の線には入っていない（題名にreviewを含むものが668）。`src` の差は79ファイル（足したもの64、変えたもの15）・約1万1,600行で、`src/review/` が58ファイル、`src/servicenow/review-*`・`review-kernel/` が20ファイル、`src/servicenow/bounded-read.ts` が約700行、`src/tools/best-practice.ts` は説明の文の3行。`package.json` の差は `files` に `!dist/review/abort-scope-evidence*` を足しただけで、lockは同じ（依存の直しはmainにも入っている）。
+- main（`src` と `package.json` は `32a24ae` のまま、版は1.16.2のまま）には、`32a24ae` までに1.16.0からのcommitが760あり、v1.16.2の線には入っていない（題名にreviewを含むものが668。`32a24ae` の後は文書の変更だけ）。`src` の差は79ファイル（足したもの64、変えたもの15）・約1万1,600行で、`src/review/` が58ファイル、`src/servicenow/review-*`・`review-kernel/` が19ファイル（足したもの18、変えたもの1。`review-release-config.ts`）、`src/servicenow/bounded-read.ts` が約700行、`src/tools/best-practice.ts` は説明の文の3行。`package.json` の差は `files` に `!dist/review/abort-scope-evidence*` を足しただけで、lockは同じ（依存の直しはmainにも入っている）。
 - `files` は `dist/review/` の一部を除くが、`dist/servicenow/review-*`（fake I/Oの `review-composition-fake-io` を含む）は除いていないので、今のmainから公開すると、まだ公開していないreviewの部品がpackに入る。
 - 通常経路は切り替えておらず、正式発行口は閉じ、全体の受付は無効のまま。`bounded-read` の約700行のうち、どれが通常経路の直しかは、まだ仕分けていない。
 
