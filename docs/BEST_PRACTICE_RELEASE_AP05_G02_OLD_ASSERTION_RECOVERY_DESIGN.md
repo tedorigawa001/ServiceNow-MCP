@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.37 / Date: 2026-11-20。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.38 / Date: 2026-11-20。
 Status: **静的整理と充足の記録。G02は2026-11-27に充足とした（§5。入場と実行は別の承認）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は、2026-11-27に正式のAP05候補検証の系列 `f1` の最後で動かした（G03§26）。候補の指定は段階Aの`7ea1102`（今の候補は段階 `full` の `9ad7d6d`。G03§21）、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。 2026-11-27、7件の処遇を、正式のAP05候補検証の系列 `f1` で確定の条件を満たしたとして確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§9）。
+
+draft-0.38の決裁記録：記録時のHEADは`9935a3b`。2026-11-28、族5の対応表の承認を、§6の末尾に記録した。過去の記録は変えていない。
 
 draft-0.37の決裁記録：記録時のHEADは`20bb335`。2026-11-28、族4の対応表の承認を、§6の末尾に記録した。過去の記録は変えていない。
 
@@ -312,3 +314,5 @@ G02の充足は、AP05の候補検証の入場や実行の許可ではない。�
 2026-11-28、ユーザーが族3（SAのprobe、43件）の対応表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§6）。ED01は①-移行（置き換えた試験は新しいファイルに置く）、ED02とFR-01〜06は①-削除（ED02の非提供の範囲）、SA-01〜24・SAB-01〜11の35件は①-保留（RV06・RV08のAP01の審査を待つ）。`source-status-probe-friend` はファイルごと外し、ほかの2ファイルは変えずに残す。
 
 2026-11-28、ユーザーが族4（ND旧root、656件）の対応表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7、一覧は[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)）。ND-30（ED03）は①-削除、ほかの655件は①-保留（ED03の非提供は「共有診断…UN62は含めない」。laneごとのAP01の審査を待つ。台帳の外の556件はlaneの割り振りから下ごしらえする）。
+
+2026-11-28、ユーザーが族5（PK01・PK03とfixture 19）の対応表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8）。全部を①-保留とし、AP01のlaneの審査ではなく、B-03の別の承認（B-03準備 → 保証低下の審査 → EF-03C・D）で決める。どこからも呼ばれない12のcompiledの確かめは `m1` で測っていない。これで族1〜5の対応表が揃った。

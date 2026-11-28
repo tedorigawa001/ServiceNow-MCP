@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.9 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.10 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.10の決裁記録：記録時のHEADは`9935a3b`。2026-11-28、ユーザーが族5の対応表の案をおすすめ案で承認したため、§8を加え、Statusと§3の族5の状態を改めた。§1〜§7は変えていない。
 
 draft-0.9の決裁記録：記録時のHEADは`20bb335`。2026-11-28、ユーザーが族4の対応表の案をおすすめ案で承認したため、§7を加え、656件の一覧を付属の文書（族4の一覧）に分けて作り、Statusと§3の族4の状態を改めた。§1〜§6は変えていない。
 
@@ -54,7 +56,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件は①-保留で、laneごとのAP01の審査が要る |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 対応表を承認（§6）。35件は①-保留で、RV06・RV08のAP01の審査が要る |
 | 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 対応表を承認（§7）。655件は①-保留で、laneごとのAP01の審査が要る |
-| 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 未着手 |
+| 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 対応表を承認（§8）。全部を①-保留とし、B-03の別の承認で決める |
 
 族1の旧IDの試験は、族2〜4のファイルの中にある。族1で決めた処遇は、族2〜4の表にそのまま写し、二重に決めない。
 
@@ -282,3 +284,45 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 5 | 一覧の置き場所 | 案A。656件の一覧は[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)に分け、本節にはグループの表と参照を置く |
 
 この承認で、655件の最終的な処遇（laneごとのAP01の審査）、台帳の外の556件のlane、族5（fixture、compiledの対照、B-03）、実装、AP02の撤去のmainへの取り込みは決まらない。
+
+## 8 族5：PK01・PK03とfixture（2026-11-28承認）
+
+2026-11-28、ユーザーが族5の対応表の案をおすすめ案で承認した。候補 `9ad7d6d` の `tests` を読み、`m1` の記録と[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)と突き合わせた。
+
+- PK01（24行）は、packに `dist/servicenow/review-composition-fake-io.*` があることを確かめていて、候補ではfake I/Oのmoduleを撤去したので失敗する。使うfixtureは4つで、そのうち19に入るのは `compiled-private-composition-ack.mjs` だけ。
+- PK03（382行）は、候補では「run stop must directly revoke upper time after ordinary source hook removal」（`bounded-read` の構造を構文の木で確かめる箇所）で失敗する。compiledのfixtureを25個動かし、そのうち5つが19に入る。
+- fixture 19のうち、PK01・PK03から使われるのが6、族4の試験などから使われるmodelが1（`native-control-preparation-model.mjs`）、どの試験やスクリプトにも名前が出てこない単独のcompiledの確かめが12。12は `m1` では動いていない。12のうち10は撤去したND旧rootのdistを読み（ソースを読んだ限りで、動かしてはいない）、2つ（`-diagnostic-facts`・`-diagnostic-pure`）は撤去したファイルを読まない。
+- 台帳のBD05は「現行はfake I/O同梱・friend fixture実行を要求する。将来のB-03で本番不在検査とDのcompiled連続試験へ分け、必要runtime欠落で失敗する状態を成功に数えない」、§6の5は「compiled実行・配布物不在の保証はまだない。旧caseやfixtureを先に削除せず、別承認のB-03準備→保証低下レビュー→EF-03C／Dの順とする」とする。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 族5の全部の処遇 | 案A。全部を①-保留とし、AP01のlaneの審査ではなく、B-03の別の承認（B-03準備 → 保証低下の審査 → EF-03C・D）で決める。PK01のfake I/Oの1点だけを直しても、PK03の構文の確かめなどが残る（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5の文案にあるU3のfake I/Oの撤去は、PK01の直し方の材料にする） |
+| 2 | 動いていない12のcompiledの確かめ | 案A。「`m1` で測っていない」と記録し、B-03の中で、候補で動かして確かめる（動かすときは別の承認）。動かしていないものを①とは書かない |
+
+21の対象：
+
+| # | 種類 | 対象 | `m1`・使われ方 | 処遇 |
+|---|---|---|---|---|
+| 1 | PK01 | `tests/review/package-canonical-budget.mjs`（段） | ①（exit 1。`assert(files.has('dist/servicenow/'+name+suffix))`：packに `review-composition-fake-io.*` があることを確かめる） | ①-保留（B-03） |
+| 2 | PK03 | `tests/review/package-http-classification.mjs`（段） | ①（exit 1。「run stop must directly revoke upper time after ordinary source hook removal」） | ①-保留（B-03） |
+| 3 | fixture | `tests/review/fixtures/compiled-private-composition-ack.mjs` | 使う段（PK01）の結果に入る。撤去したものを使う：`synthetic_io` | ①-保留（使う段と同じ） |
+| 4 | fixture | `tests/review/fixtures/compiled-native-diagnostic-workflow.mjs` | 使う段（PK03）の結果に入る。撤去したものを使う：ND旧rootのdist | ①-保留（使う段と同じ） |
+| 5 | fixture | `tests/review/fixtures/compiled-native-session-composition.mjs` | 使う段（PK03）の結果に入る。撤去したものを使う：ND旧rootのdist、`takeNativeStatusCompositionProbe` | ①-保留（使う段と同じ） |
+| 6 | fixture | `tests/review/fixtures/compiled-native-status-diagnostic.mjs` | 使う段（PK03）の結果に入る。撤去したものを使う：ND旧rootのdist | ①-保留（使う段と同じ） |
+| 7 | fixture | `tests/review/fixtures/compiled-release-time-handoff.mjs` | 使う段（PK03）の結果に入る。撤去したものを使う：`synthetic_io` | ①-保留（使う段と同じ） |
+| 8 | fixture | `tests/review/fixtures/compiled-source-status-binding.mjs` | 使う段（PK03）の結果に入る。撤去したものを使う：SAのprobe、`takeStatusAcceptanceProbe` | ①-保留（使う段と同じ） |
+| 9 | fixture | `tests/review/fixtures/native-control-preparation-model.mjs` | 使う試験（族4の `native-control-preparation.test.ts`）の結果に入る。`takeNativeStatusCompositionProbe` の名前を含む | ①-保留（族4と同じ） |
+| 10 | fixture | `tests/review/fixtures/compiled-native-construction-recovery.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 11 | fixture | `tests/review/fixtures/compiled-native-control-preparation.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 12 | fixture | `tests/review/fixtures/compiled-native-join-execution-seed.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 13 | fixture | `tests/review/fixtures/compiled-native-join-execution-values.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 14 | fixture | `tests/review/fixtures/compiled-native-join-generation.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 15 | fixture | `tests/review/fixtures/compiled-native-join-handlers.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 16 | fixture | `tests/review/fixtures/compiled-native-join-live-state.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 17 | fixture | `tests/review/fixtures/compiled-native-join-precall.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 18 | fixture | `tests/review/fixtures/compiled-native-join-runtime-pin.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 19 | fixture | `tests/review/fixtures/compiled-native-join-scan-values.mjs` | 動いていない（どこからも呼ばれない単独のcompiledの確かめ）。撤去した `dist/review/abort-scope-evidence-native-diagnostic.js` を読む（ソースを読んだ限り） | ①-保留（B-03。測っていない） |
+| 20 | fixture | `tests/review/fixtures/compiled-native-diagnostic-facts.mjs` | 動いていない（同上）。撤去したファイルは読まない（見込みの一覧には、残したhelperの名前の部分一致で入った） | ①-保留（B-03。測っていない） |
+| 21 | fixture | `tests/review/fixtures/compiled-native-diagnostic-pure.mjs` | 動いていない（同上）。撤去したファイルは読まない（見込みの一覧には、残したhelperの名前の部分一致で入った） | ①-保留（B-03。測っていない） |
+
+この承認で、B-03の中身、族5の最終的な処遇、12のcompiledの確かめを動かすこと、実装、AP02の撤去のmainへの取り込みは決まらない。
