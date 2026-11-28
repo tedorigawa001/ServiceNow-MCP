@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.1 / Date: 2026-11-28。
+Version: release-ap05-old-test-switch-mapping-draft-0.2 / Date: 2026-11-28。
 Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。どの族の対応表もまだ作っておらず、1件ごとの処遇は決まっていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.2のレビュー修正：レビュー修正の基準HEADは`8d1a861`（修正時のHEADは`8d1a861`）。レビューの指摘1：`native-join-generation` は、旧版で1件がtimeoutしたため②のファイルの単位になり、旧版で合格した残りの11件（候補では読み込めない）が、①にもG02§6の229件にも入らず範囲から抜けていた。ユーザーの指示（2026-11-28、「指摘1・2を修正してコミット」）により、範囲に加え、族4に入れた。指摘2：「それらが使うfixture 19」は、撤去した名前を含むfixtureの数で、使われていることは確かめていなかった（19のうち12は、候補の `tests` のどのファイルにも名前が出てこない）ため、書き方を直し、使われ方は族5で確かめるとした。ほかの論点は変えていない。
 
 draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザーが旧試験の切替の進め方の判定表をおすすめ案で承認したため、本書を作り、承認した進め方を§1〜§3に記録した。
 
@@ -11,7 +13,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 
 | # | 論点 | 承認した案 |
 |---|---|---|
-| 1 | 切替の範囲 | 案A。旧試験の失敗の実測 `20261128-m1`（G02§6）の①の全部（試験545件、読み込めない10ファイルの227件、PK01・PK03）と、それらが使うfixture 19。[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)（228行）は、それが扱う行の対応付けに使う |
+| 1 | 切替の範囲 | 案A。旧試験の失敗の実測 `20261128-m1`（G02§6）の①の全部（試験545件、読み込めない10ファイルの227件、PK01・PK03）と、撤去した名前を含むfixture 19（静的な見込みの一覧。どの試験から使われているかは、族5で確かめる）。2026-11-28のレビューの後に、②のファイルの単位のうち旧版で合格した試験（`native-join-generation` の11件）を加えた。[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)（228行）は、それが扱う行の対応付けに使う |
 | 2 | 対応付けの単位 | 旧試験1件ごと（`m1` の鍵「ファイル + `fullName`」）。台帳のIDとED01〜07の旧IDがある行は、それも書く。読み込めないファイルは、旧版の `vitest.json` から1件ずつ書き出す |
 | 3 | 1件ごとの処遇の区分 | 次の3つのどれか1つを付ける（下の§2）。どれも、Hにはそのまま残す |
 | 4 | ①-移行の証拠 | 案A。置き換えた試験ごとに、候補で合格し、固定した変異を入れると意図どおりに失敗すること（独立の正と負の対照）。既存のPΔの行で代わりにできるものは、それを示す |
@@ -37,8 +39,8 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表は未作成 |
 | 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 未着手 |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 未着手 |
-| 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件） | ND・NDB（単体の試験の多くは台帳の外） | 未着手 |
-| 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、fixture 19 | BD05（B-03） | 未着手 |
+| 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 未着手 |
+| 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 未着手 |
 
 族1の旧IDの試験は、族2〜4のファイルの中にある。族1で決めた処遇は、族2〜4の表にそのまま写し、二重に決めない。
 
