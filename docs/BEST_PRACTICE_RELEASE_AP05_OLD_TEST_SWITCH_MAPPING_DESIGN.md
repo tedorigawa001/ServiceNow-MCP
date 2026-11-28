@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.7 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3〜5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.8 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4・5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.8の決裁記録：記録時のHEADは`05c44b2`。2026-11-28、ユーザーが族3の対応表の案をおすすめ案で承認したため、§6（43件の一覧を含む）を加え、Statusと§3の族3の状態を改めた。§1〜§5は変えていない。
 
 draft-0.7のレビュー修正：レビュー修正の基準HEADは`4c384ed`（修正時のHEADは`4c384ed`）。§5の一覧の30番（ACK-34、ED04）と31番（ACK-36、ED06）のlaneをRV07としていたが、保証回復・互換変更レビュー案§4のMP09ではACK-34〜36はRV13のため直した。laneの割り振りの出どころを「台帳§4」としていたが、割り振りの表（MP08〜MP18）は保証回復・互換変更レビュー案§4にあり、CRとTHも明示されていたため、その表のとおりに書き直した。台帳の状態の数は、IDの族ごとの全部の行の数で、①でない行（ACK-30〜33・ACK-35・CR04）を含み、「どれも未対応か部分対応」もSP25（維持）を考えると正しくなかったため、族2の84件に当たる84行の数（未対応47・部分対応37）に直した。処遇と、ほかの記録は変えていない。
 
@@ -48,7 +50,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 |---|---|---|---|---|
 | 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表を承認（§4）。実装は未着手 |
 | 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件は①-保留で、laneごとのAP01の審査が要る |
-| 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 未着手 |
+| 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 対応表を承認（§6）。35件は①-保留で、RV06・RV08のAP01の審査が要る |
 | 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 未着手 |
 | 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 未着手 |
 
@@ -187,3 +189,68 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 84 | `release-time-handoff-session` | stops synchronously at every post-O clock boundary, including the handoff, source-close and discard guards | TH06 | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
 
 この承認で、82件の最終的な処遇（laneごとのAP01の審査）、族3〜5、実装、AP02の撤去のmainへの取り込みは決まらない。
+
+## 6 族3：SAのprobeの族（2026-11-28承認）
+
+2026-11-28、ユーザーが族3の対応表の案をおすすめ案で承認した。`m1` の旧版の記録と[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)を、試験の名前で突き合わせた。
+
+- 族3の3ファイルは、候補では3つとも読み込めない（ファイルの単位の①）。旧版では43件がすべて合格していた。`source-status-binding`（26件、SA-01〜26）と `source-status-binding-boundary`（11件、SAB-01〜11）は `Cannot find module …abort-scope-evidence-source-status-probe.js`、`source-status-probe-friend`（6件）は `takeStatusAcceptanceProbe is not a function`。friendの6件は、台帳の行の表にはなく、台帳§2の本文に「原表FR-01〜06」として出てくる。
+- 台帳の状態は、SAが部分対応20・未対応6、SABが部分対応8・未対応3。
+- lane（[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§4）：MP01でSA-01〜24は「RV06／08、通常の会計・入力制約はRV04を維持」、MP02でSA-25〜26はRV13、MP03でSAB-01〜11はRV06／08。FRはこの表にない。
+- ED02の非提供の範囲（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3の票）は「対象は旧SA取得・登録・runnerと再取得拒否の保証に限り、旧試験は保持する」で、§7で保証低下と結果差を受け入れている。台帳§2は、FRについて「FR-01の初回take成功／2回目拒否は将来のexport・登録本体不在検査へ、FR-02〜06のcaller-built fake入力拒否はその入口の撤去／新開発schemaの負対照へ」とする。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | SA-01〜24・SAB-01〜11の35件 | 案A。①-保留。lane（RV06・RV08）ごとに、AP01の個別の審査で、削除か移行かを決める（族2と同じ道）。ED02で受け入れたのは「旧SA取得・登録・runnerと再取得拒否の保証」で、SAのlaneを通して確かめていた通常経路の保証（会計・入力の制約はRV04で維持とされている）まで、非提供として受け入れたわけではない |
+| 2 | FR-01〜06の6件 | ①-削除。FR-01は、ED02の非提供の範囲（旧SA取得と再取得拒否）そのもの。FR-02〜06は案A：根拠はED02の非提供の範囲の「runner」で、caller-built fakeを受ける入口が候補にない。台帳の「入口の撤去」の確かめは、候補のSL18（SAの取得口・登録・runnerがないこと）で済んでいる。新しい開発schemaの負の対照は、Dの側の話で、旧試験の切替には要らない |
+| 3 | ファイルの扱い | `source-status-probe-friend` は、6件とも①-削除なので、候補の試験からファイルごと外す。`source-status-binding` と `-boundary` は、保留の試験があるので、候補でも変えずに残す（読み込めないまま）。ED01の置き換えた試験は新しいファイルに置き、ED02は保留のファイルの中で印だけ付ける（ファイルは変えない） |
+
+43件の一覧（旧版の `vitest.json` の順。台帳のIDは名前で突き合わせた。friendの6件は、1件目がFR-01（one-shot friendの取得と2回目の拒否）で、残りの5件はFR-02〜06。同じ名前の型の行が複数あるものは、IDの組を書いた）：
+
+| # | ファイル | 名前（`fullName`） | 台帳のID | lane | `m1` の失敗（ファイルの単位） | 処遇 |
+|---|---|---|---|---|---|---|
+| 1 | `source-status-binding-boundary` | refuses a terminal from another closed constructor without changing its history | SAB-01 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 2 | `source-status-binding-boundary` | refuses copy consumption before returning any accepted summary | SAB-02 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 3 | `source-status-binding-boundary` | refuses duplicate consumption before returning any accepted summary | SAB-03 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 4 | `source-status-binding-boundary` | stops at cancel_pre and discards the unpublished result | SAB-04 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 5 | `source-status-binding-boundary` | stops at cancel_post and discards the unpublished result | SAB-05 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 6 | `source-status-binding-boundary` | cannot reuse the real source consumer after close or recover a permit from its draft | SAB-06 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 7 | `source-status-binding-boundary` | maps unexpected private-constructor failure to a fixed internal error and releases admission | SAB-07 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 8 | `source-status-binding-boundary` | does not trust a successful-looking ready hook without the registered ready generation | SAB-08 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 9 | `source-status-binding-boundary` | checks revocation after draft construction before publishing acceptance | SAB-09 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 10 | `source-status-binding-boundary` | does not publish a result cancelled between the private return and the outer close | SAB-10 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 11 | `source-status-binding-boundary` | checks the original attempt floor again after draft construction | SAB-11 | RV06／08 | `Cannot find module '/src/review/abort-scope-evidence-source-status-probe.js` | ①-保留 |
+| 12 | `source-status-binding` | binds the real source and session continuation before close, without a permit or fallback | SA-01 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 13 | `source-status-binding` | accepts 403/no_body as a closed-gate source fact, never EOF or release evidence | SA-02 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 14 | `source-status-binding` | accepts 404/no_body as a closed-gate source fact, never EOF or release evidence | SA-03 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 15 | `source-status-binding` | does not reenter legacy GET, public source reads or the release/permit decision | SA-04 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 16 | `source-status-binding` | refuses unconfirmed cleanup and closes without calling fallback | SA-05 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 17 | `source-status-binding` | rejects malformed/foreign parent data before status acceptance | SA-06〜SA-08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 18 | `source-status-binding` | rejects malformed/foreign parent data before status acceptance | SA-06〜SA-08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 19 | `source-status-binding` | rejects malformed/foreign parent data before status acceptance | SA-06〜SA-08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 20 | `source-status-binding` | rejects non-profile input before creating authority | SA-09〜SA-14 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 21 | `source-status-binding` | rejects non-profile input before creating authority | SA-09〜SA-14 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 22 | `source-status-binding` | rejects non-profile input before creating authority | SA-09〜SA-14 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 23 | `source-status-binding` | rejects non-profile input before creating authority | SA-09〜SA-14 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 24 | `source-status-binding` | rejects non-profile input before creating authority | SA-09〜SA-14 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 25 | `source-status-binding` | rejects non-profile input before creating authority | SA-09〜SA-14 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 26 | `source-status-binding` | does not relax the existing fixed-200 fake transcript guard | SA-15 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 27 | `source-status-binding` | copies parent bytes before awaiting and never trusts caller mutation | SA-16 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 28 | `source-status-binding` | stops cancellation during delayed fake observation and frees timers/admission | SA-17 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 29 | `source-status-binding` | refuses an already cancelled run before readiness or acceptance | SA-18 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 30 | `source-status-binding` | keeps the lowered responseBytes ceiling | SA-19 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 31 | `source-status-binding` | keeps the lowered totalBytes ceiling | SA-20 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 32 | `source-status-binding` | retains final-four reservation at request cap 4 | SA-21 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 33 | `source-status-binding` | retains final-four reservation at request cap 5 | SA-22 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 34 | `source-status-binding` | rejects the original attempt floor without making a new deadline | SA-23 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 35 | `source-status-binding` | enforces a lowered hard deadline and cancels pending fake I/O without extending it | SA-24 | RV06／08 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-保留 |
+| 36 | `source-status-binding` | cannot attach a private status consumer to an existing session with a guessed key | SA-25 | RV13 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-移行（族1、ED01。置き換えた試験は新しいファイルに置く） |
+| 37 | `source-status-binding` | keeps the probe out of the runtime class and hands the friend out only once | SA-26 | RV13 | `Cannot find module '../../src/review/abort-scope-evidence-source-status-pro` | ①-削除（族1、ED02） |
+| 38 | `source-status-probe-friend` | accepts a pinned fake through the one-shot friend and refuses a second take | FR-01 | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
+| 39 | `source-status-probe-friend` | rejects a missing method from a caller-built fake without accepting | FR-02〜FR-06 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
+| 40 | `source-status-probe-friend` | rejects a non-byte parent from a caller-built fake without accepting | FR-02〜FR-06 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
+| 41 | `source-status-probe-friend` | rejects a extra observation key from a caller-built fake without accepting | FR-02〜FR-06 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
+| 42 | `source-status-probe-friend` | rejects a non-candidate status from a caller-built fake without accepting | FR-02〜FR-06 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
+| 43 | `source-status-probe-friend` | rejects a accessor observation from a caller-built fake without accepting | FR-02〜FR-06 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | MPの表になし | `takeStatusAcceptanceProbe is not a function` | ①-削除（ED02の非提供の範囲） |
+
+この承認で、35件の最終的な処遇（RV06・RV08のAP01の審査）、ED01の新しい試験の中身、族4・5、実装、AP02の撤去のmainへの取り込みは決まらない。
