@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.8 / Date: 2026-11-28。
-Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検査結果と照会は合格。build前の `dist` の不在と `package-worker` のoffline設定の受渡しは、当時の実行履歴と保存ログを照合して確認した（§6）。CHANGELOGの日付は2026-11-28とし、releaseのcommitを足した（§7）。公開はまだ行っていない（ユーザーが行う）。** mainに製品変更は入れていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+Version: release-1-17-0-record-draft-0.9 / Date: 2026-11-28。
+Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検査結果と照会は合格。build前の `dist` の不在と `package-worker` のoffline設定の受渡しは、当時の実行履歴と保存ログを照合して確認した（§6）。CHANGELOGの日付は2026-11-28とし、releaseのcommitを足した（§7）。ユーザーがreleaseのworktreeから1.17.0を公開し、tag `v1.17.0` と `release/1.17.0` をpushした。レジストリへの照会で、版・shasum・ファイル数・`latest` が期待どおりであることを確かめた（§8）。** mainに製品変更は入れていない。mainのpushは、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.9の決裁記録：記録時のHEADは`2f6a436`。2026-11-28、ユーザーが行った公開とtag・branchのpush、ユーザーが許可したレジストリへの照会2回（1回目は404、2回目は期待どおり）を§8に記録し、Statusを改めた。§1〜§7は変えていない。
 
 draft-0.8の決裁記録：記録時のHEADは`b4947a4`。2026-11-28、公開の日（ユーザーの指示）、releaseのcommit、packの確かめ直し、CHANGELOGがpackに入るとした報告の誤りを§7に記録し、Statusを改めた。§1〜§6は変えていない。
 
@@ -150,3 +152,23 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 その後に `npm pack --dry-run` をもう一度動かし、版は1.17.0、369ファイルで、§6の検証のときの一覧と同じ（ファイルの名前も大きさも変わらない）ことを確かめた（shasumは `b49105d53ffe…`）。作業側は、公開の日を決める前に「CHANGELOGはpackに入るファイル」と報告していたが、誤りだった。packに入るのは `dist/`・`bin/` のほかは `LICENSE`・`README.md`・`instances.example.json`・`package.json` で、`CHANGELOG.md` は入らない。
 
 公開（`npm publish` とtag `v1.17.0` のpush）は、ユーザーがreleaseのworktreeから行う。
+
+## 8 公開と、レジストリへの照会（2026-11-28）
+
+公開はユーザーが行った。作業側は、ユーザーが入力したコマンドの出力をターミナルから読み、コマンドを示しただけである。
+
+| 順 | 何をしたか | 結果 |
+|---|---|---|
+| 1 | 1回目の `npm publish --access public`（releaseのworktreeから） | `prepublishOnly` は通ったが、認証のURLを開いたときに404となり、認証できなかった。期限切れとみられるが確かめていない。シェルが終わり、公開はされていない。 |
+| 2 | 別のターミナルでの `git tag`・push と `npm publish` | シェルのカレントディレクトリが参照できず（`process.cwd failed`）、何も行われなかった。 |
+| 3 | `cd` で場所を明示した `npm publish --access public` | `prepublishOnly` は、build、Vitestの136ファイル・3,792件すべて合格（20:26:17 JST開始）、`package-worker.mjs` の順に通った。tarballは版1.17.0、369ファイル、shasum `b49105d53ffe53ff7c14bc702932e520fdf35fe7`で、§6・§7と一致した。ユーザーが認証し、`+ @tedorigawa001/servicenow-mcp@1.17.0` が出た。 |
+| 4 | `git tag v1.17.0 && git push origin release/1.17.0 v1.17.0` | `release/1.17.0` と `v1.17.0` がoriginに新しく作られた。手元で、HEAD・`v1.17.0`・`origin/release/1.17.0` がどれも `32db2e1` を指し、worktreeに変更がないことを確かめた。 |
+
+レジストリへの照会は、ユーザーの許可を受けて2回行った（`npm view @tedorigawa001/servicenow-mcp@1.17.0 version dist.shasum dist.fileCount dist-tags.latest --json`、読み取りのみ）。
+
+| 照会 | 時刻（JST） | 結果 |
+|---|---|---|
+| 1回目 | 20:28頃 | E404（`No match found for version 1.17.0`）。期待と違ったため止めて報告した。公開時にnpmは処理に数分かかると表示していた。 |
+| 2回目 | 20:44:29（ユーザーの許可で15分待ってから） | 版 `1.17.0`、`dist.shasum` `b49105d53ffe53ff7c14bc702932e520fdf35fe7`、`dist.fileCount` 369、`dist-tags.latest` `1.17.0`。期待どおり。 |
+
+1回目の404の理由（反映の遅れか）は確かめていない。2回目の照会で分かるのは、レジストリの記録がこの4つの値であることまでで、公開されたtarballを取得して中身を照合してはいない。
