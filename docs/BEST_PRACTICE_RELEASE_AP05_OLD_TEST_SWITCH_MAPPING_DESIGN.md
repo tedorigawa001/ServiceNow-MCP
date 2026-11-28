@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.4 / Date: 2026-11-28。
+Version: release-ap05-old-test-switch-mapping-draft-0.5 / Date: 2026-11-28。
 Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2〜5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`98bb422`（修正時のHEADは`98bb422`）。§4のED04の「合格の9行」に「同じsessionの会計」を挙げていたが、個別承認票§6のED04の記入と見直しでは、同じsessionの会計の行9（拒否の前後）・行10（後続の計上）は部分的で、会計で合格なのは行11（健全な別run）と行12（終わり）だけだったため、合格の9行を行2〜7・11・12・14として書き直し、行9・10は認定に入らないことを書き添えた。承認した処遇（①-移行）は変えていない。
 
 draft-0.4の決裁記録：記録時のHEADは`d2d9c87`。2026-11-28、ユーザーが族1の対応表の案をおすすめ案で承認したため、§4を加え、Statusと§3の族1の状態を改めた。§1〜§3の承認の内容は変えていない。
 
@@ -59,7 +61,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | ED01／SA-25 | `source-status-binding` :: cannot attach a private status consumer to an existing session with a guessed key | ①（ファイルが読み込めない。旧版は合格） | 回復先行案。回復は候補では成り立たない。旧claimが `false` を返す保証（行16）は保証低下として受容（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8・§11） | ①-移行 | §11で別の保証として認定した合格の10行（入口での拒否、captureを呼ばない、`requests=0` など）を確かめる試験に置き換える。旧claimのassertionは外す（§8の保証低下） |
 | ED02／SA-26 | `source-status-binding` :: keeps the probe out of the runtime class and hands the friend out only once | ①（同上） | 非提供案。保証低下と結果差を受容（個別承認票§7・§10） | ①-削除 | 個別承認票§7・§10。取得口そのものを撤去したので、確かめる相手がない |
 | ED03／ND-30 | `native-session-composition` :: keeps the entry out of the runtime class and consumes the fresh-fake friend only once | ①（ファイルが読み込めない。旧版は合格） | 非提供案（個別承認票§7・§10） | ①-削除 | 同上 |
-| ED04／ACK-34 | `private-composition-ack` :: cannot retrieve a consumer or adopt an existing session with a guessed construction key | ①（`claimPrivateCompositionSource is not a function`） | 回復先行案。回復は成り立たない。旧claimが `false` の保証（行13）は保証低下として受容（個別承認票§8・§11） | ①-移行 | §11で認定した合格の9行（3つの `key`・第3引数の4種・4引数以上が入口で同期の `invalid_input`、同じsessionの会計など）を確かめる試験に置き換える。旧claimのassertionは外す |
+| ED04／ACK-34 | `private-composition-ack` :: cannot retrieve a consumer or adopt an existing session with a guessed construction key | ①（`claimPrivateCompositionSource is not a function`） | 回復先行案。回復は成り立たない。旧claimが `false` の保証（行13）は保証低下として受容（個別承認票§8・§11） | ①-移行 | §11で認定した合格の9行（3つの `key`・第3引数の4種・4引数以上が入口で同期の `invalid_input`、callback・getter・trapが0、C06、明示の `undefined`、健全な別runと終わり、K01。個別承認票§6の行2〜7・11・12・14）を確かめる試験に置き換える。同じsessionの会計（行9「拒否の前後」・行10「後続の計上」）は部分的で、認定に入らない。旧claimのassertionは外す |
 | ED05／ACK-35 | `private-composition-ack` :: does not trust a replaced static verifier or expose a private source consumer | ③（候補でも合格） | 回復先行案。回復は成り立たない。拒否の位置（ac）は保証低下として受容 | 変えない（切替の範囲の外） | 承認した範囲（§1の論点1）の外。合格は入口での拒否によるもので、回復ではない（個別承認票§11、[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)§6の4の「入口を削除しただけで元入力拒否の移行試験成功へ読み替えない」） |
 | ED06／ACK-36 | `private-composition-ack` :: requires the actual private source-to-owner binding instead of accepting a successful-looking hook | ①（`BoundedReadError: invalid_input`） | 非提供案（個別承認票§7・§10） | ①-削除 | 個別承認票§7・§10。`synthetic_io` を撤去したので、後段のPromise拒否は提供しない |
 | ED07／CR04 | `release-comparison-receipt-session` :: does not expose the source observation receiver through a guessed constructor key | ③（候補でも合格） | 回復先行案。回復は成り立たない。旧key照合の位置での拒否とNS05の旧handoffは保証低下として受容 | 変えない（範囲の外） | ED05と同じ |
