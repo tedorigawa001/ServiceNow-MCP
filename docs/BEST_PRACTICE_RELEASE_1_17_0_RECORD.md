@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.7 / Date: 2026-11-28。
-Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検査結果と照会は合格。build前の `dist` の不在と `package-worker` のoffline設定の受渡しは、当時の実行履歴と保存ログを照合して確認した（§6）。CHANGELOGの日付と公開は、まだ行っていない。** mainに製品変更は入れていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+Version: release-1-17-0-record-draft-0.8 / Date: 2026-11-28。
+Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検査結果と照会は合格。build前の `dist` の不在と `package-worker` のoffline設定の受渡しは、当時の実行履歴と保存ログを照合して確認した（§6）。CHANGELOGの日付は2026-11-28とし、releaseのcommitを足した（§7）。公開はまだ行っていない（ユーザーが行う）。** mainに製品変更は入れていない。pushと公開は、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.8の決裁記録：記録時のHEADは`b4947a4`。2026-11-28、公開の日（ユーザーの指示）、releaseのcommit、packの確かめ直し、CHANGELOGがpackに入るとした報告の誤りを§7に記録し、Statusを改めた。§1〜§6は変えていない。
 
 draft-0.7の追記記録：基準HEADは`b4947a4`。2026-11-28、既存記録のみを照合し、§6で検査結果と実行条件の証拠を分けた。§1〜§5と当時の照会判断は変えていない。再実行・公開・Pushは行っていない。
 
@@ -140,3 +142,11 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 | `package-worker.mjs` のoffline設定 | **`npm_config_offline=true` の受渡しを確認。** 実行スクリプト68行目がこの値を指定し、32行目で親の環境の同名キーを上書きしてNodeに渡す。`package-worker.mjs` は配布物を展開した後の `npm ci` にその環境を継承させる。当該子processのnpmログ（`2026-11-28T10_41_57_623Z-debug-0.log`、一時展開先での本番依存のインストール）には `http cache` が140行、`http fetch` が0行あり、exitは0だった。このログは結果の補助証拠で、offline設定の根拠は実行スクリプトと起動履歴。npm側の実効設定を直接出力した記録や、通信を独立に観測した記録は確認できていない。 |
 
 この照会で、CHANGELOGの日付（公開の日）と、公開（ユーザーが行う）は決まらない。
+
+## 7 公開の日と、releaseのcommit（2026-11-28）
+
+2026-11-28、ユーザーが公開の日を2026-11-28とした。`release/1.17.0` に、CHANGELOGの `[Unreleased]` の中身を `## [1.17.0] — 2026-11-28` に移し、短い説明の1行を付けたcommit（`32db2e1`、「chore: release 1.17.0」）を足した。`[Unreleased]` の見出しは、v1.16.2と同じく空で残した。
+
+その後に `npm pack --dry-run` をもう一度動かし、版は1.17.0、369ファイルで、§6の検証のときの一覧と同じ（ファイルの名前も大きさも変わらない）ことを確かめた（shasumは `b49105d53ffe…`）。作業側は、公開の日を決める前に「CHANGELOGはpackに入るファイル」と報告していたが、誤りだった。packに入るのは `dist/`・`bin/` のほかは `LICENSE`・`README.md`・`instances.example.json`・`package.json` で、`CHANGELOG.md` は入らない。
+
+公開（`npm publish` とtag `v1.17.0` のpush）は、ユーザーがreleaseのworktreeから行う。
