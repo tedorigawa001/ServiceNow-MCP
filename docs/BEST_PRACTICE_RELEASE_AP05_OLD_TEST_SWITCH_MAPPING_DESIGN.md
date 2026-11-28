@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.6 / Date: 2026-11-28。
+Version: release-ap05-old-test-switch-mapping-draft-0.7 / Date: 2026-11-28。
 Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3〜5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.7のレビュー修正：レビュー修正の基準HEADは`4c384ed`（修正時のHEADは`4c384ed`）。§5の一覧の30番（ACK-34、ED04）と31番（ACK-36、ED06）のlaneをRV07としていたが、保証回復・互換変更レビュー案§4のMP09ではACK-34〜36はRV13のため直した。laneの割り振りの出どころを「台帳§4」としていたが、割り振りの表（MP08〜MP18）は保証回復・互換変更レビュー案§4にあり、CRとTHも明示されていたため、その表のとおりに書き直した。台帳の状態の数は、IDの族ごとの全部の行の数で、①でない行（ACK-30〜33・ACK-35・CR04）を含み、「どれも未対応か部分対応」もSP25（維持）を考えると正しくなかったため、族2の84件に当たる84行の数（未対応47・部分対応37）に直した。処遇と、ほかの記録は変えていない。
 
 draft-0.6の決裁記録：記録時のHEADは`b4fb5b0`。2026-11-28、ユーザーが族2の対応表の案をおすすめ案で承認したため、§5（84件の一覧を含む）を加え、Statusと§3の族2の状態を改めた。§1〜§4は変えていない。
 
@@ -86,8 +88,8 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 
 - 族2の①は84件。`private-composition-ack` は37件のうち32件が失敗し、合格の5件はACK-30〜33とED05（ACK-35）。`private-composition-boundary` は2件とも失敗。`release-*` の4ファイルは52件のうち50件が失敗し、合格の2件はSP25とED07（CR04）。
 - 84件のうち83件の失敗は `BoundedReadError: invalid_input`、ED04（ACK-34）の1件は `claimPrivateCompositionSource is not a function`。どの試験も `synthetic_io`（fake I/O）でsessionを動かして予算・OAuth・releaseの判断などを確かめていて、候補では `synthetic_io` が入口で拒否される。確かめていた保証は通常経路にもあるが、試験の道具（fakeのlane）がなくなった。
-- 台帳の族2の行は、どれも「未対応」か「部分対応」（ACKは未対応14・部分対応23、ACKBは未対応2、SPは未対応21・部分対応3、OUは未対応8・部分対応8、CRは未対応1・部分対応4、THは未対応4・部分対応2。数は台帳の行の数）。部分対応も、Dの試験（`development-release-*` の3ファイル。DC・DA・NR）は関連するassertionだけで、台帳§6の5は「旧caseやfixtureを先に削除せず…旧期待値の緩和・skipで成功件数を維持しない」とする。
-- laneは、[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3でどれも限定公開での延期候補。台帳§4の割り振りでは、ACK・ACKBがRV07、SP01〜24がRV09、OUがRV10。CRとTHも、§3の説明でRV10とRV11に当たる。RV07には「既存の実class fake laneを廃止する互換変更とcoverage低下が未承認」とある。
+- 族2の84件に当たる台帳の84行は、未対応47・部分対応37（候補でも合格するACK-30〜33・ACK-35・CR04・SP25は入れない。SP25は「維持」）。部分対応も、Dの試験（`development-release-*` の3ファイル。DC・DA・NR）は関連するassertionだけで、台帳§6の5は「旧caseやfixtureを先に削除せず…旧期待値の緩和・skipで成功件数を維持しない」とする。
+- laneは、[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3でどれも限定公開での延期候補。同§4の割り振り（MP08〜MP18）では、ACK-01〜33・ACK-37・ACKBがRV07、ACK-34〜36がRV13、SP01〜24がRV09、OUとCR01〜03・CR05がRV10、CR04がRV13、THがRV11。RV07には「既存の実class fake laneを廃止する互換変更とcoverage低下が未承認」とある。
 
 | # | 論点 | 承認した案 |
 |---|---|---|
@@ -128,8 +130,8 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 27 | `private-composition-ack` | does not consume final-four capacity with C cap 4 | ACK-27 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
 | 28 | `private-composition-ack` | does not consume final-four capacity with C cap 5 | ACK-28 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
 | 29 | `private-composition-ack` | does not upgrade raw release decisions/permits encoded as response JSON | ACK-29 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 30 | `private-composition-ack` | cannot retrieve a consumer or adopt an existing session with a guessed construction key | ACK-34 | RV07 | `claimPrivateCompositionSource is not a function` | ①-移行（族1、ED04） |
-| 31 | `private-composition-ack` | requires the actual private source-to-owner binding instead of accepting a successful-looking hook | ACK-36 | RV07 | `BoundedReadError: invalid_input` | ①-削除（族1、ED06） |
+| 30 | `private-composition-ack` | cannot retrieve a consumer or adopt an existing session with a guessed construction key | ACK-34 | RV13 | `claimPrivateCompositionSource is not a function` | ①-移行（族1、ED04） |
+| 31 | `private-composition-ack` | requires the actual private source-to-owner binding instead of accepting a successful-looking hook | ACK-36 | RV13 | `BoundedReadError: invalid_input` | ①-削除（族1、ED06） |
 | 32 | `private-composition-ack` | rejects hard deadline equality after dispatch and clears delayed fake I/O | ACK-37 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
 | 33 | `private-composition-boundary` | keeps a non-stopping phase cutoff raised by the session guard after parent acceptance as phase_deadline_exceeded | ACKB-01 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
 | 34 | `private-composition-boundary` | refuses a non-200 release before the source can treat a missing body as an observation | ACKB-02 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
