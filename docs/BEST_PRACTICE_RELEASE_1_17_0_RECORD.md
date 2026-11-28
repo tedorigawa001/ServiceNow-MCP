@@ -1,7 +1,9 @@
 # リリース1.17.0（見込み）の記録
 
-Version: release-1-17-0-record-draft-0.11 / Date: 2026-11-28。
+Version: release-1-17-0-record-draft-0.12 / Date: 2026-11-28。
 Status: **記録のみ。v1.16.2の線からrelease用のbranchで出すことを2026-11-28に決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9）。試し当てを2回行い、新しい規則の6つのcommitはどれもv1.16.2の線に当たった（§3）。`AU-BR-005` の直しは書き直した（§4）。AP06（版は1.17.0、検証はhostで、合格の基準、公開はユーザーが行う）を承認した（§4）。CHANGELOGを直し、`release/1.17.0` を切って版を1.17.0に上げた（§5）。検証の許可を受けた（§5）。検査結果と照会は合格。build前の `dist` の不在と `package-worker` のoffline設定の受渡しは、当時の実行履歴と保存ログを照合して確認した（§6）。CHANGELOGの日付は2026-11-28とし、releaseのcommitを足した（§7）。ユーザーがreleaseのworktreeから1.17.0を公開し、tag `v1.17.0` と `release/1.17.0` をpushした。レジストリへの照会で、版・shasum・ファイル数・`latest` が期待どおりであることを確かめた（§8）。** mainに製品変更は入れていない。mainのpushは、指示があるまで行わない。npmのpublishは、別のworktreeからだけ行う。
+
+draft-0.12のレビュー修正：レビュー修正の基準HEADは`43523ab`（修正時のHEADは`43523ab`）。§8の表の2行目で、npmの2回の出力を「途中までで、npm自身のエラーの文言は確かめていない」としていたが、誤りだった。会話の記録には2回とも、npmの起動時の検査（`validate-engines.js`）が `Error: ENOENT: process.cwd failed …` を出して止まった出力が残っていた。作業側が `abce98a` のレビューで、抜き出しを途中で切って表示したものを出力が途中までと取り違えたためである。この文は `516e3f1` で足したもので、その場で直した。§1〜§7、Status、照会の記録、表の1行目・3行目・4行目は変えていない。
 
 draft-0.11のレビュー修正：レビュー修正の基準HEADは`516e3f1`（修正時のHEADは`516e3f1`）。直前のcommitで直した§8の表の2行目をその場で直した。カレントディレクトリについて「消えたフォルダ」としていたが、同じ場所のフォルダは今もあり、参照できなかった理由は確かめていないと改めた。npmの2回も公開されていないことの根拠（3の `npm publish` が通ったこと）を添えた。直前のcommitで足したdraft-0.10のレビュー修正の記録に、時刻を書き足したことを、その場で足した。§1〜§7、Status、照会の記録、表の1行目・3行目・4行目は変えていない。
 
@@ -164,7 +166,7 @@ draft-0.1の決裁記録：記録時のHEADは`39591ce`。2026-11-28、ユーザ
 | 順 | 何をしたか | 結果 |
 |---|---|---|
 | 1 | 1回目の `npm publish --access public`（releaseのworktreeから、20:16 JST頃） | `prepublishOnly` は通り、認証を待つ状態になった。20:21 JST頃にユーザーから「404になりました」と報告があった。何を開いて404になったかは確かめていない（作業側は認証のURLの期限切れとみたが、推測である）。その後このシェルは終わっていた。公開されていないことは直接確かめていない。3の `npm publish` が通ったこと（npmは同じ版の上書きを受け付けない）から、ここでは公開されなかったと分かる。 |
-| 2 | 別のターミナルでの `git tag v1.17.0 && git push origin release/1.17.0 v1.17.0`（20:18 JST頃）と、`npm publish --access public` の2回（20:19・20:24 JST頃） | シェルのカレントディレクトリが参照できず、どれも先へ進まなかった（同じ場所のフォルダは今もある。参照できなかった理由は確かめていない）。gitは `fatal: Unable to read current working directory: No such file or directory`。npmの2回は、どちらも `shell-init: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory` が続いた（残っている出力は途中までで、npm自身のエラーの文言は確かめていない）。tagが作られていないことは、4でtagが新しく作られたことから分かる。npmの2回で公開されていないことは、3の `npm publish` が通ったこと（npmは同じ版の上書きを受け付けない）から分かる。 |
+| 2 | 別のターミナルでの `git tag v1.17.0 && git push origin release/1.17.0 v1.17.0`（20:18 JST頃）と、`npm publish --access public` の2回（20:19・20:24 JST頃） | シェルのカレントディレクトリが参照できず、どれも先へ進まなかった（同じ場所のフォルダは今もある。参照できなかった理由は確かめていない）。gitは `fatal: Unable to read current working directory: No such file or directory`。npmの2回は、どちらも `shell-init: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory` が続いたあと、npmの起動時の検査（`validate-engines.js`）で `Error: ENOENT: process.cwd failed with error no such file or directory, …` を出して止まった（build・試験・publishには進んでいない）。tagが作られていないことは、4でtagが新しく作られたことから分かる。npmの2回で公開されていないことは、3の `npm publish` が通ったこと（npmは同じ版の上書きを受け付けない）から分かる。 |
 | 3 | `cd` で場所を明示した `npm publish --access public` | `prepublishOnly` は、build、Vitestの136ファイル・3,792件すべて合格（20:26:17 JST開始）、`package-worker.mjs` の順に通った。tarballは版1.17.0、369ファイル、shasum `b49105d53ffe53ff7c14bc702932e520fdf35fe7`で、§6・§7と一致した。`+ @tedorigawa001/servicenow-mcp@1.17.0` が出た（認証が済んだことは、この出力からの推論である。作業側は認証を見ていない）。 |
 | 4 | `git tag v1.17.0 && git push origin release/1.17.0 v1.17.0` | `release/1.17.0` と `v1.17.0` がoriginに新しく作られた。手元で、HEAD・`v1.17.0`・`origin/release/1.17.0` がどれも `32db2e1` を指し、worktreeに変更がないことを確かめた。 |
 
