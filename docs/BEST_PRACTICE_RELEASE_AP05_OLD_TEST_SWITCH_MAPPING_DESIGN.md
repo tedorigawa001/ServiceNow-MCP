@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.3 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。どの族の対応表もまだ作っておらず、1件ごとの処遇は決まっていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.4 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2〜5の対応表はまだ作っていない。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.4の決裁記録：記録時のHEADは`d2d9c87`。2026-11-28、ユーザーが族1の対応表の案をおすすめ案で承認したため、§4を加え、Statusと§3の族1の状態を改めた。§1〜§3の承認の内容は変えていない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`1da16e1`（修正時のHEADは`1da16e1`）。§2の「229件（16ファイル）は、本書の範囲の外」は、16ファイルの全体が範囲の外と読めたため（`native-join-generation` の11件と、timeoutの5ファイルのほかの試験は範囲に入っている）、範囲の外は229件の試験だけであることを書いた。ほかの記録は変えていない。
 
@@ -38,7 +40,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 
 | 順 | 族 | `m1` での中身 | 台帳 | 状態 |
 |---|---|---|---|---|
-| 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表は未作成 |
+| 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表を承認（§4）。実装は未着手 |
 | 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 未着手 |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 未着手 |
 | 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 未着手 |
@@ -47,3 +49,29 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 族1の旧IDの試験は、族2〜4のファイルの中にある。族1で決めた処遇は、族2〜4の表にそのまま写し、二重に決めない。
 
 この進め方の承認で、各族の中身（1件ごとの処遇）、G02§6の測れていない229件、AP02の撤去のmainへの取り込み、AP06、AP01の個別の承認（①-削除で要る場合）は決まらない。
+
+## 4 族1：ED01〜07の旧ID（2026-11-28承認）
+
+2026-11-28、ユーザーが族1の対応表の案をおすすめ案で承認した。`m1` の記録（記録先の `old/vitest.json`・`cand/vitest.json`・`compare/classification.json`）から、7つの旧試験の結果を読んだ。7件のうち、ED05（ACK-35）とED07（CR04）は候補でもそのまま合格していた（③）。旧creationの入力が、入口の同期の `invalid_input` で拒否され、callbackも呼ばれないためである。ほかの5件が `m1` の①に入る。
+
+| 旧ID | 旧試験（ファイル :: 名前） | `m1` | 決まっている処遇 | 承認した処遇 | 根拠 |
+|---|---|---|---|---|---|
+| ED01／SA-25 | `source-status-binding` :: cannot attach a private status consumer to an existing session with a guessed key | ①（ファイルが読み込めない。旧版は合格） | 回復先行案。回復は候補では成り立たない。旧claimが `false` を返す保証（行16）は保証低下として受容（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§8・§11） | ①-移行 | §11で別の保証として認定した合格の10行（入口での拒否、captureを呼ばない、`requests=0` など）を確かめる試験に置き換える。旧claimのassertionは外す（§8の保証低下） |
+| ED02／SA-26 | `source-status-binding` :: keeps the probe out of the runtime class and hands the friend out only once | ①（同上） | 非提供案。保証低下と結果差を受容（個別承認票§7・§10） | ①-削除 | 個別承認票§7・§10。取得口そのものを撤去したので、確かめる相手がない |
+| ED03／ND-30 | `native-session-composition` :: keeps the entry out of the runtime class and consumes the fresh-fake friend only once | ①（ファイルが読み込めない。旧版は合格） | 非提供案（個別承認票§7・§10） | ①-削除 | 同上 |
+| ED04／ACK-34 | `private-composition-ack` :: cannot retrieve a consumer or adopt an existing session with a guessed construction key | ①（`claimPrivateCompositionSource is not a function`） | 回復先行案。回復は成り立たない。旧claimが `false` の保証（行13）は保証低下として受容（個別承認票§8・§11） | ①-移行 | §11で認定した合格の9行（3つの `key`・第3引数の4種・4引数以上が入口で同期の `invalid_input`、同じsessionの会計など）を確かめる試験に置き換える。旧claimのassertionは外す |
+| ED05／ACK-35 | `private-composition-ack` :: does not trust a replaced static verifier or expose a private source consumer | ③（候補でも合格） | 回復先行案。回復は成り立たない。拒否の位置（ac）は保証低下として受容 | 変えない（切替の範囲の外） | 承認した範囲（§1の論点1）の外。合格は入口での拒否によるもので、回復ではない（個別承認票§11、[私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)§6の4の「入口を削除しただけで元入力拒否の移行試験成功へ読み替えない」） |
+| ED06／ACK-36 | `private-composition-ack` :: requires the actual private source-to-owner binding instead of accepting a successful-looking hook | ①（`BoundedReadError: invalid_input`） | 非提供案（個別承認票§7・§10） | ①-削除 | 個別承認票§7・§10。`synthetic_io` を撤去したので、後段のPromise拒否は提供しない |
+| ED07／CR04 | `release-comparison-receipt-session` :: does not expose the source observation receiver through a guessed constructor key | ③（候補でも合格） | 回復先行案。回復は成り立たない。旧key照合の位置での拒否とNS05の旧handoffは保証低下として受容 | 変えない（範囲の外） | ED05と同じ |
+
+どの旧IDも、H（`32a24ae` の経路）の旧試験はそのまま残る。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 候補でも合格するED05・ED07 | 案A。切替の範囲の外として変えない。合格は入口での拒否によるもので、回復ではないと記録する |
+| 2 | ED01・ED04 | 案A。①-移行。§11で認定した合格の行を確かめる試験に置き換え、旧claimのassertionだけを外す。正と負の対照は実装の段で示す |
+| 3 | ED02・ED03・ED06 | ①-削除。根拠は個別承認票§7（非提供と保証低下）と§10（結果差） |
+| 4 | ファイルが読み込めないこと | ED01〜03のファイル（`source-status-binding`・`native-session-composition`）のファイルとしての直しは、族3（SA）と族4（ND）で扱う。族1では、この3件の処遇だけを決める |
+| 5 | ①-移行の証拠の出し方 | 実装の段で、置き換えた試験ごとに、候補で合格することと、固定した変異（入口の拒否を外すなど）で失敗することを示す。変異の入れ方は、実装の段の票で決める |
+
+この承認で、置き換える試験の中身と変異の入れ方、族2〜5、実装と測定の実行、AP02の撤去のmainへの取り込みは決まらない。
