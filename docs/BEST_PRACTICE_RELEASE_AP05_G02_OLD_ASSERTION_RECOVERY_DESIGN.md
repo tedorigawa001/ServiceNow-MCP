@@ -1,7 +1,9 @@
 # AP05 G02：ED01〜07の旧assertion・未代替保証・回復条件
 
-Version: release-ap05-g02-old-assertion-recovery-draft-0.27 / Date: 2026-11-20。
+Version: release-ap05-g02-old-assertion-recovery-draft-0.28 / Date: 2026-11-20。
 Status: **静的整理と充足の記録。G02は2026-11-27に充足とした（§5。入場と実行は別の承認）。段階AではSL01〜SL04を事前固定として実行済み（2026-11-21、ユーザーの指示。G01・G02は未充足のまま）。P+とP0（15本）とPΔの37行を2026-11-22に事前実行として動かし、P+とP0はすべて合格、PΔはすべてで意図した失敗を検出した（SL12を直した検査器`35356d7`での系列p4・pd3・pd4。G03§9）。SL22は、2026-11-27に正式のAP05候補検証の系列 `f1` の最後で動かした（G03§26）。候補の指定は段階Aの`7ea1102`（今の候補は段階 `full` の `9ad7d6d`。G03§21）、tarballのSHA-256は固定済み（G03§6）。G03・G04の段階Aの値は承認済み。** 読取り基準 `ef6be90` は文書・旧test照合用で、製品候補ではない。 2026-11-27、7件の処遇を、正式のAP05候補検証の系列 `f1` で確定の条件を満たしたとして確定した（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§9）。
+
+draft-0.28の決裁記録：記録時のHEADは`7299903`。2026-11-28、系列 `20261128-m1` を動かし、ユーザーが照会を合格と判断したため、§6の末尾に結果と照会を記録した。過去の記録は変えていない。
 
 draft-0.27の決裁記録：記録時のHEADは`f57e860`。2026-11-28、入口の確かめで止めたこと、イメージの確かめ方の承認とスクリプトの直し、`orchestrate-m.py` の固定のやり直しと、変えたスクリプトで動かす許可を、§6の末尾に記録した（動かす前の記録）。上の固定の表と実行の許可は、その時点の記録として変えていない。
 
@@ -230,3 +232,35 @@ G02の充足は、AP05の候補検証の入場や実行の許可ではない。�
 | 5 | 入口の確かめ | 動かす直前に、HDD、コンテナの起動、イメージ（新しい確かめ方と同じコマンド）を測り直し、報告して、満たしていれば続けて動かす |
 
 この許可で、旧試験の切替、AP02の撤去のmainへの取り込み、AP06・公開、外部利用（Unknown）は決まらない。
+
+### `m1` の結果と照会（2026-11-28）
+
+2026-11-28、入口の確かめ（HDDの読み込み毎秒32.87 MB、コンテナの起動2.6秒と0.2秒、イメージはID・arm64/linux・`RepoDigests`・参照の解決が一致）の後、変えたスクリプト（`1860e680…`）で系列 `20261128-m1` を動かした。止まらずに終わり、全体は205.7秒（枠3300秒）。記録先は `/Volumes/HD/ServiceNow-MCP-old-route/measure-9ad7d6d/20261128-m1/`（SHA256SUMSで45ファイル）。
+
+- 準備：`npm ci` の取得は376件で、取得先はすべて `registry.npmjs.org`。`package.json` とlockは変わらなかった。
+- 旧版 `32a24ae`：buildはexit 0（3.5秒）、vitestはexit 1（84.3秒。367ファイル・19,331件のうち失敗229件）、PK01はexit 0、PK03はexit 0（36.4秒）。Hの7ファイルは、r2と同じ145件がすべて合格した（止める条件に当たらない）。
+- 候補 `9ad7d6d`：buildはexit 0（3.4秒）、vitestはexit 1（61.9秒。369ファイル・19,095件のうち失敗773件）、PK01はexit 1、PK03はexit 1。
+- どの段にも、timeout、出力の切り捨て、残るプロセスはなかった。OOMKilledはなく、後片付けで残ったコンテナは0。環境の限界の印（`EAGAIN` など）はどこにも出なかった。
+
+分類（`compare/classification.json`）：
+
+| 分類 | 件数 |
+|---|---|
+| ① 候補での失敗（試験ごと） | 545件・14ファイル |
+| ① 候補での失敗（ファイルの単位） | 10ファイル（旧版では計227件が合格） |
+| ① 候補での失敗（段） | PK01、PK03 |
+| ② 両方で失敗（試験ごと） | 228件・15ファイル |
+| ② 両方で失敗（ファイルの単位） | 1ファイル（`native-join-generation`。旧版で1件がtimeout、候補では読み込めない） |
+| ③ 両方で合格 | 18,319件 |
+| ④ 候補でだけ合格 | 0件 |
+| 分類しない | 候補にしかないED06の試験2ファイル（3件）。ほかの状態や、旧版にしかない試験はない |
+
+①の中身（最初の失敗のメッセージ）：ND旧rootを読む試験は、ファイルの単位の8ファイルと `native-diagnostic-pure` の1件が `Cannot find module …abort-scope-evidence-native-diagnostic.js`、`native-join-*` の7ファイル（460件）が `ENOENT …abort-scope-evidence-native-diagnostic.ts`。SAのprobeを読む試験（`source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`、ファイルの単位）は、`Cannot find module …source-status-probe.js` か `takeStatusAcceptanceProbe is not a function`。`synthetic_io` や旧creationを使う試験（`private-composition-ack` 32件、`private-composition-boundary` 2件、`release-*` の4ファイル50件）は、`BoundedReadError: invalid_input`（`private-composition-ack` の1件は `claimPrivateCompositionSource is not a function`）。PK01は `assert(files.has('dist/servicenow/'+name+suffix))`、PK03は「run stop must directly revoke upper time after ordinary source hook removal」で失敗した。①のファイルは26ファイルとも静的な見込みの中にあり、見込みにあって①でなかったのは `native-diagnostic-facts`（③）と `native-join-generation`（②）。
+
+限界：旧版の失敗229件は、223件が「No trusted temp root for trusted-config tests」（試験が安全な一時フォルダを求めるのに、測るためのコンテナの `/work` と `/tmp` がmode 1777のtmpfsだった。`r2-*` の9ファイル、`instance-review-settings`、`trusted-config-file`）、6件が「Test timed out in 5000ms」（`native-join-*` の6ファイルに1件ずつ）。この15ファイルが候補で壊れるかどうかは、この系列では測れていない。6件のtimeoutが、通常の並列で起きる既知のtimeoutと同じ種類かどうかは確かめていない。
+
+照会：2026-11-28、ユーザーが照会の票をおすすめ案で承認し、作業側が読むだけで6つを確かめた。(1) SHA256SUMSの45ファイルがすべて一致し、一覧にないファイルもない。(2) 記録先の `orchestrate.py`・`count-m.mjs`・`outlook.json` が固定したSHA-256と一致する。(3) `record.json`・timeline・6つのコンテナの状態で、止まっていないこと、イメージの確かめ、取得先と件数、Hの確かめ、段ごとのexitと時間、OOMKilledなし、後片付けを確かめた。(4) 数えを同じ網なしのコンテナでもう一度動かし、`classification.json` とbyteまで同じだった（SHA-256 `ff3fa4e41f93…`）。(5) ファイルの単位の11件、PK01・PK03、①の各ファイルの最初の失敗のメッセージを読んだ。(6) 旧版の失敗229件が、上の2種類（223件と6件）だけだった。ユーザーが、承認した基準（承認した手順のとおりに動き、記録が封印のとおりで、数えが再現すること。分類の件数は基準にしない）により、照会を合格と判断した。②の15ファイルは限界として記録する。
+
+動かしている間にしたこと：ユーザーに進み具合を聞かれ、timelineと動いているコンテナの一覧を、読むだけで1回確かめた。ほかのコンテナや重い処理は動かしていない。作業用のフォルダ（ソースの書き出しと依存）は、scratchpadの `measure-work-m1` に残している（消すときは別に確認を受ける）。
+
+この照会で、`m2` の要否、旧試験の切替（どれを移し、どれを残すか）、AP02の撤去のmainへの取り込み、AP06・公開、外部利用（Unknown）は決まらない。
