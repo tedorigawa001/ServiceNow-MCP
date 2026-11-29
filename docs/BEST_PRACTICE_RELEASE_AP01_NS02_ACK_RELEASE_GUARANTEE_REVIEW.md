@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.2 / Date: 2026-11-18。
-Status: **MDによる承認前整理。限定リリースの公開方針だけ採用済みで、NS02の保証低下は未承認。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。新しい試験成功・移行同等性判定は追加しない。2026-11-29、RV07の票の進め方を承認した（§9）。票はまだ作っていない。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.3 / Date: 2026-11-18。
+Status: **MDによる承認前整理。限定リリースの公開方針だけ採用済みで、NS02の保証低下は未承認。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。新しい試験成功・移行同等性判定は追加しない。2026-11-29、RV07の票の進め方を承認した（§9）。同じ日、票の判定を承認した（§10）。1件ごとの一覧はまだ作っていない。
+
+draft-0.3の決裁記録：記録時のHEADは`b76ff65`。2026-11-29、ユーザーがRV07の票の判定表をおすすめ案で承認したことにより、§10を足し、Statusを改めた。Statusの「票はまだ作っていない。」は直前のcommitで足した文で、今の状態に合わせてその場で直した。§1〜§9と、旧試験切替の対応表は変えていない。
 
 draft-0.2の決裁記録：記録時のHEADは`cfc2199`。2026-11-29、ユーザーがRV07の票の判定表をおすすめ案で承認したことにより、§9を足し、Statusに1文を足した。§1〜§8と、旧試験切替の対応表は変えていない。
 
@@ -144,3 +146,31 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 | 5 | 受け入れるときに一緒に決めること | 案A。将来の回復条件は本書の表と§6を引き、書き換えない。release notesに書く制限の文の案を票に付ける。「非提供だから安全」「移行が終わった」とは書かない |
 
 この承認で、32件の1件ごとの処遇、①-移行にした試験の中身と変異の入れ方、RV09から先のlane、AP02の取り込みの時期は決まらない。
+
+## 10 RV07の票の判定（2026-11-29承認）
+
+2026-11-29、ユーザーがRV07の票の判定表をおすすめ案で承認した。§9の論点1のとおり、承認の前に、通常経路の既存の試験と32件を読むだけで照らし合わせた（試験は流していない）。通常経路とは、fake I/O（`synthetic_io`）を使わず、`fetch` を差し込んだ `BoundedReadSession`・`BoundedUpdateSetSource` で動かす試験をいう。通常経路では、不許可のreleaseはrejectにならず、unknownかmismatchedになってPermitが出ないので、旧caseのrejectと後続のfresh runの後片付けはfake lane側の見え方とし、Permitを出さないことなどの核だけを比べた。
+
+| 区分 | 件数 | 対象 |
+|---|---|---|
+| 通常経路に同じ保証の試験がある（同等） | 8 | ACK-06・08・09・11・12・13・16・21 |
+| 通常経路に一部だけある | 16 | ACK-01・03・04・10・14・15・17・19・23〜28・37、ACKB-01 |
+| 通常経路の試験がない | 5 | ACK-05・07・18・20・29 |
+| fake laneだけの保証で、通常経路では意味を持たない | 3 | ACK-02・22、ACKB-02 |
+
+- 同等の主な根拠：ACK-06は[run-owner lifecycle試験](../tests/review/run-owner-lifecycle.test.ts)の46〜53行、ACK-08・09・11・12・13は[release gate試験](../tests/review/release-gate.test.ts)の32〜38行、ACK-16は[通常fallback試験](../tests/review/operator-release-fallback.test.ts)の97行から、ACK-21は[canonical session移行試験](../tests/review/canonical-session-migration.test.ts)の134〜140行。どれも静的な判断で、候補での合格は確かめていない。
+- ACK-10は、release gate試験の入力が「`''` と `null` の2行」で、`null` だけの1行ではないため一部とした。
+- ACK-05・07のOAuthの検査は[session](../src/servicenow/bounded-read.ts)の814〜816行にあるが、通常経路でこの入力を確かめる試験は見つからなかった。
+- native probe、abort-scope-evidenceのfixture、parent-stability-modelの試験は、fakeやfixtureの道具で動くので通常経路に数えなかった。D側（`development-*`）の試験は読んでいない。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | fake laneだけの3件 | 案A。①-削除とし、根拠は通常経路では意味を持たない保証であることとする |
+| 2 | 同等の8件 | 案A。①-削除とし、根拠に通常経路の試験の場所を書く |
+| 3 | 通常経路の試験がない5件 | 案A。①-移行とし、通常経路の試験を新しく書く |
+| 4 | 一部の16件 | 案A。1件ごとに足りない部分を通常経路の保証とfake laneだけの保証に分け、通常経路の保証の部分は①-移行、fake laneだけの部分は①-削除とする。仕分けは票の一覧で行う |
+| 5 | 失敗の後に新しいrunが入れること（ACK-23〜28） | 案A。通常経路の保証として扱い、①-移行の対象に入れる |
+| 6 | 同等が静的な判断であること | 案A。票に条件として書き、実装の段で通常経路の試験が候補で合格することを確かめてから①-削除とする |
+| 7 | 通常経路から外した試験 | 案A。通常経路のcoverageに数えず、参考として一覧に書くだけとする |
+
+①-移行で新しく書く試験は通常経路の試験で、`private-composition-ack` の中には置かない。置き場所は実装の段で決める。この承認で、一部の16件の1件ごとの仕分け、新しい試験の中身と変異の入れ方、release notesに書く制限の文、RV09から先のlaneは決まらない。
