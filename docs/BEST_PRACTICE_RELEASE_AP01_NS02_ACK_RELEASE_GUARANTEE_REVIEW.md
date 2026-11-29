@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.6 / Date: 2026-11-18。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.7 / Date: 2026-11-18。
 Status: **承認前整理として始めた文書。2026-11-29、RV07の票の進め方・判定・1件ごとの一覧を承認した（§9〜§11）。32件のうち①-削除が15件（うち同等の8件は、実装の段で通常経路の試験が候補で合格することを確かめてから）、①-移行が17件。release notesの制限の文と、新しい試験の中身は決まっていない。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.7のレビュー修正：レビュー修正の基準HEADは`61f3796`（修正時のHEADは`61f3796`）。直前のcommitで足した§11の一覧をその場で直した。「Dの関連する試験（台帳のとおり）」の欄には、SV-03・SV-08・DS-01・DS-21・NR17などDの試験ではない参照も入っていたため、台帳の欄に合わせて「台帳の移行先の候補（台帳のとおり）」とした。§11の論点4の承認した案の文は変えていない。ACK-24の根拠に挙げた試験の名前に「fake release read」とあり、fake laneの試験と読み違えうるため、`fetch` のmockのことで通常経路の試験であることを書き添えた。§1〜§10と、旧試験切替の対応表は変えていない。
 
 draft-0.6の決裁記録：記録時のHEADは`a1511c6`。2026-11-29、ユーザーがRV07の票の一覧の判定表をおすすめ案で承認したことにより、§11を足し、Statusを改めた。Statusの「1件ごとの一覧はまだ作っていない。」は`84b6e12`で足した文で、太字の部分は`173193b`で改めた文である。どちらも直前のcommitで足した文ではない。§1〜§10と、旧試験切替の対応表は変えていない。
 
@@ -195,7 +197,7 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 
 一覧の「通常経路の試験」の欄は、§10の照らし合わせ（読むだけで、試験は流していない）による。ファイルはどれも `tests/review/` の下にある。「①-削除（条件付き）」は、§10の論点6のとおり、実装の段で通常経路の試験が候補で合格することを確かめてから外す。処遇の括弧の中は、①-移行の主題である。ACK-20（不正なUTF-8）は、parentの本文の解析なので「parentの厳しい検査」に入れた。
 
-| ID | 旧名前（`fullName`） | 台帳の分類 | Dの関連する試験（台帳のとおり） | 通常経路の試験 | 処遇 | 根拠 |
+| ID | 旧名前（`fullName`） | 台帳の分類 | 台帳の移行先の候補（台帳のとおり） | 通常経路の試験 | 処遇 | 根拠 |
 |---|---|---|---|---|---|---|
 | [ACK-01](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-01) | `accepts parent/release acks from the same byte budget and real source release decision, then closes without authority` | 部分対応 | DB-01、DS-32、DA01、DA16 | `source-release-binding`:12-20、`ed06-normal-source-positive`:57、`run-owner-lifecycle`:15,19 | ①-削除 | 一部。各部分は通常経路にある。1つの入力でまとめて見ることと、closed／reserved0はfake laneだけ |
 | [ACK-02](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-02) | `never reenters legacy GET or the source public acquisition methods, and ignores public observation replacements` | 部分対応 | DB-17 | —（通常経路では意味を持たない） | ①-削除 | fake laneだけ。合成laneが公開取得methodへ戻らないことの保証 |
@@ -220,7 +222,7 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 | [ACK-21](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-21) | `rejects malformed JSON/UTF8 without exposing bytes`（UTF-8有効・不正JSON文字列） | 未対応 | — | `canonical-session-migration`:134-140 | ①-削除（条件付き） | 同等 |
 | [ACK-22](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-22) | `pins the entire transcript before awaiting and never reparses caller-mutated bytes` | 部分対応 | DB-35 | —（通常経路では意味を持たない） | ①-削除 | fake laneだけ。呼び出し側のtranscriptのbytesの改変 |
 | [ACK-23](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-23) | `cancels a pending fake parent and frees all timers/admission without resuming` | 部分対応 | DB-36 | `bounded-source`:220-230、`update-set-adapter`:132-145 | ①-移行（失敗の後の新しいrun） | 一部。取消の後の新しいrunがない |
-| [ACK-24](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-24) | `cancels a pending fake release and frees all timers/admission without resuming` | 部分対応 | DB-37 | `source-release-binding`:71-75 | ①-移行（失敗の後の新しいrun、期限） | 一部。timerが0になることと、新しいrunがない |
+| [ACK-24](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-24) | `cancels a pending fake release and frees all timers/admission without resuming` | 部分対応 | DB-37 | `source-release-binding`:71-75 | ①-移行（失敗の後の新しいrun、期限） | 一部。timerが0になることと、新しいrunがない。試験の名前の「fake」は `fetch` のmockのことで、同じファイルの `make()` で `fetch` を差し込んだ通常経路の試験 |
 | [ACK-25](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-25) | `keeps a lowered totalBytes cap and closes after a charged overshoot` | 部分対応 | DB-26 | `canonical-session-migration`:89-96、`bounded-source`:158-164 | ①-移行（上限、失敗の後の新しいrun） | 一部。失敗の後の新しいrunがない |
 | [ACK-26](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-26) | `keeps a lowered responseBytes cap and closes after a charged overshoot` | 部分対応 | DB-27 | `canonical-session-migration`:89-96、`bounded-source`:37-55 | ①-移行（上限、失敗の後の新しいrun） | 一部。失敗の後の新しいrunがない |
 | [ACK-27](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-27) | `does not consume final-four capacity with C cap 4` | 部分対応 | DB-21 | `canonical-session-migration`:67-80、`bounded-source`:181-194 | ①-移行（上限、失敗の後の新しいrun） | 一部。要求の上限4と、新しいrunがない |
