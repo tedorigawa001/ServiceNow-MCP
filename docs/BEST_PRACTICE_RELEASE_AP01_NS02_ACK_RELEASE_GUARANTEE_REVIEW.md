@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.5 / Date: 2026-11-18。
-Status: **承認前整理として始めた文書。2026-11-29、RV07の票の進め方と判定を承認した（§9・§10）。fake laneだけの3件の保証低下を受け入れ、そのほかの1件ごとの処遇は、一覧の承認まで決まっていない。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。1件ごとの一覧はまだ作っていない。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.6 / Date: 2026-11-18。
+Status: **承認前整理として始めた文書。2026-11-29、RV07の票の進め方・判定・1件ごとの一覧を承認した（§9〜§11）。32件のうち①-削除が15件（うち同等の8件は、実装の段で通常経路の試験が候補で合格することを確かめてから）、①-移行が17件。release notesの制限の文と、新しい試験の中身は決まっていない。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.6の決裁記録：記録時のHEADは`a1511c6`。2026-11-29、ユーザーがRV07の票の一覧の判定表をおすすめ案で承認したことにより、§11を足し、Statusを改めた。Statusの「1件ごとの一覧はまだ作っていない。」は`84b6e12`で足した文で、太字の部分は`173193b`で改めた文である。どちらも直前のcommitで足した文ではない。§1〜§10と、旧試験切替の対応表は変えていない。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`173193b`（修正時のHEADは`173193b`）。Statusの後ろの文を改めた。「2026-11-29、RV07の票の進め方を承認した（§9）。同じ日、票の判定を承認した（§10）。」は、直前のcommitで改めた太字の部分と同じことを書いていたため除いた（`b76ff65` と `84b6e12` で足した文で、直前のcommitで足した文ではない）。「新しい試験成功・移行同等性判定は追加しない。」は2026-11-18からある文で、§10の「同等」と食い違って読めたため、「台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。」に改めた。§1〜§10と、旧試験切替の対応表は変えていない。
 
@@ -178,3 +180,54 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 | 7 | 通常経路から外した試験 | 案A。通常経路のcoverageに数えず、参考として一覧に書くだけとする |
 
 ①-移行で新しく書く試験は通常経路の試験で、`private-composition-ack` の中には置かない。置き場所は実装の段で決める。この承認で、一部の16件の1件ごとの仕分け、新しい試験の中身と変異の入れ方、release notesに書く制限の文、RV09から先のlaneは決まらない。
+
+## 11 RV07の票の一覧（2026-11-29承認）
+
+2026-11-29、ユーザーがRV07の票の一覧の判定表をおすすめ案で承認した。§10の論点4のとおり、一部の16件は、足りない部分が通常経路の保証かfake laneだけの保証かで分けた。ACK-01・03・04は、足りない部分がbootstrapからackまでの連続やclosed／reserved0などfake laneだけのものなので①-削除とした。ACKB-01は、通常経路では、parentを受け入れた後に別に確かめる仕組みはなく、どのGETも送る前に同じ確かめをする（[session](../src/servicenow/bounded-read.ts)の685行）ので、①-削除とした。release用のGETに限った試験はない。ほかの12件は、足りない部分が通常経路の保証なので①-移行とした。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 一部の16件の仕分け | 案A。下の一覧のとおり |
+| 2 | ACKB-01 | 案A。①-削除 |
+| 3 | ①-移行の試験のまとめ方 | 案A。一覧には1件ごとの移行先を書き、試験は主題ごとにまとめる。主題は、OAuthの応答、parentの厳しい検査、releaseの行、失敗の後の新しいrun、上限、期限の6つ |
+| 4 | Dの関連する試験の欄 | 案A。台帳とNS02の参照をそのまま写す。`development-*` の試験は読み直していない |
+| 5 | release notesの制限の文 | 案A。一覧の承認の後に、別の判定表で案を出す |
+
+一覧の「通常経路の試験」の欄は、§10の照らし合わせ（読むだけで、試験は流していない）による。ファイルはどれも `tests/review/` の下にある。「①-削除（条件付き）」は、§10の論点6のとおり、実装の段で通常経路の試験が候補で合格することを確かめてから外す。処遇の括弧の中は、①-移行の主題である。ACK-20（不正なUTF-8）は、parentの本文の解析なので「parentの厳しい検査」に入れた。
+
+| ID | 旧名前（`fullName`） | 台帳の分類 | Dの関連する試験（台帳のとおり） | 通常経路の試験 | 処遇 | 根拠 |
+|---|---|---|---|---|---|---|
+| [ACK-01](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-01) | `accepts parent/release acks from the same byte budget and real source release decision, then closes without authority` | 部分対応 | DB-01、DS-32、DA01、DA16 | `source-release-binding`:12-20、`ed06-normal-source-positive`:57、`run-owner-lifecycle`:15,19 | ①-削除 | 一部。各部分は通常経路にある。1つの入力でまとめて見ることと、closed／reserved0はfake laneだけ |
+| [ACK-02](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-02) | `never reenters legacy GET or the source public acquisition methods, and ignores public observation replacements` | 部分対応 | DB-17 | —（通常経路では意味を持たない） | ①-削除 | fake laneだけ。合成laneが公開取得methodへ戻らないことの保証 |
+| [ACK-03](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-03) | `derives cached authentication from the pinned snapshot and keeps its bytes in one budget` | 部分対応 | DB-19、DA16、DC15 | `canonical-session-migration`:141-149、`abort-scope-evidence-session-owner`:82-91 | ①-削除 | 一部。bootstrapからackまでの連続とgen1はfake laneだけ |
+| [ACK-04](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-04) | `derives exchange authentication from the pinned snapshot and keeps its bytes in one budget` | 部分対応 | DB-20、DA16、DC15 | `canonical-session-migration`:141-149、`bounded-source`:108-124、`abort-scope-evidence-session-owner`:82-91 | ①-削除 | 一部。3回の要求の連続とgen1はfake laneだけ |
+| [ACK-05](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-05) | `stops invalid OAuth before parent readiness: {"access_token":""}` | 部分対応 | DB-32 | なし | ①-移行（OAuthの応答） | 通常経路の検査（`bounded-read.ts`:814）を確かめる試験がない |
+| [ACK-06](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-06) | `stops invalid OAuth before parent readiness: {"expires_in":0}` | 部分対応 | DB-33 | `run-owner-lifecycle`:46-53 | ①-削除（条件付き） | 同等 |
+| [ACK-07](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-07) | `stops invalid OAuth before parent readiness: {"token_type":"mac"}` | 部分対応 | DB-34 | なし | ①-移行（OAuthの応答） | 通常経路の検査（`bounded-read.ts`:816）を確かめる試験がない |
+| [ACK-08](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-08) | `does not prepare a non-admitted release observation`（Zurichのみ） | 未対応 | DA12 | `release-gate`:32 | ①-削除（条件付き） | 同等 |
+| [ACK-09](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-09) | `does not prepare a non-admitted release observation`（未知family nonsense） | 未対応 | DA11 | `release-gate`:33 | ①-削除（条件付き） | 同等（文字列は違うが、未知familyの同じ分類） |
+| [ACK-10](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-10) | `does not prepare a non-admitted release observation`（build_name=null） | 未対応 | DA11、DA13 | `release-gate`:35 | ①-移行（releaseの行） | 一部。`null` だけの1行の入力がない |
+| [ACK-11](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-11) | `does not prepare a non-admitted release observation`（result=[]） | 未対応 | DA11 | `release-gate`:34 | ①-削除（条件付き） | 同等 |
+| [ACK-12](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-12) | `does not prepare a non-admitted release observation`（Australia＋Zurich） | 未対応 | DA14 | `release-gate`:37 | ①-削除（条件付き） | 同等 |
+| [ACK-13](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-13) | `does not prepare a non-admitted release observation`（Australia 21行） | 未対応 | DA11 | `release-gate`:38 | ①-削除（条件付き） | 同等 |
+| [ACK-14](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-14) | `projects only build_name and does not retain unexpected node addresses or certificates` | 部分対応 | SV-08、DS-01、DA02、DA12 | `release-gate`:59-65、`bounded-source`:271-283 | ①-移行（releaseの行） | 一部。`raw_buildname` の正規化がない |
+| [ACK-15](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-15) | `uses the existing C-mode assertion only for a complete empty 200 observation` | 未対応 | DA13、NR17 | `operator-release-fallback`:111,121 | ①-移行（releaseの行） | 一部。空の200のときのlimitationsがない |
+| [ACK-16](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-16) | `keeps measured/configured conflicts closed rather than trusting a supplied family` | 未対応 | DA14、NR17 | `operator-release-fallback`:97-109 | ①-削除（条件付き） | 同等 |
+| [ACK-17](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-17) | `rejects invalid parent bytes before release binding`（異なるsys_id） | 部分対応 | DB-30 | `source-values`:10-12 | ①-移行（parentの厳しい検査） | 一部。純粋関数だけで、`readParent` の経路がない |
+| [ACK-18](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-18) | `rejects invalid parent bytes before release binding`（sys_mod_count欠落） | 部分対応 | SV-03、DB-30 | なし | ①-移行（parentの厳しい検査） | 欠けた列の拒否を確かめる試験がない |
+| [ACK-19](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-19) | `rejects invalid parent bytes before release binding`（余剰script列） | 部分対応 | DB-31 | `source-values`:10 | ①-移行（parentの厳しい検査） | 一部。純粋関数だけで、`readParent` の経路がない |
+| [ACK-20](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-20) | `rejects malformed JSON/UTF8 without exposing bytes`（不正UTF-8: c3 28） | 部分対応 | DB-29 | なし | ①-移行（parentの厳しい検査） | 通常経路のfatal decode（`bounded-read.ts`:757）を確かめる試験がない |
+| [ACK-21](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-21) | `rejects malformed JSON/UTF8 without exposing bytes`（UTF-8有効・不正JSON文字列） | 未対応 | — | `canonical-session-migration`:134-140 | ①-削除（条件付き） | 同等 |
+| [ACK-22](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-22) | `pins the entire transcript before awaiting and never reparses caller-mutated bytes` | 部分対応 | DB-35 | —（通常経路では意味を持たない） | ①-削除 | fake laneだけ。呼び出し側のtranscriptのbytesの改変 |
+| [ACK-23](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-23) | `cancels a pending fake parent and frees all timers/admission without resuming` | 部分対応 | DB-36 | `bounded-source`:220-230、`update-set-adapter`:132-145 | ①-移行（失敗の後の新しいrun） | 一部。取消の後の新しいrunがない |
+| [ACK-24](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-24) | `cancels a pending fake release and frees all timers/admission without resuming` | 部分対応 | DB-37 | `source-release-binding`:71-75 | ①-移行（失敗の後の新しいrun、期限） | 一部。timerが0になることと、新しいrunがない |
+| [ACK-25](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-25) | `keeps a lowered totalBytes cap and closes after a charged overshoot` | 部分対応 | DB-26 | `canonical-session-migration`:89-96、`bounded-source`:158-164 | ①-移行（上限、失敗の後の新しいrun） | 一部。失敗の後の新しいrunがない |
+| [ACK-26](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-26) | `keeps a lowered responseBytes cap and closes after a charged overshoot` | 部分対応 | DB-27 | `canonical-session-migration`:89-96、`bounded-source`:37-55 | ①-移行（上限、失敗の後の新しいrun） | 一部。失敗の後の新しいrunがない |
+| [ACK-27](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-27) | `does not consume final-four capacity with C cap 4` | 部分対応 | DB-21 | `canonical-session-migration`:67-80、`bounded-source`:181-194 | ①-移行（上限、失敗の後の新しいrun） | 一部。要求の上限4と、新しいrunがない |
+| [ACK-28](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-28) | `does not consume final-four capacity with C cap 5` | 部分対応 | DB-22 | `canonical-session-migration`:67-80、`bounded-source`:181-194 | ①-移行（上限、失敗の後の新しいrun） | 一部。要求の上限5と、新しいrunがない |
+| [ACK-29](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-29) | `does not upgrade raw release decisions/permits encoded as response JSON` | 未対応 | DS-21 | なし | ①-移行（releaseの行） | bodyに偽装したPermitを採らないことを確かめる試験がない |
+| [ACK-37](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ack-37) | `rejects hard deadline equality after dispatch and clears delayed fake I/O` | 部分対応 | DB-04 | `canonical-session-migration`:27-39 | ①-移行（期限） | 一部。期限ちょうどのときにtimerが0になることがない |
+| [ACKB-01](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ackb-01) | `keeps a non-stopping phase cutoff raised by the session guard after parent acceptance as phase_deadline_exceeded` | 未対応 | DB-03 | `canonical-session-migration`:150-162 | ①-削除 | 一部。通常経路はどのGETも送る前にphaseの期限を確かめる（`bounded-read.ts`:685）。parentのstructuredCloneの最中という位置はfake laneだけ |
+| [ACKB-02](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ackb-02) | `refuses a non-200 release before the source can treat a missing body as an observation` | 未対応 | DB-06 | —（通常経路ではわざと逆の振る舞い） | ①-削除 | fake laneだけ。閉じたtranscriptの200だけを受けるguard |
+
+32件のうち、①-削除は15件（fake laneだけの3件、同等の8件、一部のACK-01・03・04・ACKB-01）、①-移行は17件（試験がない5件と、一部の12件）。将来の回復条件は、§3〜§6の表を引き、書き換えない。この承認で、新しい試験の中身と変異の入れ方・置き場所、release notesの文、旧試験切替の対応表§5を直す時期、RV09から先のlaneは決まらない。
