@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.1 / Date: 2026-11-18。
-Status: **MDによる承認前整理。限定リリースの公開方針だけ採用済みで、NS02の保証低下は未承認。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。新しい試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.2 / Date: 2026-11-18。
+Status: **MDによる承認前整理。限定リリースの公開方針だけ採用済みで、NS02の保証低下は未承認。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。新しい試験成功・移行同等性判定は追加しない。2026-11-29、RV07の票の進め方を承認した（§9）。票はまだ作っていない。
+
+draft-0.2の決裁記録：記録時のHEADは`cfc2199`。2026-11-29、ユーザーがRV07の票の判定表をおすすめ案で承認したことにより、§9を足し、Statusに1文を足した。§1〜§8と、旧試験切替の対応表は変えていない。
 
 正式発行口閉鎖・全体受付無効・C実行入口／body起動閉鎖・通常経路未切替・Unknown・VM／監視／telemetry調査保留を維持する。保証低下・旧試験削除／skip／期待値弱化・friend撤去・設定変更・公開は未承認。実装・発行／claim消費・試験再実行・build／pack・負荷採取・実接続・実通信・実機操作・コミット・Pushは行わない。元期限・既定並列度とLOAD6／LOAD7選択未承認も維持する。
 
@@ -123,3 +125,22 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 旧test・bootstrapのprepared検査、sourceのlegacy判断／Permit生成、現行compiled fixtureを再照合した。N2-X10を、bodyなしではなくJSON={}を持つResponseのstatus403置換と明確化し、拒否位置をsessionのresolveRelease継続の先頭・source consumer.releaseの前と記した。旧code期待値・case分類・公開方針と各未承認事項は変更しない。製品・試験・設定を編集せず、試験再実行・build／packは行わない。
 
 再確認でも39旧台帳行の重複・欠落0、既存分類23／16、N2-ID47、2MDの表7・ローカルlink73・明示anchor45、差分空白・末尾改行とAP01〜06の未承認欄維持を確認した。修正対象は本書とAP01親文書だけで、他のsource・試験・設定変更は含めない。
+
+## 9 RV07の票の進め方（2026-11-29承認）
+
+2026-11-29、ユーザーがRV07の票の判定表をおすすめ案で承認した。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9の論点2（案B）で、laneごとに一度のAP01の審査とし、lane全体のcoverageの低下を受け入れるかを1枚の票で決め、1件ごとの一覧を付けること、RV07で票の形を固めてからほかに写すことを決めている。判定表の材料は次のとおり。
+
+- RV07の①-保留は32件。`private-composition-ack` のACK-01〜29とACK-37の30件と、`private-composition-boundary` のACKB-01・ACKB-02の2件（対応表§5）。候補でも合格するACK-30〜33と、RV13のACK-34〜36は入れない。
+- [私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)の分類では、32件のうち部分対応が20件、未対応が12件（ACK-08〜13・ACK-15・ACK-16・ACK-21・ACK-29・ACKB-01・ACKB-02）。未対応のうち9件（ACK-08〜13・ACK-15・ACK-16・ACK-29）は、release判断の拒否を確かめる。
+- [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV07の行には「RV03／05の通常Permit・C方式は維持」とある。
+- 通常経路の試験（[通常source binding試験](../tests/review/source-release-binding.test.ts)など）が32件と同じ保証をどこまで確かめているかは、まだ照らし合わせていない。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 票の前にすること | 案A。通常経路の既存の試験と32件を、読むだけで照らし合わせ、「fake laneだけの保証」と「通常経路の保証」を分けてから票を作る。試験は流さない。結果は票の材料としてチャットで報告し、まだ記録しない |
+| 2 | 票の結論の形 | 案B。fake laneだけの保証は低下を受け入れて①-削除とし、通常経路で確かめていない通常の保証が見つかったものだけ①-移行とする。①-移行の件数は、論点1の結果で決まる |
+| 3 | 票の置き場所 | 案A。本書に新しい節として足す。決まった後に、対応表§5の32件の処遇の欄だけを直す |
+| 4 | 1件ごとの一覧の欄 | 案A。台帳のID、旧名前、台帳の分類、Dの関連する試験、通常経路の試験の有無、処遇、根拠 |
+| 5 | 受け入れるときに一緒に決めること | 案A。将来の回復条件は本書の表と§6を引き、書き換えない。release notesに書く制限の文の案を票に付ける。「非提供だから安全」「移行が終わった」とは書かない |
+
+この承認で、32件の1件ごとの処遇、①-移行にした試験の中身と変異の入れ方、RV09から先のlane、AP02の取り込みの時期は決まらない。
