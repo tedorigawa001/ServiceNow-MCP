@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.19 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.20 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件のうち、RV07の32件は処遇を決めた（NS02§9〜§12）。ほかの50件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.20の決裁記録：記録時のHEADは`03f31a8`。2026-11-30、ユーザーがRV07の処遇の書き写しの判定表をおすすめ案で承認したことにより、§5の32行の処遇の欄を直し、§5の末尾に書き写しの記録を足し、Statusと§3の族2の状態の欄を改めた。Statusの「82件は①-保留」と§3の「82件は①-保留で、laneごとのAP01の審査が要る」は`4c384ed`で足した文で、直前のcommitで足した文ではない。§9の承認の材料にある約800件の①-保留は、2026-11-28の記録として変えていない。§4・§6〜§9と、§5のほかの行は変えていない。
 
 draft-0.19のレビュー修正：レビュー修正の基準HEADは`76e70c2`（修正時のHEADは`76e70c2`）。直前のcommitで§9の末尾に足した文をその場で直し、pushしたものにbranch `release/1.17.0` を足した（手引きとリリース1.17.0の記録の書き方にそろえた）。§9のほかの記録とStatusは変えていない。
 
@@ -71,7 +73,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 順 | 族 | `m1` での中身 | 台帳 | 状態 |
 |---|---|---|---|---|
 | 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表を承認（§4）。実装は未着手 |
-| 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件は①-保留で、laneごとのAP01の審査が要る |
+| 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件のうち、RV07の32件は処遇を決めた（NS02§9〜§12）。ほかの50件は①-保留で、laneごとのAP01の審査が要る |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 対応表を承認（§6）。35件は①-保留で、RV06・RV08のAP01の審査が要る |
 | 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 対応表を承認（§7）。655件は①-保留で、laneごとのAP01の審査が要る |
 | 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 対応表を承認（§8）。全部を①-保留とし、B-03の別の承認で決める |
@@ -125,40 +127,40 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 
 | # | ファイル | 名前（`fullName`） | 台帳のID | lane | `m1` の失敗 | 処遇 |
 |---|---|---|---|---|---|---|
-| 1 | `private-composition-ack` | accepts parent/release acks from the same byte budget and real source release decision, then closes without authority | ACK-01 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 2 | `private-composition-ack` | never reenters legacy GET or the source public acquisition methods, and ignores public observation replacements | ACK-02 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 3 | `private-composition-ack` | derives cached authentication from the pinned snapshot and keeps its bytes in one budget | ACK-03 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 4 | `private-composition-ack` | derives exchange authentication from the pinned snapshot and keeps its bytes in one budget | ACK-04 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 5 | `private-composition-ack` | stops invalid OAuth before parent readiness: {"access_token":""} | ACK-05 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 6 | `private-composition-ack` | stops invalid OAuth before parent readiness: {"expires_in":0} | ACK-06 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 7 | `private-composition-ack` | stops invalid OAuth before parent readiness: {"token_type":"mac"} | ACK-07 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 8 | `private-composition-ack` | does not prepare a non-admitted release observation | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 9 | `private-composition-ack` | does not prepare a non-admitted release observation #2 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 10 | `private-composition-ack` | does not prepare a non-admitted release observation #3 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 11 | `private-composition-ack` | does not prepare a non-admitted release observation #4 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 12 | `private-composition-ack` | does not prepare a non-admitted release observation #5 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 13 | `private-composition-ack` | does not prepare a non-admitted release observation #6 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 14 | `private-composition-ack` | projects only build_name and does not retain unexpected node addresses or certificates | ACK-14 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 15 | `private-composition-ack` | uses the existing C-mode assertion only for a complete empty 200 observation | ACK-15 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 16 | `private-composition-ack` | keeps measured/configured conflicts closed rather than trusting a supplied family | ACK-16 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 17 | `private-composition-ack` | rejects invalid parent bytes before release binding | ACK-17〜ACK-19 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 18 | `private-composition-ack` | rejects invalid parent bytes before release binding #2 | ACK-17〜ACK-19 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 19 | `private-composition-ack` | rejects invalid parent bytes before release binding #3 | ACK-17〜ACK-19 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 20 | `private-composition-ack` | rejects malformed JSON/UTF8 without exposing bytes | ACK-20 か ACK-21（同上） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 21 | `private-composition-ack` | rejects malformed JSON/UTF8 without exposing bytes #2 | ACK-20 か ACK-21（同上） | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 22 | `private-composition-ack` | pins the entire transcript before awaiting and never reparses caller-mutated bytes | ACK-22 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 23 | `private-composition-ack` | cancels a pending fake parent and frees all timers/admission without resuming | ACK-23 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 24 | `private-composition-ack` | cancels a pending fake release and frees all timers/admission without resuming | ACK-24 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 25 | `private-composition-ack` | keeps a lowered totalBytes cap and closes after a charged overshoot | ACK-25 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 26 | `private-composition-ack` | keeps a lowered responseBytes cap and closes after a charged overshoot | ACK-26 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 27 | `private-composition-ack` | does not consume final-four capacity with C cap 4 | ACK-27 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 28 | `private-composition-ack` | does not consume final-four capacity with C cap 5 | ACK-28 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 29 | `private-composition-ack` | does not upgrade raw release decisions/permits encoded as response JSON | ACK-29 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
+| 1 | `private-composition-ack` | accepts parent/release acks from the same byte budget and real source release decision, then closes without authority | ACK-01 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
+| 2 | `private-composition-ack` | never reenters legacy GET or the source public acquisition methods, and ignores public observation replacements | ACK-02 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
+| 3 | `private-composition-ack` | derives cached authentication from the pinned snapshot and keeps its bytes in one budget | ACK-03 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
+| 4 | `private-composition-ack` | derives exchange authentication from the pinned snapshot and keeps its bytes in one budget | ACK-04 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
+| 5 | `private-composition-ack` | stops invalid OAuth before parent readiness: {"access_token":""} | ACK-05 | RV07 | `BoundedReadError: invalid_input` | ①-移行（OAuthの応答。RV07、NS02§11） |
+| 6 | `private-composition-ack` | stops invalid OAuth before parent readiness: {"expires_in":0} | ACK-06 | RV07 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV07、NS02§11） |
+| 7 | `private-composition-ack` | stops invalid OAuth before parent readiness: {"token_type":"mac"} | ACK-07 | RV07 | `BoundedReadError: invalid_input` | ①-移行（OAuthの応答。RV07、NS02§11） |
+| 8 | `private-composition-ack` | does not prepare a non-admitted release observation | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ACK-10は①-移行（releaseの行）、ACK-08・09・11〜13は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 9 | `private-composition-ack` | does not prepare a non-admitted release observation #2 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ACK-10は①-移行（releaseの行）、ACK-08・09・11〜13は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 10 | `private-composition-ack` | does not prepare a non-admitted release observation #3 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ACK-10は①-移行（releaseの行）、ACK-08・09・11〜13は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 11 | `private-composition-ack` | does not prepare a non-admitted release observation #4 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ACK-10は①-移行（releaseの行）、ACK-08・09・11〜13は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 12 | `private-composition-ack` | does not prepare a non-admitted release observation #5 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ACK-10は①-移行（releaseの行）、ACK-08・09・11〜13は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 13 | `private-composition-ack` | does not prepare a non-admitted release observation #6 | ACK-08〜ACK-13 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ACK-10は①-移行（releaseの行）、ACK-08・09・11〜13は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 14 | `private-composition-ack` | projects only build_name and does not retain unexpected node addresses or certificates | ACK-14 | RV07 | `BoundedReadError: invalid_input` | ①-移行（releaseの行。RV07、NS02§11） |
+| 15 | `private-composition-ack` | uses the existing C-mode assertion only for a complete empty 200 observation | ACK-15 | RV07 | `BoundedReadError: invalid_input` | ①-移行（releaseの行。RV07、NS02§11） |
+| 16 | `private-composition-ack` | keeps measured/configured conflicts closed rather than trusting a supplied family | ACK-16 | RV07 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV07、NS02§11） |
+| 17 | `private-composition-ack` | rejects invalid parent bytes before release binding | ACK-17〜ACK-19 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-移行（parentの厳しい検査。RV07、NS02§11） |
+| 18 | `private-composition-ack` | rejects invalid parent bytes before release binding #2 | ACK-17〜ACK-19 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-移行（parentの厳しい検査。RV07、NS02§11） |
+| 19 | `private-composition-ack` | rejects invalid parent bytes before release binding #3 | ACK-17〜ACK-19 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV07 | `BoundedReadError: invalid_input` | ①-移行（parentの厳しい検査。RV07、NS02§11） |
+| 20 | `private-composition-ack` | rejects malformed JSON/UTF8 without exposing bytes | ACK-20 か ACK-21（同上） | RV07 | `BoundedReadError: invalid_input` | ACK-20は①-移行（parentの厳しい検査）、ACK-21は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 21 | `private-composition-ack` | rejects malformed JSON/UTF8 without exposing bytes #2 | ACK-20 か ACK-21（同上） | RV07 | `BoundedReadError: invalid_input` | ACK-20は①-移行（parentの厳しい検査）、ACK-21は①-削除（条件付き）。RV07、NS02§11。どの行がどれかは実装の段で照合する |
+| 22 | `private-composition-ack` | pins the entire transcript before awaiting and never reparses caller-mutated bytes | ACK-22 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
+| 23 | `private-composition-ack` | cancels a pending fake parent and frees all timers/admission without resuming | ACK-23 | RV07 | `BoundedReadError: invalid_input` | ①-移行（失敗の後の新しいrun。RV07、NS02§11） |
+| 24 | `private-composition-ack` | cancels a pending fake release and frees all timers/admission without resuming | ACK-24 | RV07 | `BoundedReadError: invalid_input` | ①-移行（失敗の後の新しいrun、期限。RV07、NS02§11） |
+| 25 | `private-composition-ack` | keeps a lowered totalBytes cap and closes after a charged overshoot | ACK-25 | RV07 | `BoundedReadError: invalid_input` | ①-移行（上限、失敗の後の新しいrun。RV07、NS02§11） |
+| 26 | `private-composition-ack` | keeps a lowered responseBytes cap and closes after a charged overshoot | ACK-26 | RV07 | `BoundedReadError: invalid_input` | ①-移行（上限、失敗の後の新しいrun。RV07、NS02§11） |
+| 27 | `private-composition-ack` | does not consume final-four capacity with C cap 4 | ACK-27 | RV07 | `BoundedReadError: invalid_input` | ①-移行（上限、失敗の後の新しいrun。RV07、NS02§11） |
+| 28 | `private-composition-ack` | does not consume final-four capacity with C cap 5 | ACK-28 | RV07 | `BoundedReadError: invalid_input` | ①-移行（上限、失敗の後の新しいrun。RV07、NS02§11） |
+| 29 | `private-composition-ack` | does not upgrade raw release decisions/permits encoded as response JSON | ACK-29 | RV07 | `BoundedReadError: invalid_input` | ①-移行（releaseの行。RV07、NS02§11） |
 | 30 | `private-composition-ack` | cannot retrieve a consumer or adopt an existing session with a guessed construction key | ACK-34 | RV13 | `claimPrivateCompositionSource is not a function` | ①-移行（族1、ED04） |
 | 31 | `private-composition-ack` | requires the actual private source-to-owner binding instead of accepting a successful-looking hook | ACK-36 | RV13 | `BoundedReadError: invalid_input` | ①-削除（族1、ED06） |
-| 32 | `private-composition-ack` | rejects hard deadline equality after dispatch and clears delayed fake I/O | ACK-37 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 33 | `private-composition-boundary` | keeps a non-stopping phase cutoff raised by the session guard after parent acceptance as phase_deadline_exceeded | ACKB-01 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
-| 34 | `private-composition-boundary` | refuses a non-200 release before the source can treat a missing body as an observation | ACKB-02 | RV07 | `BoundedReadError: invalid_input` | ①-保留 |
+| 32 | `private-composition-ack` | rejects hard deadline equality after dispatch and clears delayed fake I/O | ACK-37 | RV07 | `BoundedReadError: invalid_input` | ①-移行（期限。RV07、NS02§11） |
+| 33 | `private-composition-boundary` | keeps a non-stopping phase cutoff raised by the session guard after parent acceptance as phase_deadline_exceeded | ACKB-01 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
+| 34 | `private-composition-boundary` | refuses a non-200 release before the source can treat a missing body as an observation | ACKB-02 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
 | 35 | `release-comparison-receipt-session` | keeps the fixed fake legacy output and same-byte accounting 0 | CR01 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
 | 36 | `release-comparison-receipt-session` | keeps the fixed fake legacy output and same-byte accounting 1 | CR02 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
 | 37 | `release-comparison-receipt-session` | never reparses caller-mutated body storage or adopts an externally supplied candidate | CR03 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
@@ -211,6 +213,8 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 84 | `release-time-handoff-session` | stops synchronously at every post-O clock boundary, including the handoff, source-close and discard guards | TH06 | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
 
 この承認で、82件の最終的な処遇（laneごとのAP01の審査）、族3〜5、実装、AP02の撤去のmainへの取り込みは決まらない。
+
+RV07の処遇の書き写し（2026-11-30）：2026-11-30、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§9の論点3（「決まった後に、対応表§5の32件の処遇の欄だけを直す」）のとおり、RV07の票（NS02§9〜§12）で決めた処遇を、上の表の32行の処遇の欄に書き写した。①-削除は15件（うち条件付きが8件）、①-移行は17件。§2のとおり、①-削除の根拠は1件ごとにNS02§11の根拠の欄にある。同じ名前の型の組のうち、8〜13行（ACK-08〜13）と20・21行（ACK-20／21）は組の中で処遇が違うため、どの行にも組の中身を書き、どの行がどれかは2026-11-28の承認のとおり実装の段で照合する。17〜19行（ACK-17〜19）は3件とも同じ処遇なので、そのまま書いた。試験ファイルの `it.each` の並びは台帳の順と同じだが、`m1` の「#2」などの番号がその順に付いているかは確かめていない。ほかの行、表の他の欄、上の承認した論点は変えていない。この書き写しで、組の行の照合、①-移行の新しい試験の中身、AP02の取り込みの時期、RV09から先のlaneの処遇は決まらない。
 
 ## 6 族3：SAのprobeの族（2026-11-28承認）
 
