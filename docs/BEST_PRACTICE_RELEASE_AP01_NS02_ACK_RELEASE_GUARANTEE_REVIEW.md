@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.10 / Date: 2026-11-18。
-Status: **承認前整理として始めた文書。2026-11-29、RV07の票の進め方・判定・1件ごとの一覧を承認した（§9〜§11）。32件のうち①-削除が15件（うち同等の8件は、実装の段で通常経路の試験が候補で合格することを確かめてから）、①-移行が17件。release notesの制限の文と、新しい試験の中身は決まっていない。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.11 / Date: 2026-11-18。
+Status: **承認前整理として始めた文書。2026-11-29、RV07の票の進め方・判定・1件ごとの一覧を承認した（§9〜§11）。2026-11-30、release notesの制限の文の案を承認した（§12）。32件のうち①-削除が15件（うち同等の8件は、実装の段で通常経路の試験が候補で合格することを確かめてから）、①-移行が17件。CHANGELOGに載せる時期と版、新しい試験の中身は決まっていない。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.11の決裁記録：記録時のHEADは`b778be9`。2026-11-30、ユーザーがRV07のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§12を足し、Statusを改めた。Statusの太字の部分の「release notesの制限の文と、新しい試験の中身は決まっていない。」は`61f3796`で足した文で、直前のcommitで足した文ではない。§1〜§11と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`9136867`（修正時のHEADは`9136867`）。直前のcommitで直した§11の表の前の説明の文と、直前のcommitで足したdraft-0.9のレビュー修正の記録の文を、その場で直した。台帳§2は、開発draftのunknown／mismatchedの返却をACK-08〜13・16の旧の停止の代替にしないとしているが、「開発draftの」を落としたため、§10で通常経路の試験と同等としたACK-08・09・11・12・13・16の処遇と食い違って読めた。このため「開発draftの」を戻し、これらのうち①-削除（条件付き）とした件の根拠は「通常経路の試験」の欄で、この欄の候補ではないことを書き添えた。ACK-10は①-移行なので「これらのうち」とした。台帳の文にある「legacy preparedの拒否、ReleasePermit発行、旧classのprivate結合・公開shape」の3つを、言い換えずに挙げた。「—」の意味は台帳には書かれておらず、旧330case表の欄が「—」であることから読み取ったため、出どころを書き添えた。§11の一覧の欄の中身と、§1〜§10と、旧試験切替の対応表は変えていない。
 
@@ -239,3 +241,28 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 | [ACKB-02](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md#c-ackb-02) | `refuses a non-200 release before the source can treat a missing body as an observation` | 未対応 | DB-06 | —（通常経路ではわざと逆の振る舞い） | ①-削除 | fake laneだけ。閉じたtranscriptの200だけを受けるguard |
 
 32件のうち、①-削除は15件（fake laneだけの3件、同等の8件、一部のACK-01・03・04・ACKB-01）、①-移行は17件（試験がない5件と、一部の12件）。将来の回復条件は、§3〜§6の表を引き、書き換えない。この承認で、新しい試験の中身と変異の入れ方・置き場所、release notesの文、旧試験切替の対応表§5を直す時期、RV09から先のlaneは決まらない。
+
+## 12 RV07のrelease notesの制限の文（2026-11-30承認）
+
+2026-11-30、ユーザーがRV07のrelease notesの制限の文の判定表をおすすめ案で承認した。§9の論点5のとおり、文の案を票に付ける。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§1のとおり、非提供は機能や本番保証を約束しないという範囲の方針で、撤去済み・安全確認済みという実績ではない。§2のとおり、通常経路（KP01〜05）は将来のリリース前に守る条件で、再試験の成功を表さない。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 案を置く場所 | 案A。本節に記録し、`CHANGELOG.md` はAP06の段まで変えない |
+| 2 | 言語 | 案A。`CHANGELOG.md` 用の英文と、本節の日本語の対訳 |
+| 3 | 書く中身 | 案A。非提供の範囲、通常経路は範囲に残ること、言わないこと（安全、移行が終わった、壊れている）、AP01詳細への参照。試験の処遇の件数は書かない |
+| 4 | 通常経路の書き方 | 案A。「この版の範囲に残る」とし、試験し直したとは言わないと明記する |
+| 5 | 他の線との関係 | 案A。RV07の文として作る。RV09から先も票ごとに1項目ずつ足し、公開の段でAP01の1つの段にまとめる |
+| 6 | `CHANGELOG.md` の見出し | 案A。`### Not included in this release` |
+
+英文の案：
+
+```text
+### Not included in this release
+
+- AP01 NS02/RV07: the development-only path that carries a fixed 200 transcript through private acknowledgements and the existing release decision to the prepared state is not offered as a production feature. The normal source's ReleasePermit, independent release snapshot, existing C-mode release configuration and normal worker stay within this release's scope; this note does not claim that they were re-tested. Leaving this path out does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
+```
+
+日本語の対訳：AP01 NS02／RV07：固定の200のtranscriptを、private ackと既存のrelease判断を経てpreparedまで運ぶ開発用の経路は、本番の機能として提供しない。通常sourceのReleasePermit、独立したrelease snapshot、既存のC方式のrelease設定、通常workerは、この版の範囲に残る。この文は、それらを試験し直したとは言わない。この経路を外したことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
+
+この承認で、AP01の保証低下の受容、`CHANGELOG.md` に載せる時期と版（AP06）、RV09から先のlaneの文、①-移行の新しい試験の中身は決まらない。
