@@ -1,7 +1,9 @@
 # AP01 NS04：同sessionのstartedAt・全deadline・pin済みpolicyと実field照合の保証レビュー
 
-Version: release-ap01-ns04-session-projection-guarantee-draft-0.4 / Date: 2026-11-19。
+Version: release-ap01-ns04-session-projection-guarantee-draft-0.5 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-30、RV09の票の進め方を承認した（§7）。24件の1件ごとの処遇は、まだ決まっていない。§7のとおり、RV09の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV10から先のlaneを含むAP01全体のことである。** 基準HEADは`f9aeb67`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS04／RV09を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定を追加しない。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`f5633e6`（修正時のHEADは`f5633e6`）。直前のcommitで§7の組の材料の見立ての文に書き添えた、台帳のSP08〜10の名前の説明を、その場で直した。この説明は判定表には書いておらず、直前のcommitで足したものだが、「判定表には…添えた」の文の括弧の中にあったため、判定表に書いたことのように読めた。このため括弧の外へ出し、「なお、」で始まる別の文とした。説明の中身、見立ての中身、§7の6つの論点の承認した案、Status、§1〜§6と、旧試験切替の対応表は変えていない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`8f4a992`（修正時のHEADは`8f4a992`）。直前のcommitで足したdraft-0.3のレビュー修正の記録の最後の文と、§7の組の材料に書き添えた見立ての文を、その場で直した。記録の最後の文は「6つの論点の承認した案の中身…は変えていない」とし、論点2の承認した案の欄から言葉を除いたことと食い違って読めたため、論点2の欄で除いた言葉のほかは承認した案の文を変えておらず、どの論点も承認した案（案A／案B）は変わらないとした。見立ての文は、startedAt・policy・deadlineが入っているのが台帳のSP08〜10の名前ではなく対応表§5の行の名前であることが読み取れなかったため、それを書き添えた。見立ての中身、§7の6つの論点の承認した案、Status、§1〜§6と、旧試験切替の対応表は変えていない。
 
@@ -111,7 +113,7 @@ source fallbackなしの専用artifact、元故障位置のcompiled対照、元c
 - RV09の①-保留は24件。`release-session-projection` のSP01〜24で、対応表§5の55〜78行。`m1` ではどれも `BoundedReadError: invalid_input` で失敗した。SP25は「維持」で候補でも合格するので入れない。
 - [私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)の分類では、24件のうち部分対応が3件（SP02・SP03・SP18）、未対応が21件。移行先の候補は、ほとんどがDのDCの試験である。
 - [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV09の行には「fake専用連続性は延期候補、通常clock契約は維持」とあり、getter・startedAt・policyは通常adapterでも使うため一括削除しないとある。本書§1も、通常sessionの開始時刻・設定pin・canonical予算・通常source判断を非提供・削除の対象にしない。
-- 対応表§5には、同じ名前の型の組が4つある（SP08〜10、SP11／12、SP14〜16、SP19〜22）。判定表には、SP08〜10などは対応表§5の行の名前（SP08〜10なら62〜64行の `fullName`）にstartedAt・policy・deadlineが入っていて、行は分けられそうだという作業側の見立てを添えた（台帳のSP08〜10の名前は `refuses corrupted %s …` で、これらの言葉は入っていない。まだ照らし合わせていない）。
+- 対応表§5には、同じ名前の型の組が4つある（SP08〜10、SP11／12、SP14〜16、SP19〜22）。判定表には、SP08〜10などは対応表§5の行の名前（SP08〜10なら62〜64行の `fullName`）にstartedAt・policy・deadlineが入っていて、行は分けられそうだという作業側の見立てを添えた（まだ照らし合わせていない）。なお、台帳のSP08〜10の名前は `refuses corrupted %s …` で、これらの言葉は入っていない。
 - 通常経路の試験が24件と同じ保証をどこまで確かめているかは、まだ照らし合わせていない。
 
 | # | 論点 | 承認した案 |
