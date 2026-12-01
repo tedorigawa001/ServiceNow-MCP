@@ -1,7 +1,9 @@
 # AP01 NS05：観測UTCの一度限り採取・空200保持と比較候補の時刻整合の保証レビュー
 
-Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.5 / Date: 2026-11-19。
+Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.6 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。同じ日、RV10の票の判定と一覧を承認した（§9）。20件のうち①-削除が19件（うち条件付きが17件）、①-移行が1件。同じ日、release notesの制限の文の案を承認した（§10）。CHANGELOGに載せる時期と版と、①-移行にした試験の中身は決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。試験成功・移行同等性判定は追加しない。§9の「通常経路・純粋側の試験」の欄は、既存の試験との、読むだけの照らし合わせである。
+
+draft-0.6のレビュー修正：レビュー修正の基準HEADは`a01b535`（修正時のHEADは`a01b535`）。直前のcommitで足した§10の前置きを、その場で直した。「本書§9のとおり、純粋契約を確かめる値kernelは内部の部品で、公開の機能ではない」は、§9が書いていない「内部の部品で、公開の機能ではない」を§9の言葉としていたため、§9の言葉（純粋契約は値kernel単体の試験が確かめている）と、作業側の読みを分け、読みの出どころを書き添えた。§10の論点の承認した案、英文の案と対訳、Status、§1〜§9と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
 draft-0.5の決裁記録：記録時のHEADは`cfe5082`。2026-12-01、ユーザーがRV10のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§10を足し、Statusを改めた。Statusの太字の部分の「release notesの制限の文と、①-移行にした試験の中身は決まっていない。」は直前のcommitで足した文で、今の状態に合わせてその場で直した。§1〜§9と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
@@ -181,7 +183,7 @@ NS04の元S／L／policy、NS02の同bytes／private ack／実Permit、NS03の�
 
 ## 10 RV10のrelease notesの制限の文（2026-12-01承認）
 
-2026-12-01、ユーザーがRV10のrelease notesの制限の文の判定表をおすすめ案で承認した。§8の論点6のとおり、[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§12の形で1項目作る。NS02§12で、`CHANGELOG.md` はAP06の段まで変えないこと、英文の案と日本語の対訳を作ること、試験の処遇の件数は書かないこと、通常経路は「この版の範囲に残る」とし試験し直したとは言わないこと、見出しは `### Not included in this release` とすること、票ごとに1項目ずつ足し公開の段でAP01の1つの段にまとめることが決まっている。NS02§12と[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§9では、範囲の方針でコードを取り除いたものではないという1文を入れている。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3のNS05／RV10の行は、非提供の範囲を「新しい同body bytes／観測UTC receipt・比較候補受理の本番接続」とし、本書§1は、通常sourceの既存のrelease判断・C方式・設定代替・ReleasePermit・既存の公開shapeを非提供・削除の対象にしない。[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV10の行には「通常sourceのUTC採取挙動は差し替えず」とある。本書§9のとおり、純粋契約を確かめる値kernelは内部の部品で、公開の機能ではない。
+2026-12-01、ユーザーがRV10のrelease notesの制限の文の判定表をおすすめ案で承認した。§8の論点6のとおり、[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§12の形で1項目作る。NS02§12で、`CHANGELOG.md` はAP06の段まで変えないこと、英文の案と日本語の対訳を作ること、試験の処遇の件数は書かないこと、通常経路は「この版の範囲に残る」とし試験し直したとは言わないこと、見出しは `### Not included in this release` とすること、票ごとに1項目ずつ足し公開の段でAP01の1つの段にまとめることが決まっている。NS02§12と[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§9では、範囲の方針でコードを取り除いたものではないという1文を入れている。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3のNS05／RV10の行は、非提供の範囲を「新しい同body bytes／観測UTC receipt・比較候補受理の本番接続」とし、本書§1は、通常sourceの既存のrelease判断・C方式・設定代替・ReleasePermit・既存の公開shapeを非提供・削除の対象にしない。[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV10の行には「通常sourceのUTC採取挙動は差し替えず」とある。本書§9のとおり、純粋契約は値kernel単体の試験が確かめている。値kernelは内部の部品で、公開の機能ではない（作業側の読み。`src/servicenow/review-kernel/release-observation.ts` の冒頭の注記「Internal value-only one-shot clock state. No session/source adoption or authority.」による）。
 
 | # | 論点 | 承認した案 |
 |---|---|---|
