@@ -1,7 +1,9 @@
 # AP01 NS04：同sessionのstartedAt・全deadline・pin済みpolicyと実field照合の保証レビュー
 
-Version: release-ap01-ns04-session-projection-guarantee-draft-0.5 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-30、RV09の票の進め方を承認した（§7）。24件の1件ごとの処遇は、まだ決まっていない。§7のとおり、RV09の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV10から先のlaneを含むAP01全体のことである。** 基準HEADは`f9aeb67`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS04／RV09を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定を追加しない。
+Version: release-ap01-ns04-session-projection-guarantee-draft-0.6 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-30、RV09の票の進め方を承認した（§7）。2026-12-01、RV09の票の判定と一覧を承認した（§8）。24件のうち①-削除が14件、①-移行が10件。release notesの制限の文と、①-移行にした試験の中身は決まっていない。§7のとおり、RV09の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV10から先のlaneを含むAP01全体のことである。** 基準HEADは`f9aeb67`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS04／RV09を、旧case・未代替残差・将来回復条件へ対応付ける。試験成功・移行同等性判定は追加しない。§8の「通常経路の試験」の欄は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.6の決裁記録：記録時のHEADは`163b009`。2026-12-01、ユーザーがRV09の判定と一覧の判定表をおすすめ案で承認したことにより、§8を足し、Statusを改めた。Statusの太字の部分の「24件の1件ごとの処遇は、まだ決まっていない。」は`b829af3`で足した文で、後ろの「今回の試験成功・移行同等性判定を追加しない。」は`f360198`で書いた文である。どちらも直前のcommitで足した文ではない。後ろの文は、§8で通常経路の試験を読んで照らし合わせたことと食い違って読めないよう、「今回の」を除き、§8の欄が読むだけの照らし合わせであることを書き添えた。§1〜§7と、旧試験切替の対応表は変えていない。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`f5633e6`（修正時のHEADは`f5633e6`）。直前のcommitで§7の組の材料の見立ての文に書き添えた、台帳のSP08〜10の名前の説明を、その場で直した。この説明は判定表には書いておらず、直前のcommitで足したものだが、「判定表には…添えた」の文の括弧の中にあったため、判定表に書いたことのように読めた。このため括弧の外へ出し、「なお、」で始まる別の文とした。説明の中身、見立ての中身、§7の6つの論点の承認した案、Status、§1〜§6と、旧試験切替の対応表は変えていない。
 
@@ -126,3 +128,52 @@ source fallbackなしの専用artifact、元故障位置のcompiled対照、元c
 | 6 | 一緒に決めること | 案A。将来の回復条件は本書§5を引き、書き換えない。release notesの制限の文は、NS02§12の形で1項目作る。Statusには最初から、RV09の処遇はAP01の個別の承認に当たり、まだ決まっていない受容はAP01全体のことだと書く |
 
 この承認で、24件の1件ごとの処遇、①-移行にした試験の中身、RV10から先のlane、AP02の取り込みの時期、NS02§7とAP01詳細のStatusの扱いは決まらない。
+
+## 8 RV09の票の判定と一覧（2026-12-01承認）
+
+2026-12-01、ユーザーがRV09の判定と一覧の判定表をおすすめ案で承認した。§7の論点2のとおり、判定表の前に、通常経路の既存の試験と24件を読むだけで照らし合わせ、結果をチャットで報告した。試験は流していない。判定表の材料は次のとおり。
+
+- 24件は、どれも `prepareNewReviewComposition` に `synthetic_io` を渡すfakeの経路で動き、getter（`deadlineMs`）をspyで差し替えるか包む。失敗・停止は、fakeの経路だけにある照合（`src/servicenow/bounded-read.ts`:411〜478、`#releaseInputOrigin` と同じ参照かの比較）で起きる。
+- 通常clock契約は、sessionを作る所にある。startedAt（同:518）、limitsの検査と写し（同:507〜514）、設定のpin（同:529〜530、`src/servicenow/review-release-config.ts`:44〜46のE=S+Lの境界）、getter（`bounded-read.ts`:650）。通常経路はこれらを使う（`src/review/bounded-source.ts`:152、`src/review/update-set-adapter.ts`:88）が、照らし直しはしない。
+- 設定のpinの境界は、`tests/review/operator-release-fallback.test.ts`:41〜60が既定のL=60000で確かめている（S+Lで不足、S+L+1msで一致）。既定でないL、S+L−1msちょうど、providerを呼んだ回数、startedAtが作ったときの時刻に等しいこと、getterがlimitsのとおりの値を返すこと、limitsを作るときに写すこと、deadlineMsの範囲の検査（0・60001など）を確かめる通常経路の試験は、読んだ範囲では見つからなかった。
+- 照らし合わせは、grepで探して読んだ範囲である。「なし」とした試験が、ほかのファイルにある可能性はある。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | SP14〜16（設定のpinの境界）の処遇 | 案A。①-移行。通常経路の試験に、既定でないL、S+L−1ms、providerを呼んだ回数、startedAtを足す |
+| 2 | 通常の契約に一部触れる件（SP02・03のgetterがLのとおり、SP17のlimitsを写す、SP19〜22のdeadlineMsの範囲）の処遇 | 案B。どれも①-移行。通常のsessionで、その部分だけを確かめる試験にする。fakeの照合は移さない |
+| 3 | fake専用の件（SP01・04〜13・18・23・24）の削除の形 | 案A。条件を付けない①-削除。通常経路の関連する試験は、参照として欄に書く |
+| 4 | 組の行（SP08〜10、SP11・12、SP14〜16、SP19〜22）の書き写し | 案A。組の中は処遇が同じなので、組の単位で書き、「どの行がどれかは実装の段で照合する」を残す |
+
+一覧の「台帳の移行先の候補・差分参照（台帳のとおり）」は台帳のとおりに書いた。「通常経路の試験」「通常clock契約か」「根拠」の欄は、作業側が読んで書いたもので、判定表のとおりである。
+
+| ID | 旧名前（`fullName`） | 台帳の分類 | 台帳の移行先の候補・差分参照（台帳のとおり） | 通常経路の試験 | 通常clock契約か | 処遇 | 根拠 |
+|---|---|---|---|---|---|---|---|
+| SP01 | `stops the fake continuation when the getter differs from the full deadline used at configuration pin` | 未対応 | DC06 | なし（通常経路はgetterとpin時のLを比べない） | いいえ | ①-削除 | fakeの照合だけ |
+| SP02 | `reads the existing getter once for the same pinned session at full L=%i`（L=60000） | 部分対応 | DB-01、DC15、DA16 | 間接：`bounded-source.test.ts`:69・84（Lを期限に使う） | 一部（getterがlimitsのとおり） | ①-移行 | getterの値を直接確かめる通常経路の試験がない |
+| SP03 | 同上（L=10000） | 部分対応 | DB-01、DC15、DA16 | 同上 | 一部 | ①-移行 | 同上。既定でないL |
+| SP04 | `rejects a remaining-time replacement after elapsed parent time instead of silently shrinking L` | 未対応 | DB-02 | なし | いいえ | ①-削除 | fakeの照合だけ |
+| SP05 | `keeps fixed stop and no release dispatch on getter %s`（throw） | 未対応 | DC03、DC09 | 参照：`bounded-source.test.ts`:69・84・252・309 | いいえ | ①-削除 | getterの差し替えはfakeだけ。停止の契約は通常経路の試験にある |
+| SP06 | 同上（cancel） | 未対応 | DC03、DC09 | 参照：`bounded-source.test.ts`:220 | いいえ | ①-削除 | 同上 |
+| SP07 | 同上（deadline） | 未対応 | DC03、DC09 | 参照：`bounded-source.test.ts`:69・252・309 | いいえ | ①-削除 | 同上 |
+| SP08 | `refuses corrupted %s at capture with no release I/O`（startedAt） | 未対応 | DC05、DC06 | なし | いいえ | ①-削除 | 取り込みの照合はfakeだけ |
+| SP09 | 同上（policy） | 未対応 | DC05、DC06 | なし | いいえ | ①-削除 | 同上 |
+| SP10 | 同上（deadline） | 未対応 | DC05、DC06 | なし | いいえ | ①-削除 | 同上 |
+| SP11 | `refuses %s replacement after capture but before consumption`（startedAt） | 未対応 | DC17 | なし | いいえ | ①-削除 | 使う前の照らし直しはfakeだけ |
+| SP12 | 同上（policy） | 未対応 | DC17 | なし | いいえ | ①-削除 | 同上 |
+| SP13 | `rejects equal-valued policy from a different session rather than treating values as identity` | 未対応 | DC05 | なし | いいえ | ①-削除 | 参照の照合はfakeだけ |
+| SP14 | `keeps the configuration pin boundary E=S+L%+i while using the original getter`（S+L−1） | 未対応 | DC10 | 一部：`operator-release-fallback.test.ts`:41〜60（L=60000、S+Lより30秒前） | はい | ①-移行 | S+L−1ms、既定でないL、providerの回数、startedAtが未確認 |
+| SP15 | 同上（S+L） | 未対応 | DC10 | 一部：同上（S+Lで不足） | はい | ①-移行 | 既定でないL、providerの回数、startedAtが未確認 |
+| SP16 | 同上（S+L+1） | 未対応 | DC10 | 一部：同上（S+L+1msで一致） | はい | ①-移行 | 同上 |
+| SP17 | `copies options before awaiting and never calls remainingMs to form the projection` | 未対応 | DB-35 | なし（似た試験：`operator-release-fallback.test.ts`:142、`bounded-source.test.ts`:108） | 一部（limitsを写す） | ①-移行 | limitsを写すことを確かめる通常経路の試験がない。remainingMsを呼ばないことはfakeだけ |
+| SP18 | `stops a retained pending projection on cancellation and closes admission without resuming it` | 部分対応 | DB-37、DC17 | 参照：`bounded-source.test.ts`:231 | いいえ | ①-削除 | 保留中の値はfakeだけ |
+| SP19 | `rejects a corrupt getter value %s without creating a new deadline`（0） | 未対応 | DC06 | なし（`bounded-source.test.ts`:265はresponseBytesだけ） | 一部（deadlineMsの範囲） | ①-移行 | deadlineMsの範囲の検査を確かめる通常経路の試験がない |
+| SP20 | 同上（NaN） | 未対応 | DC06 | 同上 | 一部 | ①-移行 | 同上 |
+| SP21 | 同上（Infinity） | 未対応 | DC06 | 同上 | 一部 | ①-移行 | 同上 |
+| SP22 | 同上（60001） | 未対応 | DC06 | 同上 | 一部 | ①-移行 | 同上 |
+| SP23 | `does not let a getter exception replace an earlier cancellation` | 未対応 | DC03 | なし | いいえ | ①-削除 | getterの中の順序はfakeだけ |
+| SP24 | `refuses the pending value after session close and releases all timers` | 未対応 | DS-17、DC04 | 参照：`bounded-source.test.ts`:284 | いいえ | ①-削除 | 保留中の値はfakeだけ |
+
+24件のうち、①-削除が14件（SP01・04〜13・18・23・24）、①-移行が10件（SP02・03・14〜17・19〜22）。将来の回復条件は§5のとおりで、書き換えない。
+
+この承認で、①-移行にした試験の中身（通常経路のどのファイルに何を足すか）、release notesの制限の文、対応表§5への書き写し、RV10から先のlane、NS02§7とAP01詳細のStatusの扱いは決まらない。
