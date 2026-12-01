@@ -1,7 +1,9 @@
 # AP01 NS05：観測UTCの一度限り採取・空200保持と比較候補の時刻整合の保証レビュー
 
-Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.3 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。20件の1件ごとの処遇は、まだ決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。今回の試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.4 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。同じ日、RV10の票の判定と一覧を承認した（§9）。20件のうち①-削除が19件（うち条件付きが17件）、①-移行が1件。release notesの制限の文と、①-移行にした試験の中身は決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。試験成功・移行同等性判定は追加しない。§9の「通常経路・純粋側の試験」の欄は、既存の試験との、読むだけの照らし合わせである。
+
+draft-0.4の決裁記録：記録時のHEADは`3c757dc`。2026-12-01、ユーザーがRV10の判定と一覧の判定表をおすすめ案で承認したことにより、§9を足し、Statusを改めた。Statusの太字の部分の「20件の1件ごとの処遇は、まだ決まっていない。」は`ee7e83c`で足した文で、後ろの「今回の試験成功・移行同等性判定は追加しない。」は`c1df154`で書いた文である。どちらも直前のcommitで足した文ではない。後ろの文は、§9で既存の試験を読んで照らし合わせたことと食い違って読めないよう、「今回の」を除き、§9の欄が読むだけの照らし合わせであることを書き添えた。§1〜§8と、旧試験切替の対応表は変えていない。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`ee7e83c`（修正時のHEADは`ee7e83c`）。直前のcommitで足した§8の材料の箇条を、その場で直した。判定表の材料にあった、本書§6に将来の回復条件があることと、判定表の時点のStatusと前置きの「保証低下・旧試験削除…は未承認」を書き写していなかったため、本書§1の箇条に書き添えた。§8の論点の承認した案、Status、前置き、§1〜§7と、旧試験切替の対応表は変えていない。
 
@@ -125,3 +127,52 @@ NS04の元S／L／policy、NS02の同bytes／private ack／実Permit、NS03の�
 | 6 | 一緒に決めること | 案A。将来の回復条件はNS05§6を引き、書き換えない。release notesの制限の文は、NS02§12の形で1項目作る。Statusには最初から、RV10の処遇はAP01の個別の承認に当たり、まだ決まっていない受容はRV11から先を含むAP01全体のことだと書く。Statusの「限定リリースの公開方針」の言葉は落とさない |
 
 この承認で、20件の1件ごとの処遇、①-移行の試験の中身、RV11から先のlane、AP02の取り込みの時期、NS02§7とAP01詳細のStatusと前置きの「保証低下…は未承認」の扱いは決まらない。
+
+## 9 RV10の票の判定と一覧（2026-12-01承認）
+
+2026-12-01、ユーザーがRV10の判定と一覧の判定表をおすすめ案で承認した。§8の論点2のとおり、判定表の前に、通常経路と純粋側の既存の試験と20件を読むだけで照らし合わせ、結果をチャットで報告した。試験は流していない。判定表の材料は次のとおり。
+
+- 20件は、どれも `prepareNewReviewComposition` に `synthetic_io` を渡すfakeの経路で動き、`Date.prototype.toISOString` をspyで数えるか、失敗を差し込む。確かめているのは、Oを1回だけ読むこと、同じbytesの会計、固定の出力、取消・期限の通し方など、fakeの経路のつなぎ方である。
+- 純粋契約は、値kernel単体の試験が部品ごとに確かめている。`tests/review/release-observation.test.ts`（Oの採取：guard→時計1回→guard、時計の例外、逆行・先送り、再採取しない、close）、`tests/review/release-comparison.test.ts`（行の分類、22行・不正な行の拒否）、`tests/review/release-comparison-receipt.test.ts`（空200のOの非公開の保持、行の写し、別のownerの拒否、使ったhandleを戻さない、失敗でOと候補を消す）。これらのファイルは対応表§5の①に入っていないので、候補でも合格していると読める（推測）。
+- 通常sourceの行の分類（`src/review/bounded-source.ts`:170〜191）は、`tests/review/operator-release-fallback.test.ts`:110〜125と `tests/review/release-gate.test.ts`:31〜45が確かめている。Oを受け取る口は、fakeの経路が渡すときだけ使う。
+- 確かめる試験が見つからなかったのは、OU14（観測の中で取り消した後に時計が例外を投げる）の「先の取消を保つ」ことと、OU09・10の「行が不正ならOを読まない」順序である。純粋のkernelでは時計の例外は `reject` に渡るだけで、どちらを優先するかはsessionの側（最初の停止を保つ契約）で決まる。OU09・10の拒否そのものは、純粋側の試験が確かめている。
+- RV07では、通常経路の試験と同等とした8件を「①-削除（条件付き）」とし、実装の段で通常経路の試験が候補で合格することを確かめてから外すとした（[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§10の論点6）。
+- 対応表§5のOU13〜15（51〜53行）は、行の名前に `cancel`・`cancel_throw`・`deadline` が入っていて、台帳の入力（観測内cancel・cancel+throw・deadline）と名前で対応しそうだという作業側の見立てを、判定表に添えた（まだ確かめていない）。
+- 照らし合わせは、grepで探して読んだ範囲である。見つからなかったとした試験が、ほかのファイルにある可能性はある。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 純粋契約（と通常の分類）の部分を既存の試験が確かめている件（OU01〜13・15・16、CR03・05。OU14を除く）の処遇 | 案A。①-削除（条件付き）。実装の段で、挙げた純粋側・通常経路の試験が候補で合格することを確かめてから外す（RV07と同じ形） |
+| 2 | 既存の試験が見つからなかった部分の処遇 | 案A。OU14は①-移行（先の取消が時計の例外に上書きされないことを、sessionか純粋側で確かめる試験にする）。OU09・10は、Oを読まない順序がfakeのつなぎ方なので、①-削除（条件付き） |
+| 3 | fake専用の件（CR01・02）の処遇 | 案A。条件を付けない①-削除。純粋側の関連する試験は、参照として欄に書く |
+| 4 | 組の行（40〜46行のOU02〜08、49・50行のOU11／12、51〜53行のOU13〜15）の書き写し | 案A。OU02〜08とOU11／12は、組の中で処遇が同じなのでそのまま書く。OU13〜15は組の中で処遇が分かれるので、RV07の8〜13行と同じく、どの行にも組の中身を書き、「どの行がどれかは実装の段で照合する」を残す |
+| 5 | 一覧の欄の名前 | 案A。NS05§8の論点5のとおりの欄にする。ただし「通常経路の試験」を「通常経路・純粋側の試験」とする |
+
+一覧の「台帳の移行先の候補・差分参照（台帳のとおり）」は台帳のとおりに書いた。「通常経路・純粋側の試験」「純粋契約・通常の契約か」「根拠」の欄は、作業側が読んで書いたもので、判定表のとおりである。一覧に挙げた試験のファイルは、どれも `tests/review/` の下にある。
+
+| ID | 旧名前（`fullName`） | 台帳の分類 | 台帳の移行先の候補・差分参照（台帳のとおり） | 通常経路・純粋側の試験 | 純粋契約・通常の契約か | 処遇 | 根拠 |
+|---|---|---|---|---|---|---|---|
+| OU01 | `stops empty-200 fallback when its single observation UTC conversion fails` | 未対応 | — | 純粋：`release-observation.test.ts`:3 | 一部（時計の例外で拒み、1回だけ読む） | ①-削除（条件付き） | 純粋の部分は純粋側の試験にある。残りはfakeのつなぎ方 |
+| OU02 | `samples once for complete-200 $expected with no legacy resample`（rows=[]） | 部分対応 | DA13、NR17 | 純粋：`release-comparison.test.ts`:43〜58、`release-observation.test.ts`:14。通常：`operator-release-fallback.test.ts`:110〜125 | 一部（分類と1回だけ読むこと） | ①-削除（条件付き） | 分類は純粋側と通常経路の試験に、1回だけ読むことは純粋側の試験にある。残りはfakeのつなぎ方 |
+| OU03 | 同上（build_name=null） | 部分対応 | DA13 | 同上 | 一部 | ①-削除（条件付き） | 同上 |
+| OU04 | 同上（Australia） | 部分対応 | DA01、DA12 | 同上（通常：`release-gate.test.ts`:31〜45も） | 一部 | ①-削除（条件付き） | 同上 |
+| OU05 | 同上（未知のfamily） | 部分対応 | DA11 | 同上 | 一部 | ①-削除（条件付き） | 同上 |
+| OU06 | 同上（Australia+null） | 部分対応 | DA11 | 同上 | 一部 | ①-削除（条件付き） | 同上 |
+| OU07 | 同上（Australia 21行） | 部分対応 | DA11 | 同上 | 一部 | ①-削除（条件付き） | 同上 |
+| OU08 | 同上（Australia+Zurich） | 部分対応 | DA14 | 同上 | 一部 | ①-削除（条件付き） | 同上 |
+| OU09 | `does not read observation UTC for invalid row projection %#`（22行） | 未対応 | DA15 | 純粋：`release-comparison.test.ts`:120、`release-comparison-receipt.test.ts`:77 | 一部（22行を拒む） | ①-削除（条件付き） | 拒むことは純粋側の試験にある。Oを読まない順序はfakeのつなぎ方 |
+| OU10 | 同上（build_name=42） | 未対応 | DA15 | 純粋：`release-comparison.test.ts`:120 | 一部（不正な行を拒む） | ①-削除（条件付き） | 同上 |
+| OU11 | `rejects UTC %s without adjusting S or extending the monotonic budget`（逆行） | 未対応 | DC11 | 純粋：`release-observation.test.ts`:20、`release-comparison-receipt.test.ts`:77 | 一部（逆行・先送りを拒む） | ①-削除（条件付き） | 純粋の部分は純粋側の試験にある。残りはfakeのつなぎ方 |
+| OU12 | 同上（先送り） | 未対応 | DC11 | 同上 | 一部 | ①-削除（条件付き） | 同上 |
+| OU13 | `retains %s when it occurs during the observation read`（cancel） | 未対応 | DC03、DA09 | 純粋：`release-observation.test.ts`:24。通常：`bounded-source.test.ts`:220 | 一部（読んだ後のguardで止め、再採取しない） | ①-削除（条件付き） | 同上 |
+| OU14 | 同上（cancel+throw） | 未対応 | DC03、DA09 | 見つからなかった | はい（先の取消を時計の例外より優先する。sessionの最初の停止を保つ契約） | ①-移行 | 確かめる既存の試験がない |
+| OU15 | 同上（deadline） | 未対応 | DC03、DA09 | 純粋：`release-observation.test.ts`:24。通常：`bounded-source.test.ts`:69・252・309 | 一部 | ①-削除（条件付き） | 純粋の部分は純粋側の試験にある。残りはfakeのつなぎ方 |
+| OU16 | `does not reach the observation clock after cancellation of the delayed release body` | 部分対応 | DB-37 | 純粋：`release-observation.test.ts`:24（最初のguardで拒めば読まない） | 一部 | ①-削除（条件付き） | 同上 |
+| CR01 | `keeps the fixed fake legacy output and same-byte accounting %#`（rows=[]） | 部分対応 | DA01、DA16 | 参照：純粋の `release-comparison-receipt.test.ts`:6 | いいえ | ①-削除 | 固定のfakeの出力・会計・非公開の名前はfakeだけ |
+| CR02 | 同上（Australia） | 部分対応 | DA01、DA16 | 同上 | いいえ | ①-削除 | 同上 |
+| CR03 | `never reparses caller-mutated body storage or adopts an externally supplied candidate` | 部分対応 | DB-35、DA02 | 純粋：`release-comparison-receipt.test.ts`:18・24 | 一部（行の写し、別のownerの候補を拒む） | ①-削除（条件付き） | 純粋の部分は純粋側の試験にある。`synthetic_io` の候補の鍵を拒むのはfakeだけ |
+| CR05 | `closes after cancelled body delivery and does not reuse that run for a new candidate` | 部分対応 | DB-37、DC17 | 純粋：`release-comparison-receipt.test.ts`:33・41。通常：`bounded-source.test.ts`:231 | 一部（使い回さない、失敗で消す） | ①-削除（条件付き） | 純粋の部分は純粋側の試験にある。残りはfakeのつなぎ方 |
+
+20件のうち、①-削除が19件（条件付きが17件：OU01〜13・15・16、CR03・05。条件なしが2件：CR01・02）、①-移行が1件（OU14）。将来の回復条件は§6のとおりで、書き換えない。
+
+この承認で、OU14の①-移行の試験の中身（sessionと純粋側のどちらに足すか）、組の行の1件ずつの照合（実装の段）、release notesの制限の文、対応表§5への書き写し、RV11から先のlaneは決まらない。
