@@ -1,7 +1,9 @@
 # AP01 NS05：観測UTCの一度限り採取・空200保持と比較候補の時刻整合の保証レビュー
 
-Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.2 / Date: 2026-11-19。
+Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.3 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。20件の1件ごとの処遇は、まだ決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.3のレビュー修正：レビュー修正の基準HEADは`ee7e83c`（修正時のHEADは`ee7e83c`）。直前のcommitで足した§8の材料の箇条を、その場で直した。判定表の材料にあった、本書§6に将来の回復条件があることと、判定表の時点のStatusと前置きの「保証低下・旧試験削除…は未承認」を書き写していなかったため、本書§1の箇条に書き添えた。§8の論点の承認した案、Status、前置き、§1〜§7と、旧試験切替の対応表は変えていない。
 
 draft-0.2の決裁記録：記録時のHEADは`1fb60b7`。2026-12-01、ユーザーがRV10の票の進め方の判定表をおすすめ案で承認したことにより、§8を足し、Statusを改めた。Statusの太字の部分「MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、NS05の保証低下は未承認。」は`c1df154`で書いた文で、直前のcommitで足した文ではない。§1〜§7と、旧試験切替の対応表は変えていない。
 
@@ -109,7 +111,7 @@ NS04の元S／L／policy、NS02の同bytes／private ack／実Permit、NS03の�
 
 - RV10の①-保留は20件。`release-observation-session` のOU01〜16と、`release-comparison-receipt-session` のCR01〜03・CR05で、対応表§5の35〜54行。`m1` ではどれも `BoundedReadError: invalid_input` で失敗した。CR04はRV13で、族1（ED07）で扱い済みなので入れない。
 - [私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)の分類では、20件のうち部分対応が12件（OU02〜08・OU16・CR01〜03・CR05）、未対応が8件（OU01・OU09〜15）。移行先の候補は、ほとんどがDのDA・DCの試験である。
-- [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV10の行には「fake専用連続性は延期候補、純粋契約は補完」とあり、Dへobserved_atを事前に渡す試験では採取位置・clockの回数・元sourceのreceiptを回復しないこと、通常sourceのUTC採取は差し替えないことが書かれている。本書§1は、通常sourceの既存のrelease判断・C方式・設定代替・ReleasePermit・既存の公開shapeを非提供・削除の対象にせず、元class＋fake I/O（P）、独立した開発assembly（D）、値kernel単体を別の保証として分ける。
+- [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV10の行には「fake専用連続性は延期候補、純粋契約は補完」とあり、Dへobserved_atを事前に渡す試験では採取位置・clockの回数・元sourceのreceiptを回復しないこと、通常sourceのUTC採取は差し替えないことが書かれている。本書§1は、通常sourceの既存のrelease判断・C方式・設定代替・ReleasePermit・既存の公開shapeを非提供・削除の対象にせず、元class＋fake I/O（P）、独立した開発assembly（D）、値kernel単体を別の保証として分ける。本書§6に、将来の回復条件がある。判定表の時点のStatusは「限定リリースの公開方針だけ採用済みで、NS05の保証低下は未承認」で、前置きにも「保証低下・旧試験削除…は未承認」がある。
 - 対応表§5には、同じ名前の型の組が3つある（40〜46行のOU02〜08、49・50行のOU11／12、51〜53行のOU13〜15）。CR01・CR02（35・36行）は `%#` の番号で、組になっていない。
 - 通常経路と純粋側（値kernel単体）の既存の試験が20件と同じ保証をどこまで確かめているかは、まだ照らし合わせていない。判定表には、純粋側の試験の例として `release-observation.test.ts`・`release-comparison.test.ts` を挙げた（作業側の見立て）。
 
