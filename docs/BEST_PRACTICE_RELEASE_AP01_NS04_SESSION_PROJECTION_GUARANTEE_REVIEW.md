@@ -1,7 +1,9 @@
 # AP01 NS04：同sessionのstartedAt・全deadline・pin済みpolicyと実field照合の保証レビュー
 
-Version: release-ap01-ns04-session-projection-guarantee-draft-0.10 / Date: 2026-11-19。
+Version: release-ap01-ns04-session-projection-guarantee-draft-0.11 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-30、RV09の票の進め方を承認した（§7）。2026-12-01、RV09の票の判定と一覧を承認した（§8）。24件のうち①-削除が14件、①-移行が10件。同じ日、release notesの制限の文の案を承認した（§9）。CHANGELOGに載せる時期と版と、①-移行にした試験の中身は決まっていない。§7のとおり、RV09の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV10から先のlaneを含むAP01全体のことである。** 基準HEADは`f9aeb67`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS04／RV09を、旧case・未代替残差・将来回復条件へ対応付ける。試験成功・移行同等性判定は追加しない。§8の「通常経路の試験」の欄は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.11のレビュー修正：レビュー修正の基準HEADは`4d5cbd8`（修正時のHEADは`4d5cbd8`）。直前のcommitで§9に足した、承認した文を改めたという書き添えを、その場で直した。書き添えは英文の案と対訳の両方を改めたとしながら、言い換えは対訳の言葉だけを挙げていたため、英文の言い換えも挙げた。英文の案と対訳の中身、§9の論点の承認した案、Status、§1〜§8と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`946d90c`（修正時のHEADは`946d90c`）。直前のcommitで足した§9の英文の案と対訳を、ユーザーの指示で、その場で直した。英文の「the values pinned at configuration」と対訳の「設定のpin時の値」は、startedAtも設定のpinで決まったと読めたが、`src/servicenow/bounded-read.ts`ではstartedAtは518行（clockの段）で決まり、532行で設定のpin（529〜530行）の直後に、startedAt・deadline・policyをまとめて `#releaseInputOrigin` に固める。このため、「the values fixed when the session was created, right after its configuration pin」「sessionを作るとき（設定のpinの直後）に固めた値」に改め、承認した文を改めたことを§9にも書き添えた。§9の論点の承認した案、論点の表の後ろの書き添え、ほかの英文と対訳、Status、§1〜§8と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
@@ -201,7 +203,7 @@ source fallbackなしの専用artifact、元故障位置のcompiled対照、元c
 
 「pin時の値と照らし直す」は、`src/servicenow/bounded-read.ts`:532でsessionを作るときに `#releaseInputOrigin` を固め、411〜478行で照らし直すことを、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
 
-英文の案と対訳は、2026-12-01、`946d90c`のレビューを受けたユーザーの指示で、承認した文を改めた（draft-0.10のレビュー修正を参照）。startedAtは設定のpinより前に決まり、3つの値はsessionを作るときの設定のpinの直後に固めるため、「設定のpin時の値」を「sessionを作るとき（設定のpinの直後）に固めた値」とした。論点3の承認した案の文は変えていない。
+英文の案と対訳は、2026-12-01、`946d90c`のレビューを受けたユーザーの指示で、承認した文を改めた（draft-0.10のレビュー修正を参照）。startedAtは設定のpinより前に決まり、3つの値はsessionを作るときの設定のpinの直後に固めるため、英文の「the values pinned at configuration」を「the values fixed when the session was created, right after its configuration pin」に、対訳の「設定のpin時の値」を「sessionを作るとき（設定のpinの直後）に固めた値」にした。論点3の承認した案の文は変えていない。
 
 英文の案：
 
