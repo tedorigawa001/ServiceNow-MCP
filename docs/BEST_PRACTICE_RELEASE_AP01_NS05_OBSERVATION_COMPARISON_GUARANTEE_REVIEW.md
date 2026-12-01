@@ -1,7 +1,9 @@
 # AP01 NS05：観測UTCの一度限り採取・空200保持と比較候補の時刻整合の保証レビュー
 
-Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.1 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、NS05の保証低下は未承認。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。今回の試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.2 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。20件の1件ごとの処遇は、まだ決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.2の決裁記録：記録時のHEADは`1fb60b7`。2026-12-01、ユーザーがRV10の票の進め方の判定表をおすすめ案で承認したことにより、§8を足し、Statusを改めた。Statusの太字の部分「MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、NS05の保証低下は未承認。」は`c1df154`で書いた文で、直前のcommitで足した文ではない。§1〜§7と、旧試験切替の対応表は変えていない。
 
 正式発行口閉鎖・全体受付無効・通常経路未切替・C実行入口／body起動閉鎖・Unknown・VM／監視／telemetry調査保留を維持する。保証低下・旧試験削除／skip／期待値弱化・friend撤去・設定変更・公開は未承認。実装・発行／claim消費・負荷採取・試験再実行・build／pack・実接続・実通信・実機操作・コミット・Pushは行わない。元5秒期限・既定並列度、旧比較childの60秒・製品全体60秒・元attempt floorとLOAD6／LOAD7選択未承認も維持する。
 
@@ -100,3 +102,24 @@ NS04の元S／L／policy、NS02の同bytes／private ack／実Permit、NS03の�
 旧OU／CRの本文・正規台帳、観測／receipt／比較／handoffの値kernelと元session／sourceの固定hook、開発conditions／adoptionの該当本文、既存compiled3fixtureを静的に読み、直接assertと実装上の接続・追加回復条件を分けた。今回の実装・試験再実行・製品moduleのimport／実行・build／pack・保証回復判定は行っていない。
 
 2026-11-19の静的確認：本書とAP01親文書の2MDについて表8・ローカルlink62・明示anchor27、N5設計ID31（E10／O16／C5）、OU16／CR5variantの対応に重複・欠落がないことを確認した。旧分類は部分対応12／未対応9のままで、移行完了・試験成功数ではない。元variant・ISO回数／時計注入・bytes改変／外部candidate／推測keyのassertion、観測のclaim順・epochとISO照合・receipt消費／O保持・sourceのlegacy分岐前採取を静的照合した。AP01〜06未承認欄、末尾改行・表の列数・差分空白を確認し、tracked差分はAP01親MD1件、新規は本書1MD、stage0、製品・試験・設定の変更0だった。各閉鎖条件・Unknown・調査保留を維持し、保証低下受容・撤去・公開可の証拠は追加しない。
+
+## 8 RV10の票の進め方（2026-12-01承認）
+
+2026-12-01、ユーザーがRV10の票の進め方の判定表をおすすめ案で承認した。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§9の論点2（案B）と論点3で、laneごとに一度のAP01の審査とし、1件ごとの一覧を付けること、RV07で票の形を固めてからほかに写すこと、RV10の票で受け入れを決めるのはfake専用連続性の部分だけで、純粋契約（RV10）は受け入れの対象にしないことを決めている。RV07の票は[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§9〜§12、RV09の票は[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§7〜§9にある。判定表の材料は次のとおり。
+
+- RV10の①-保留は20件。`release-observation-session` のOU01〜16と、`release-comparison-receipt-session` のCR01〜03・CR05で、対応表§5の35〜54行。`m1` ではどれも `BoundedReadError: invalid_input` で失敗した。CR04はRV13で、族1（ED07）で扱い済みなので入れない。
+- [私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)の分類では、20件のうち部分対応が12件（OU02〜08・OU16・CR01〜03・CR05）、未対応が8件（OU01・OU09〜15）。移行先の候補は、ほとんどがDのDA・DCの試験である。
+- [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV10の行には「fake専用連続性は延期候補、純粋契約は補完」とあり、Dへobserved_atを事前に渡す試験では採取位置・clockの回数・元sourceのreceiptを回復しないこと、通常sourceのUTC採取は差し替えないことが書かれている。本書§1は、通常sourceの既存のrelease判断・C方式・設定代替・ReleasePermit・既存の公開shapeを非提供・削除の対象にせず、元class＋fake I/O（P）、独立した開発assembly（D）、値kernel単体を別の保証として分ける。
+- 対応表§5には、同じ名前の型の組が3つある（40〜46行のOU02〜08、49・50行のOU11／12、51〜53行のOU13〜15）。CR01・CR02（35・36行）は `%#` の番号で、組になっていない。
+- 通常経路と純粋側（値kernel単体）の既存の試験が20件と同じ保証をどこまで確かめているかは、まだ照らし合わせていない。判定表には、純粋側の試験の例として `release-observation.test.ts`・`release-comparison.test.ts` を挙げた（作業側の見立て）。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 票の置き場所 | 案A。NS05に新しい節（§8）として足す。決まった後に、対応表§5の20件の処遇の欄だけを直す |
+| 2 | 票の前にすること | 案A。通常経路と純粋側の既存の試験と20件を、読むだけで照らし合わせる。「fake専用連続性」と「純粋契約・通常の契約」を分けてから票を作る。試験は流さない。結果は判定表の材料としてチャットで報告する |
+| 3 | 票の結論の形 | 案A。fake専用連続性だけの保証は、低下を受け入れて①-削除とする。純粋契約・通常の契約のうち、既存の試験が確かめていないものは①-移行とする（RV09と同じ） |
+| 4 | 判定表の数 | 案A。判定と1件ごとの一覧を1枚の判定表にまとめる。その後に、release notesの制限の文と、対応表§5への書き写しを続ける（RV09と同じ） |
+| 5 | 一覧の欄 | 案A。NS04§8と同じ欄にする。ただし「通常clock契約か」の代わりに「純粋契約・通常の契約か」とする |
+| 6 | 一緒に決めること | 案A。将来の回復条件はNS05§6を引き、書き換えない。release notesの制限の文は、NS02§12の形で1項目作る。Statusには最初から、RV10の処遇はAP01の個別の承認に当たり、まだ決まっていない受容はRV11から先を含むAP01全体のことだと書く。Statusの「限定リリースの公開方針」の言葉は落とさない |
+
+この承認で、20件の1件ごとの処遇、①-移行の試験の中身、RV11から先のlane、AP02の取り込みの時期、NS02§7とAP01詳細のStatusと前置きの「保証低下…は未承認」の扱いは決まらない。
