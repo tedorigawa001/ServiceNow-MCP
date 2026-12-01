@@ -1,7 +1,9 @@
 # AP01 NS05：観測UTCの一度限り採取・空200保持と比較候補の時刻整合の保証レビュー
 
-Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.4 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。同じ日、RV10の票の判定と一覧を承認した（§9）。20件のうち①-削除が19件（うち条件付きが17件）、①-移行が1件。release notesの制限の文と、①-移行にした試験の中身は決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。試験成功・移行同等性判定は追加しない。§9の「通常経路・純粋側の試験」の欄は、既存の試験との、読むだけの照らし合わせである。
+Version: release-ap01-ns05-observation-comparison-guarantee-draft-0.5 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-01、RV10の票の進め方を承認した（§8）。同じ日、RV10の票の判定と一覧を承認した（§9）。20件のうち①-削除が19件（うち条件付きが17件）、①-移行が1件。同じ日、release notesの制限の文の案を承認した（§10）。CHANGELOGに載せる時期と版と、①-移行にした試験の中身は決まっていない。§8のとおり、RV10の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV11から先のlaneを含むAP01全体のことである。** 基準HEADは`f360198`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS05／RV10について、旧case・未代替残差・将来回復条件を対応付ける。試験成功・移行同等性判定は追加しない。§9の「通常経路・純粋側の試験」の欄は、既存の試験との、読むだけの照らし合わせである。
+
+draft-0.5の決裁記録：記録時のHEADは`cfe5082`。2026-12-01、ユーザーがRV10のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§10を足し、Statusを改めた。Statusの太字の部分の「release notesの制限の文と、①-移行にした試験の中身は決まっていない。」は直前のcommitで足した文で、今の状態に合わせてその場で直した。§1〜§9と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
 draft-0.4の決裁記録：記録時のHEADは`3c757dc`。2026-12-01、ユーザーがRV10の判定と一覧の判定表をおすすめ案で承認したことにより、§9を足し、Statusを改めた。Statusの太字の部分の「20件の1件ごとの処遇は、まだ決まっていない。」は`ee7e83c`で足した文で、後ろの「今回の試験成功・移行同等性判定は追加しない。」は`c1df154`で書いた文である。どちらも直前のcommitで足した文ではない。後ろの文は、§9で既存の試験を読んで照らし合わせたことと食い違って読めないよう、「今回の」を除き、§9の欄が読むだけの照らし合わせであることを書き添えた。§1〜§8と、旧試験切替の対応表は変えていない。
 
@@ -176,3 +178,29 @@ NS04の元S／L／policy、NS02の同bytes／private ack／実Permit、NS03の�
 20件のうち、①-削除が19件（条件付きが17件：OU01〜13・15・16、CR03・05。条件なしが2件：CR01・02）、①-移行が1件（OU14）。将来の回復条件は§6のとおりで、書き換えない。
 
 この承認で、OU14の①-移行の試験の中身（sessionと純粋側のどちらに足すか）、組の行の1件ずつの照合（実装の段）、release notesの制限の文、対応表§5への書き写し、RV11から先のlaneは決まらない。
+
+## 10 RV10のrelease notesの制限の文（2026-12-01承認）
+
+2026-12-01、ユーザーがRV10のrelease notesの制限の文の判定表をおすすめ案で承認した。§8の論点6のとおり、[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§12の形で1項目作る。NS02§12で、`CHANGELOG.md` はAP06の段まで変えないこと、英文の案と日本語の対訳を作ること、試験の処遇の件数は書かないこと、通常経路は「この版の範囲に残る」とし試験し直したとは言わないこと、見出しは `### Not included in this release` とすること、票ごとに1項目ずつ足し公開の段でAP01の1つの段にまとめることが決まっている。NS02§12と[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§9では、範囲の方針でコードを取り除いたものではないという1文を入れている。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3のNS05／RV10の行は、非提供の範囲を「新しい同body bytes／観測UTC receipt・比較候補受理の本番接続」とし、本書§1は、通常sourceの既存のrelease判断・C方式・設定代替・ReleasePermit・既存の公開shapeを非提供・削除の対象にしない。[保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV10の行には「通常sourceのUTC採取挙動は差し替えず」とある。本書§9のとおり、純粋契約を確かめる値kernelは内部の部品で、公開の機能ではない。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 案を置く場所 | 案A。NS05に新しい節（§10）として記録する。`CHANGELOG.md` はAP06の段まで変えない |
+| 2 | 書く中身 | 案A。NS02§12・NS04§9と同じ構成にする。非提供の範囲、範囲の方針でコードを取り除いたものではないこと、通常経路は範囲に残り試験し直したとは言わないこと、言わないこと（安全・移行が終わった・壊れている）、AP01詳細への参照。件数、条件付き、①-移行の試験は書かない |
+| 3 | 非提供の経路の書き方 | 案A。「固定の200をpreparedまで運ぶ開発中の閉じた経路のうち、同じrelease bodyのbytesを数えて解析し、取得後のguardの後で観測UTCを一度だけ採り、空200でも非公開のreceiptに残し、比較の候補を受け取る接続」と書く。1項目だけで読めるようにする |
+| 4 | 範囲に残る通常経路の書き方 | 案A。通常sourceの既存のrelease判断とその観測の時刻、既存のC方式のrelease設定とその設定代替、ReleasePermit、既存の公開の結果のshapeを、具体的に挙げる（NS05§1と、保証回復レビューの「通常sourceのUTC採取挙動は差し替えず」に合わせる） |
+| 5 | 純粋側の値の部品に触れるか | 案A。触れない |
+
+「取得後のguardの後で観測UTCを一度だけ採り」は、純粋のkernel（`src/servicenow/review-kernel/release-observation.ts`:16〜22）のguard→時計→guardと、本書§1の表の「O」の行から、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
+
+英文の案：
+
+```text
+### Not included in this release
+
+- AP01 NS05/RV10: in the closed path under development that carries a fixed 200 transcript to the prepared state, the connection that charges and parses the same release body bytes, takes the observation UTC once after the post-read guard, keeps it in a private receipt even for an empty 200, and accepts the resulting comparison candidate is not offered as a production feature. This is a scope decision, not a removal of its code. The normal source's existing release decision and its observation time, the existing C-mode release configuration and its configured fallback, ReleasePermit and the existing public result shape stay within this release's scope; this note does not claim that they were re-tested. Not offering this connection does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
+```
+
+日本語の対訳：AP01 NS05／RV10：固定の200のtranscriptをpreparedまで運ぶ開発中の閉じた経路のうち、同じrelease bodyのbytesを数えて解析し、取得後のguardの後で観測UTCを一度だけ採り、空200でも非公開のreceiptに残し、比較の候補を受け取る接続は、本番の機能として提供しない。これは範囲の方針で、コードを取り除いたものではない。通常sourceの既存のrelease判断とその観測の時刻、既存のC方式のrelease設定とその設定代替、ReleasePermit、既存の公開の結果のshapeは、この版の範囲に残る。この文は、それらを試験し直したとは言わない。この接続を提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
+
+この承認で、`CHANGELOG.md` に載せる時期と版（AP06）、公開の段でAP01の項目をどうまとめるか、OU14の①-移行の試験の中身、対応表§5への書き写し、RV11から先のlaneは決まらない。
