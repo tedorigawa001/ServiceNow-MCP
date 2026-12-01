@@ -1,7 +1,9 @@
 # AP01 NS04：同sessionのstartedAt・全deadline・pin済みpolicyと実field照合の保証レビュー
 
-Version: release-ap01-ns04-session-projection-guarantee-draft-0.9 / Date: 2026-11-19。
+Version: release-ap01-ns04-session-projection-guarantee-draft-0.10 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-30、RV09の票の進め方を承認した（§7）。2026-12-01、RV09の票の判定と一覧を承認した（§8）。24件のうち①-削除が14件、①-移行が10件。同じ日、release notesの制限の文の案を承認した（§9）。CHANGELOGに載せる時期と版と、①-移行にした試験の中身は決まっていない。§7のとおり、RV09の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV10から先のlaneを含むAP01全体のことである。** 基準HEADは`f9aeb67`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS04／RV09を、旧case・未代替残差・将来回復条件へ対応付ける。試験成功・移行同等性判定は追加しない。§8の「通常経路の試験」の欄は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.10のレビュー修正：レビュー修正の基準HEADは`946d90c`（修正時のHEADは`946d90c`）。直前のcommitで足した§9の英文の案と対訳を、ユーザーの指示で、その場で直した。英文の「the values pinned at configuration」と対訳の「設定のpin時の値」は、startedAtも設定のpinで決まったと読めたが、`src/servicenow/bounded-read.ts`ではstartedAtは518行（clockの段）で決まり、532行で設定のpin（529〜530行）の直後に、startedAt・deadline・policyをまとめて `#releaseInputOrigin` に固める。このため、「the values fixed when the session was created, right after its configuration pin」「sessionを作るとき（設定のpinの直後）に固めた値」に改め、承認した文を改めたことを§9にも書き添えた。§9の論点の承認した案、論点の表の後ろの書き添え、ほかの英文と対訳、Status、§1〜§8と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
 draft-0.9の決裁記録：記録時のHEADは`84aab5f`。2026-12-01、ユーザーがRV09のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§9を足し、Statusを改めた。Statusの太字の部分の「release notesの制限の文と、①-移行にした試験の中身は決まっていない。」は`9721f69`で足した文で、直前のcommitで足した文ではない。§1〜§8と、旧試験切替の対応表と、`CHANGELOG.md`は変えていない。
 
@@ -199,14 +201,16 @@ source fallbackなしの専用artifact、元故障位置のcompiled対照、元c
 
 「pin時の値と照らし直す」は、`src/servicenow/bounded-read.ts`:532でsessionを作るときに `#releaseInputOrigin` を固め、411〜478行で照らし直すことを、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
 
+英文の案と対訳は、2026-12-01、`946d90c`のレビューを受けたユーザーの指示で、承認した文を改めた（draft-0.10のレビュー修正を参照）。startedAtは設定のpinより前に決まり、3つの値はsessionを作るときの設定のpinの直後に固めるため、「設定のpin時の値」を「sessionを作るとき（設定のpinの直後）に固めた値」とした。論点3の承認した案の文は変えていない。
+
 英文の案：
 
 ```text
 ### Not included in this release
 
-- AP01 NS04/RV09: in the closed path under development that carries a fixed 200 transcript to the prepared state, the read-only projection that hands the same session's start time, full deadline and pinned release policy to the release step, and re-checks them against the values pinned at configuration, is not offered as a production feature. This is a scope decision, not a removal of its code. The normal session's start time, whole-run deadline, existing deadline getter, configuration pin and its validity boundary, and the normal source decision stay within this release's scope; this note does not claim that they were re-tested. Not offering this projection does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
+- AP01 NS04/RV09: in the closed path under development that carries a fixed 200 transcript to the prepared state, the read-only projection that hands the same session's start time, full deadline and pinned release policy to the release step, and re-checks them against the values fixed when the session was created, right after its configuration pin, is not offered as a production feature. This is a scope decision, not a removal of its code. The normal session's start time, whole-run deadline, existing deadline getter, configuration pin and its validity boundary, and the normal source decision stay within this release's scope; this note does not claim that they were re-tested. Not offering this projection does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
 ```
 
-日本語の対訳：AP01 NS04／RV09：固定の200のtranscriptをpreparedまで運ぶ開発中の閉じた経路のうち、同じsessionの開始時刻・全deadline・pin済みのrelease policyをreleaseの段へ渡し、設定のpin時の値と照らし直すreadonlyのprojectionは、本番の機能として提供しない。これは範囲の方針で、コードを取り除いたものではない。通常sessionの開始時刻、実行全体のdeadline、既存のdeadline getter、設定のpinとその有効期間の境界、通常sourceの判断は、この版の範囲に残る。この文は、それらを試験し直したとは言わない。このprojectionを提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
+日本語の対訳：AP01 NS04／RV09：固定の200のtranscriptをpreparedまで運ぶ開発中の閉じた経路のうち、同じsessionの開始時刻・全deadline・pin済みのrelease policyをreleaseの段へ渡し、sessionを作るとき（設定のpinの直後）に固めた値と照らし直すreadonlyのprojectionは、本番の機能として提供しない。これは範囲の方針で、コードを取り除いたものではない。通常sessionの開始時刻、実行全体のdeadline、既存のdeadline getter、設定のpinとその有効期間の境界、通常sourceの判断は、この版の範囲に残る。この文は、それらを試験し直したとは言わない。このprojectionを提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
 
 この承認で、`CHANGELOG.md` に載せる時期と版（AP06）、公開の段でAP01の項目をどうまとめるか、①-移行の試験の中身、対応表§5への書き写し、RV10から先のlaneは決まらない。
