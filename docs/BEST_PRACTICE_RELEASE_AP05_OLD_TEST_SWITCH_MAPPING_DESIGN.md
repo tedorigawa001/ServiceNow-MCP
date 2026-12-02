@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.23 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件のうち、RV07の32件とRV09の24件は処遇を決めた（NS02§9〜§12、NS04§7〜§9）。ほかの26件は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.24 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件のうち、RV07の32件、RV09の24件、RV10の20件は処遇を決めた（NS02§9〜§12、NS04§7〜§9、NS05§8〜§10）。ほかの6件（RV11）は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.24の決裁記録：記録時のHEADは`85c5f68`。2026-12-02、ユーザーがRV10の処遇の書き写しの判定表をおすすめ案で承認したことにより、§5の20行（35〜54行）の処遇の欄を直し、§5の末尾に書き写しの記録を足し、Statusと§3の族2の状態の欄を改めた。Statusと§3の「82件のうち、RV07の32件とRV09の24件は処遇を決めた（NS02§9〜§12、NS04§7〜§9）。ほかの26件は①-保留」は`e0b2fca`で書いた文で、直前のcommitで足した文ではない。§4・§6〜§9と、§5のほかの行と、RV07・RV09の書き写しの記録は変えていない。
 
 draft-0.23のレビュー修正：レビュー修正の基準HEADは`e0b2fca`（修正時のHEADは`e0b2fca`）。直前のcommitで§5の末尾に足したRV09の書き写しの記録を、その場で直した。「§2のとおり、処遇の根拠は1件ごとに…ある」は、§2が1件ごとの根拠を①-削除にだけ求めているのに、①-移行にも求めているように読めたため、RV07の記録と同じく①-削除に限り、①-移行の根拠も同じ欄にあることを括弧で書き添えた。§5の処遇の欄、Status、§3と、§4・§6〜§9と、RV07の書き写しの記録は変えていない。
 
@@ -79,7 +81,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 順 | 族 | `m1` での中身 | 台帳 | 状態 |
 |---|---|---|---|---|
 | 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表を承認（§4）。実装は未着手 |
-| 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件のうち、RV07の32件とRV09の24件は処遇を決めた（NS02§9〜§12、NS04§7〜§9）。ほかの26件は①-保留で、laneごとのAP01の審査が要る |
+| 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件のうち、RV07の32件、RV09の24件、RV10の20件は処遇を決めた（NS02§9〜§12、NS04§7〜§9、NS05§8〜§10）。ほかの6件（RV11）は①-保留で、laneごとのAP01の審査が要る |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 対応表を承認（§6）。35件は①-保留で、RV06・RV08のAP01の審査が要る |
 | 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 対応表を承認（§7）。655件は①-保留で、laneごとのAP01の審査が要る |
 | 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 対応表を承認（§8）。全部を①-保留とし、B-03の別の承認で決める |
@@ -167,26 +169,26 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 32 | `private-composition-ack` | rejects hard deadline equality after dispatch and clears delayed fake I/O | ACK-37 | RV07 | `BoundedReadError: invalid_input` | ①-移行（期限。RV07、NS02§11） |
 | 33 | `private-composition-boundary` | keeps a non-stopping phase cutoff raised by the session guard after parent acceptance as phase_deadline_exceeded | ACKB-01 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
 | 34 | `private-composition-boundary` | refuses a non-200 release before the source can treat a missing body as an observation | ACKB-02 | RV07 | `BoundedReadError: invalid_input` | ①-削除（RV07、NS02§11） |
-| 35 | `release-comparison-receipt-session` | keeps the fixed fake legacy output and same-byte accounting 0 | CR01 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 36 | `release-comparison-receipt-session` | keeps the fixed fake legacy output and same-byte accounting 1 | CR02 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 37 | `release-comparison-receipt-session` | never reparses caller-mutated body storage or adopts an externally supplied candidate | CR03 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 38 | `release-comparison-receipt-session` | closes after cancelled body delivery and does not reuse that run for a new candidate | CR05 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 39 | `release-observation-session` | stops empty-200 fallback when its single observation UTC conversion fails | OU01 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 40 | `release-observation-session` | samples once for complete-200 operator_config with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 41 | `release-observation-session` | samples once for complete-200 operator_config with no legacy resample #2 | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 42 | `release-observation-session` | samples once for complete-200 sys_cluster_state.build_name with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 43 | `release-observation-session` | samples once for complete-200 none with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 44 | `release-observation-session` | samples once for complete-200 none with no legacy resample #2 | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 45 | `release-observation-session` | samples once for complete-200 none with no legacy resample #3 | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 46 | `release-observation-session` | samples once for complete-200 conflict with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 47 | `release-observation-session` | does not read observation UTC for invalid row projection 0 | OU09 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 48 | `release-observation-session` | does not read observation UTC for invalid row projection 1 | OU10 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 49 | `release-observation-session` | rejects UTC reverse without adjusting S or extending the monotonic budget | OU11 か OU12（同上） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 50 | `release-observation-session` | rejects UTC forward without adjusting S or extending the monotonic budget | OU11 か OU12（同上） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 51 | `release-observation-session` | retains cancel when it occurs during the observation read | OU13〜OU15 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 52 | `release-observation-session` | retains cancel_throw when it occurs during the observation read | OU13〜OU15 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 53 | `release-observation-session` | retains deadline when it occurs during the observation read | OU13〜OU15 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
-| 54 | `release-observation-session` | does not reach the observation clock after cancellation of the delayed release body | OU16 | RV10 | `BoundedReadError: invalid_input` | ①-保留 |
+| 35 | `release-comparison-receipt-session` | keeps the fixed fake legacy output and same-byte accounting 0 | CR01 | RV10 | `BoundedReadError: invalid_input` | ①-削除（RV10、NS05§9） |
+| 36 | `release-comparison-receipt-session` | keeps the fixed fake legacy output and same-byte accounting 1 | CR02 | RV10 | `BoundedReadError: invalid_input` | ①-削除（RV10、NS05§9） |
+| 37 | `release-comparison-receipt-session` | never reparses caller-mutated body storage or adopts an externally supplied candidate | CR03 | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 38 | `release-comparison-receipt-session` | closes after cancelled body delivery and does not reuse that run for a new candidate | CR05 | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 39 | `release-observation-session` | stops empty-200 fallback when its single observation UTC conversion fails | OU01 | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 40 | `release-observation-session` | samples once for complete-200 operator_config with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 41 | `release-observation-session` | samples once for complete-200 operator_config with no legacy resample #2 | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 42 | `release-observation-session` | samples once for complete-200 sys_cluster_state.build_name with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 43 | `release-observation-session` | samples once for complete-200 none with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 44 | `release-observation-session` | samples once for complete-200 none with no legacy resample #2 | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 45 | `release-observation-session` | samples once for complete-200 none with no legacy resample #3 | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 46 | `release-observation-session` | samples once for complete-200 conflict with no legacy resample | OU02〜OU08 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 47 | `release-observation-session` | does not read observation UTC for invalid row projection 0 | OU09 | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 48 | `release-observation-session` | does not read observation UTC for invalid row projection 1 | OU10 | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 49 | `release-observation-session` | rejects UTC reverse without adjusting S or extending the monotonic budget | OU11 か OU12（同上） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 50 | `release-observation-session` | rejects UTC forward without adjusting S or extending the monotonic budget | OU11 か OU12（同上） | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
+| 51 | `release-observation-session` | retains cancel when it occurs during the observation read | OU13〜OU15 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | OU14は①-移行（先の取消を保つ）、OU13・15は①-削除（条件付き）。RV10、NS05§9。どの行がどれかは実装の段で照合する |
+| 52 | `release-observation-session` | retains cancel_throw when it occurs during the observation read | OU13〜OU15 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | OU14は①-移行（先の取消を保つ）、OU13・15は①-削除（条件付き）。RV10、NS05§9。どの行がどれかは実装の段で照合する |
+| 53 | `release-observation-session` | retains deadline when it occurs during the observation read | OU13〜OU15 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV10 | `BoundedReadError: invalid_input` | OU14は①-移行（先の取消を保つ）、OU13・15は①-削除（条件付き）。RV10、NS05§9。どの行がどれかは実装の段で照合する |
+| 54 | `release-observation-session` | does not reach the observation clock after cancellation of the delayed release body | OU16 | RV10 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV10、NS05§9） |
 | 55 | `release-session-projection` | stops the fake continuation when the getter differs from the full deadline used at configuration pin | SP01 | RV09 | `BoundedReadError: invalid_input` | ①-削除（RV09、NS04§8） |
 | 56 | `release-session-projection` | reads the existing getter once for the same pinned session at full L=60000 | SP02 | RV09 | `BoundedReadError: invalid_input` | ①-移行（getterがLのとおり。RV09、NS04§8） |
 | 57 | `release-session-projection` | reads the existing getter once for the same pinned session at full L=10000 | SP03 | RV09 | `BoundedReadError: invalid_input` | ①-移行（getterがLのとおり。RV09、NS04§8） |
@@ -223,6 +225,8 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 RV07の処遇の書き写し（2026-11-30）：2026-11-30、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§9の論点3（「決まった後に、対応表§5の32件の処遇の欄だけを直す」）のとおり、RV07の票（NS02§9〜§12）で決めた処遇を、上の表の32行の処遇の欄に書き写した。①-削除は15件（うち条件付きが8件）、①-移行は17件。§2のとおり、①-削除の根拠は1件ごとにNS02§11の根拠の欄にある。NS02§9のとおり、RV07の票はAP01のlaneごとの審査で、§2のAP01の個別の承認に当たる。「条件付き」は、NS02§10の論点6のとおり、実装の段で通常経路の試験が候補で合格することを確かめてから外す。同じ名前の型の組のうち、8〜13行（ACK-08〜13）と20・21行（ACK-20／21）は組の中で処遇が違うため、どの行にも組の中身を書き、どの行がどれかは2026-11-28の承認のとおり実装の段で照合する。17〜19行（ACK-17〜19）は3件とも同じ処遇なので、そのまま書いた。試験ファイルの `it.each` の並びは台帳の順と同じだが、`m1` の「#2」などの番号がその順に付いているかは確かめていない。ほかの行、表の他の欄、上の承認した論点は変えていない。この書き写しで、組の行の照合、①-移行の新しい試験の中身、AP02の取り込みの時期、RV09から先のlaneの処遇は決まらない。
 
 RV09の処遇の書き写し（2026-12-01）：2026-12-01、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§7の論点1（「決まった後に、対応表§5の24件の処遇の欄だけを直す」）のとおり、RV09の票（NS04§7〜§9）で決めた処遇を、上の表の24行（55〜78行）の処遇の欄に書き写した。①-削除は14件、①-移行は10件で、条件付きの①-削除はない。§2のとおり、①-削除の根拠は1件ごとにNS04§8の根拠の欄にある（①-移行の根拠も同じ欄にある）。NS04§7のとおり、RV09の票はAP01のlaneごとの審査で、§2のAP01の個別の承認に当たる。①-移行は、NS04§8の論点2のとおり、通常のsessionでその部分だけを確かめる試験にする。処遇の欄の括弧の中の「getterがLのとおり」などは、移す部分を短く書いたものである。同じ名前の型の組（62〜64行のSP08〜10、65・66行のSP11／12、68〜70行のSP14〜16、73〜76行のSP19〜22）は、NS04§8の論点4のとおり、組の中で処遇が同じなので、そのまま書き、どの行がどれかは2026-11-28の承認のとおり実装の段で照合する。ほかの行、表の他の欄、上の承認した論点、RV07の書き写しの記録は変えていない。この書き写しで、組の行の照合、①-移行の試験の中身、RV10から先のlaneの処遇、AP02の取り込みの時期は決まらない。
+
+RV10の処遇の書き写し（2026-12-02）：2026-12-02、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS05](BEST_PRACTICE_RELEASE_AP01_NS05_OBSERVATION_COMPARISON_GUARANTEE_REVIEW.md)§8の論点1（「決まった後に、対応表§5の20件の処遇の欄だけを直す」）のとおり、RV10の票（NS05§8〜§10）で決めた処遇を、上の表の20行（35〜54行）の処遇の欄に書き写した。①-削除は19件（うち条件付きが17件）、①-移行は1件（OU14）。「条件付き」は、NS05§9の論点1のとおり（RV07と同じ形。NS02§10の論点6）、実装の段で、挙げた純粋側・通常経路の試験が候補で合格することを確かめてから外す。§2のとおり、①-削除の根拠は1件ごとにNS05§9の根拠の欄にある（①-移行の根拠も同じ欄にある）。NS05§8のとおり、RV10の票はAP01のlaneごとの審査で、§2のAP01の個別の承認に当たる。OU14の処遇の欄の括弧の中の「先の取消を保つ」は、移す部分を短く書いたものである。同じ名前の型の組のうち、51〜53行（OU13〜15）は、NS05§9の論点4のとおり、組の中で処遇が分かれるので、RV07の8〜13行と同じく、どの行にも組の中身を書き、どの行がどれかは2026-11-28の承認のとおり実装の段で照合する。40〜46行（OU02〜08）と49・50行（OU11／12）は、組の中で処遇が同じなので、そのまま書いた。35・36行（CR01・02）は `%#` の番号の行で、組になっていない。ほかの行、表の他の欄、上の承認した論点、RV07・RV09の書き写しの記録は変えていない。この書き写しで、組の行の照合、OU14の①-移行の試験の中身、RV11のlaneの処遇、AP02の取り込みの時期は決まらない。
 
 ## 6 族3：SAのprobeの族（2026-11-28承認）
 
