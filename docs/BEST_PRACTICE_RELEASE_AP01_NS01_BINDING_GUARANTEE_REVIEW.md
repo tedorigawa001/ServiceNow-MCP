@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.3 / Date: 2026-11-18。
+Version: release-ap01-ns01-binding-guarantee-draft-0.4 / Date: 2026-11-18。
 Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。72件（族3の35件と族4の37件）の1件ごとの処遇は、まだ決まっていない。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.4のレビュー修正：レビュー修正の基準HEADは`c9815d0`（修正時のHEADは`c9815d0`）。直前のcommitで足した§8の材料の箇条を、その場で直した。「対応表§6・§7の論点1は、それで72件の保証まで受け入れたわけではないとする」は、§7の論点1がED03の受け入れの範囲には触れず、ND旧rootを配布物から外していたことを根拠にしないとしているため、§6の論点1と§7の論点1の言葉に分けて書き直した。§8の承認した案、Status、§1〜§7と、前置きと、NS03と、旧試験切替の対応表は変えていない。
 
 draft-0.3の決裁記録：記録時のHEADは`7329924`。2026-12-02、ユーザーがRV06・RV08の票の進め方の判定表をおすすめ案で承認したことにより、§8を足し、Statusを改めた。Statusの太字の部分は`611305d`で書いた文で、直前のcommitで足した文ではない。§8の論点8のとおり、「MDによる承認前整理。限定リリースの公開方針だけ採用済みで、」を「…として始めた文書。限定リリースの公開方針は採用済み」とし、「NS01の保証低下は未承認」を、§8の承認と、まだ決まっていないことの文に置き換えた。§1〜§7と、前置きと、旧試験切替の対応表は変えていない。NS03は、同じ論点8のとおりStatusだけを改めた。
 
@@ -103,7 +105,7 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 
 - RV06・RV08の①-保留は72件。族3の35件（SA-01〜24、SAB-01〜11。対応表§6）は、候補ではprobeのmoduleがなくファイルが読み込めない。族4の37件（ND-01〜29、NDB-01〜08。[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)）は、旧rootがなくファイルが読み込めない。
 - [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§4の割り振りでは、SA-01〜24は「RV06／08、通常の会計・入力制約はRV04を維持」、SAB-01〜11とNDB-01〜08は「RV06／08」、ND-01は「RV01のfactory維持とRV06のnative未生成連続性を分離」、ND-02〜29は「RV06／08／12、通常予算はRV04を維持」。同§3は、RV06・RV08を「限定公開では延期候補」とし、RV06の行は「旧実class連続保証低下を個別承認する」、RV08の行は「通常RV01／04／05の同期停止・解放は延期不可」とする。
-- ED02（旧SA取得・登録・runnerと再取得拒否）とED03（旧ND friendの取得から専用driverへの経路と、同じslotの再取得の同期拒否）は、非提供として受け入れ済み（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3・§7）。対応表§6・§7の論点1は、それで72件の保証まで受け入れたわけではないとする。ED03の範囲は「通常lifecycle、共有診断・resource所有・無bridgeの注入、B-03／UN62は含めない」。
+- ED02（旧SA取得・登録・runnerと再取得拒否）とED03（旧ND friendの取得から専用driverへの経路と、同じslotの再取得の同期拒否）は、非提供として受け入れ済み（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3・§7）。対応表§6の論点1は、ED02について「ED02で受け入れたのは『旧SA取得・登録・runnerと再取得拒否の保証』で、SAのlaneを通して確かめていた通常経路の保証…まで、非提供として受け入れたわけではない」とし、§7の論点1は「ND旧rootを配布物から外していたことは、保証低下を受け入れた根拠にならない」とする。ED03の範囲は「通常lifecycle、共有診断・resource所有・無bridgeの注入、B-03／UN62は含めない」。
 - 本書は主要6caseと隣接8case（§3・§4）を、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)は主要12caseと隣接6case（NS03§3・§4）を対応付けている。2つの文書にIDが出てくる旧caseは、重なりを除いて28件（SA 2・SAB 11・ND 7・NDB 8。grepで数えた）で、72件のうち44件（SA 22件・ND 22件）はどちらにも出てこない。将来の回復条件は、本書§6とNS03§6にある。
 - RV07〜RV11は1つのlaneが1つのNS文書に対応していたが、RV06・RV08は2つのlaneが同じ72件を共有している。件数は、これまでで最も多かったRV07（32件）の2倍を超える。
 - 判定表の時点の本書のStatusは「限定リリースの公開方針だけ採用済みで、NS01の保証低下は未承認」で、NS03も同じ形だった。
