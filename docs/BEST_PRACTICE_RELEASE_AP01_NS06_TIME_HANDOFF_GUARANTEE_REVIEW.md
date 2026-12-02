@@ -1,7 +1,9 @@
 # AP01 NS06：同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビュー
 
-Version: release-ap01-ns06-time-handoff-guarantee-draft-0.11 / Date: 2026-11-19。
-Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§8に方針を記入済み（2026-11-22。切り離しの説明は、正式の候補検証 `f1` の結果で§10に記録した）。2026-12-02、RV11の票の進め方を承認した（§9）。2026-12-02、RV11の票の判定と一覧を承認し（§10）、6件の処遇を決め（6件とも①-削除、うち条件付きが1件）、§9の論点2のとおり同じ判定表で、U2を非提供として確定した。§9のとおり、RV11の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV06・RV08を含む残りのAP01のことである。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+Version: release-ap01-ns06-time-handoff-guarantee-draft-0.12 / Date: 2026-11-19。
+Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§8に方針を記入済み（2026-11-22。切り離しの説明は、正式の候補検証 `f1` の結果で§10に記録した）。2026-12-02、RV11の票の進め方を承認した（§9）。2026-12-02、RV11の票の判定と一覧を承認し（§10）、6件の処遇を決め（6件とも①-削除、うち条件付きが1件）、§9の論点2のとおり同じ判定表で、U2を非提供として確定した。同日、RV11のrelease notesの制限の文を承認した（§11）。§9のとおり、RV11の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV06・RV08を含む残りのAP01のことである。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.12の決裁記録：記録時のHEADは`8b28ae0`。2026-12-02、ユーザーがRV11のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§11を足し、Statusに1文を足した。Statusのほかの文は変えていない。§1〜§10と、前置きと、旧試験切替の対応表と、個別承認票は変えていない。
 
 draft-0.11のレビュー修正：レビュー修正の基準HEADは`de7cc6d`（修正時のHEADは`de7cc6d`）。直前のcommitで足したdraft-0.10のレビュー修正の記録を、その場で直した。「論点5が決めたのは前者の扱いだけ」は、§10の論点5が§10の置き場所と「§8は変えない」も決めているのに、範囲を書いていなかったため、「Statusの2つの文のうち、論点5が扱いを決めたのは前者だけ」とした。§10、Status、§1〜§9と、前置きと、旧試験切替の対応表は変えていない。
 
@@ -219,3 +221,38 @@ U2の処遇の確定（個別再審査）：論点4のとおり、U2（ED06のAP
 slotの「合格」は `f1` で `pass`・理由なし、PΔの「検出」はG03§26の「115行すべてで意図した失敗を検出」を指す。行ごとの理由の内訳は、封印した原記録では確かめていない。記録の際に読み直すと、G03§25の入力manifestの許容一覧は14行（MT29、MT66、MT76〜MT78、MT80、MT84〜MT86、MT100〜MT102、MT105、MT110）で、U2の17行は入っていない。G03§26は「101行は期待した1つの理由ちょうど、14行（許容一覧のある行）は許容した理由を伴った」としているので、U2の17行は理由1つちょうどの101行に入り、§8の項目1の「検出」の定義（理由が期待した1つだけ、許容一覧は空）にも当たると読める（作業側の読み）。
 
 この承認で、release notesの制限の文（個別承認票§5の文案のU2の行との重なりを含む）、対応表§5への書き写し、TH03の条件の確認（実装の段）、RV06・RV08、AP02の取り込みの時期、前置きの「保証低下…は未承認」の扱いは決まらない。
+
+## 11 RV11のrelease notesの制限の文（2026-12-02承認）
+
+2026-12-02、ユーザーがRV11のrelease notesの制限の文の判定表をおすすめ案で承認した。§9の論点5のとおり、RV10と同じ順（判定と一覧 → release notesの制限の文 → 対応表§5への書き写し）で進める。判定表の材料は次のとおり。
+
+- [NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§12で決めた形を、[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§9と[NS05](BEST_PRACTICE_RELEASE_AP01_NS05_OBSERVATION_COMPARISON_GUARANTEE_REVIEW.md)§10も使っている。`CHANGELOG.md` はAP06の段まで変えないこと、英文の案と日本語の対訳を作ること、見出しは `### Not included in this release` とすること、試験の処遇の件数は書かないこと、通常経路は「この版の範囲に残る」とし試験し直したとは言わないこと、言わないこと（安全・移行が終わった・壊れている）を書くこと、票ごとに1項目ずつ足し公開の段でAP01の1つの段にまとめることである。
+- [AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3のNS06／RV11の行は、非提供の範囲を「同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路」とする。本書§1は「既存の通常source→worker→出力・終了待ちを非提供／削除対象にしない」とし、§1の表は、既存のreviewed_atがT_i（取得の時刻）を使う契約で、解析終了時刻へ変更しないとする。開発中の閉じた経路の上位の時刻は固定のdiscardで終わり、§2のN6-E08は「現行はworkerへ進まない」とする。
+- NS02§12・NS04§9・NS05§10の英文の案には「This is a scope decision, not a removal of its code.」の1文がある。一方、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5の `### Removed` の文案には、すでにU2の行がある（「The fake I/O module … and the session's synthetic time continuation are removed; the release value modules under `dist/servicenow/review-kernel/` remain. (U3, U2)」）。RV11の守る対象の継続は、この行で「removed」と書かれる側なので、前の3つと同じ1文を置くと、この行と食い違う（作業側の読み）。AP02の取り込みの時期は決まっておらず、この版で継続が取り除かれるかは、AP06の段まで確定しない。NS02・NS04・NS05の同じ1文も、AP02（ED06・U3）が入れば同じ形で食い違う可能性がある（作業側の読み）。
+- 値の部品の `src/servicenow/review-kernel/release-time-handoff.ts` と `release-time-owner.ts` は残る。NS05§10の論点5では、純粋側の値の部品には触れないとした。
+- U2の確定の根拠は、§10の `f1` の候補検証の結果である。NS02§12の形では、試験の結果は書かない。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 案を置く場所 | 案A。NS06に新しい節（§11）として記録する。`CHANGELOG.md` はAP06の段まで変えない |
+| 2 | 書く中身 | 案A。NS05§10と同じ構成にする（非提供の範囲、通常経路は範囲に残り試験し直したとは言わないこと、言わないこと、AP01詳細§3への参照）。ただし、「コードを取り除いたものではない」の1文は論点5で扱う。件数、条件付き、`f1` の結果は書かない |
+| 3 | 非提供の経路の書き方 | 案A。「比較で受け取った観測の時刻を、上位の時刻のownerとworker jobへ引き渡す本番の接続」を非提供とし、開発中の閉じた経路では、この時刻は固定のdiscardまで持つだけでworkerへは届かなかった、と1文足す |
+| 4 | 範囲に残る通常経路の書き方 | 案B。Aに加えて、「取得の時刻を使う既存の `reviewed_at`」も挙げる（案Aは「既存の通常source→worker→出力の経路と、workerの終了待ち」） |
+| 5 | 「コードを取り除いたものではない」の1文と、Removedの項のU2の行との関係 | 案A。RV11の文にはこの1文を置かず、Removedも引かない（コードの扱いには触れない）。U2の行と、NS02・04・05の同じ1文との食い違いは、AP02の取り込みが決まった後、公開の段（AP06）でAP01の項目をまとめるときに扱う、と記録しておく |
+| 6 | 値の部品（`review-kernel` の時刻の値）に触れるか | 案A。触れない |
+
+論点5のとおり、ここに記録しておく：個別承認票§5の `### Removed` の文案のU2の行（「…the session's synthetic time continuation are removed…」）と、NS02§12・NS04§9・NS05§10の「This is a scope decision, not a removal of its code.」の1文との食い違いは、AP02の取り込みが決まった後、公開の段（AP06）でAP01の項目をまとめるときに扱う。個別承認票§5の文案と、NS02・NS04・NS05の文は、この承認では変えていない。
+
+「この時刻は固定のdiscardまで持つだけで、workerへは届かなかった」は、本書§1の表の「固定discard」の行と§2のN6-E08から、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
+
+英文の案：
+
+```text
+### Not included in this release
+
+- AP01 NS06/RV11: a production connection that hands the observation time of an accepted release comparison over to an upper time owner and a worker job is not offered. In the closed path under development that carries a fixed 200 transcript to the prepared state, this time was only held until a fixed discard and never reached a worker. The existing normal source → worker → output path, its wait for the worker to finish, and the existing reviewed_at, which uses the retrieval time, stay within this release's scope; this note does not claim that they were re-tested. Not offering this connection does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
+```
+
+日本語の対訳：AP01 NS06／RV11：比較で受け取った観測の時刻を、上位の時刻のownerとworker jobへ引き渡す本番の接続は、提供しない。固定の200のtranscriptをpreparedまで運ぶ開発中の閉じた経路では、この時刻は固定のdiscardまで持つだけで、workerへは届かなかった。既存の通常source→worker→出力の経路、workerの終了待ち、取得の時刻を使う既存の `reviewed_at` は、この版の範囲に残る。この文は、それらを試験し直したとは言わない。この接続を提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
+
+この承認で、`CHANGELOG.md` に載せる時期と版（AP06）、公開の段でAP01の項目をどうまとめるか、AP02の取り込みの時期、Removedの項との食い違いの最終的な扱い、対応表§5への書き写し、RV06・RV08は決まらない。
