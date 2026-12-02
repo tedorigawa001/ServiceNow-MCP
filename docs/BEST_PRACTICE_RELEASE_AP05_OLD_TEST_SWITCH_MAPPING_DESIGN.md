@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.25 / Date: 2026-11-28。
-Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件のうち、RV07の32件、RV09の24件、RV10の20件は処遇を決めた（NS02§9〜§12、NS04§7〜§9、NS05§8〜§10）。ほかの6件（RV11）は①-保留）。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+Version: release-ap05-old-test-switch-mapping-draft-0.26 / Date: 2026-11-28。
+Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件すべての処遇を決めた（RV07の32件、RV09の24件、RV10の20件、RV11の6件。NS02§9〜§12、NS04§7〜§9、NS05§8〜§10、NS06§9〜§11））。族3（SAのprobe）の対応表を同日に承認した（§6。35件は①-保留）。族4（ND旧root）の対応表を同日に承認した（§7。655件は①-保留、一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.26の決裁記録：記録時のHEADは`a90de25`。2026-12-02、ユーザーがRV11の処遇の書き写しの判定表をおすすめ案で承認したことにより、§5の6行（79〜84行）の処遇の欄を直し、§5の末尾に書き写しの記録を足し、Statusと§3の族2の状態の欄を改めた。Statusと§3の「82件のうち、RV07の32件、RV09の24件、RV10の20件は処遇を決めた（NS02§9〜§12、NS04§7〜§9、NS05§8〜§10）。ほかの6件（RV11）は①-保留」と、§3の「で、laneごとのAP01の審査が要る」は`4c527d2`で書いた文で、直前のcommitで足した文ではない。族2に①-保留が残らないため、前者を「82件すべての処遇を決めた（…）」とし、後者を落とした。§4・§6〜§9と、§5のほかの行と、RV07・RV09・RV10の書き写しの記録は変えていない。
 
 draft-0.25のレビュー修正：レビュー修正の基準HEADは`4c527d2`（修正時のHEADは`4c527d2`）。直前のcommitで§5の末尾に足したRV10の書き写しの記録を、その場で直した。「OU14の処遇の欄の括弧の中の」は、OU14だけの行はなく、括弧は51〜53行の組の処遇の欄の中にあるのに、OU14の行があるように読めたため、「51〜53行の処遇の欄の、OU14の括弧の中の」とした。§5の処遇の欄、Status、§3と、§4・§6〜§9と、RV07・RV09の書き写しの記録は変えていない。
 
@@ -83,7 +85,7 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 順 | 族 | `m1` での中身 | 台帳 | 状態 |
 |---|---|---|---|---|
 | 1 | ED01〜07の旧ID | ED01（SA-25）、ED02（SA-26）、ED03（ND-30）、ED04（ACK-34）、ED05（ACK-35）、ED06（ACK-36）、ED07（CR04）。処遇は個別承認票§7〜§11で決まっている | SA・ND・ACK・CR | 対応表を承認（§4）。実装は未着手 |
-| 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件のうち、RV07の32件、RV09の24件、RV10の20件は処遇を決めた（NS02§9〜§12、NS04§7〜§9、NS05§8〜§10）。ほかの6件（RV11）は①-保留で、laneごとのAP01の審査が要る |
+| 2 | `synthetic_io`・旧creationの族 | `private-composition-ack`（32件）・`private-composition-boundary`（2件）・`release-*` の4ファイル（50件） | ACK・ACKB、後続4ファイルの52 variant | 対応表を承認（§5）。82件すべての処遇を決めた（RV07の32件、RV09の24件、RV10の20件、RV11の6件。NS02§9〜§12、NS04§7〜§9、NS05§8〜§10、NS06§9〜§11） |
 | 3 | SAのprobeの族 | `source-status-binding`・`source-status-binding-boundary`・`source-status-probe-friend`（読み込めない3ファイル） | SA・SAB | 対応表を承認（§6）。35件は①-保留で、RV06・RV08のAP01の審査が要る |
 | 4 | ND旧rootの族 | 読み込めない7ファイル、`native-join-*` の7ファイル（460件）、`native-diagnostic-pure`（1件）、`native-join-generation` の旧版で合格した11件（候補では読み込めない。旧版でtimeoutした1件はG02§6の229件に入る） | ND・NDB（単体の試験の多くは台帳の外） | 対応表を承認（§7）。655件は①-保留で、laneごとのAP01の審査が要る |
 | 5 | PK01・PK03とfixture | PK01（`package-canonical-budget.mjs`）、PK03（`package-http-classification.mjs`）、撤去した名前を含むfixture 19（うち12は、どの試験のファイルにも名前が出てこない。使われ方はこの族で確かめる） | BD05（B-03） | 対応表を承認（§8）。全部を①-保留とし、B-03の別の承認で決める |
@@ -215,12 +217,12 @@ draft-0.1の決裁記録：記録時のHEADは`882715c`。2026-11-28、ユーザ
 | 76 | `release-session-projection` | rejects a corrupt getter value 60001 without creating a new deadline | SP19〜SP22 のどれか（同じ名前の型の行。1件ずつの対応は実装の段で照合する） | RV09 | `BoundedReadError: invalid_input` | ①-移行（deadlineMsの範囲。RV09、NS04§8） |
 | 77 | `release-session-projection` | does not let a getter exception replace an earlier cancellation | SP23 | RV09 | `BoundedReadError: invalid_input` | ①-削除（RV09、NS04§8） |
 | 78 | `release-session-projection` | refuses the pending value after session close and releases all timers | SP24 | RV09 | `BoundedReadError: invalid_input` | ①-削除（RV09、NS04§8） |
-| 79 | `release-time-handoff-session` | keeps fake prepared output, clocks and accounting after the private time handoff 0 | TH01 | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
-| 80 | `release-time-handoff-session` | keeps fake prepared output, clocks and accounting after the private time handoff 1 | TH02 | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
-| 81 | `release-time-handoff-session` | cannot transfer a normal comparison candidate when legacy release is not admitted | TH03 | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
-| 82 | `release-time-handoff-session` | stops at late injected monotonic-clock boundaries (sync), releases admission and exposes no time authority | TH04 か TH05（同上） | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
-| 83 | `release-time-handoff-session` | stops at late injected monotonic-clock boundaries (queued), releases admission and exposes no time authority | TH04 か TH05（同上） | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
-| 84 | `release-time-handoff-session` | stops synchronously at every post-O clock boundary, including the handoff, source-close and discard guards | TH06 | RV11 | `BoundedReadError: invalid_input` | ①-保留 |
+| 79 | `release-time-handoff-session` | keeps fake prepared output, clocks and accounting after the private time handoff 0 | TH01 | RV11 | `BoundedReadError: invalid_input` | ①-削除（RV11、NS06§10） |
+| 80 | `release-time-handoff-session` | keeps fake prepared output, clocks and accounting after the private time handoff 1 | TH02 | RV11 | `BoundedReadError: invalid_input` | ①-削除（RV11、NS06§10） |
+| 81 | `release-time-handoff-session` | cannot transfer a normal comparison candidate when legacy release is not admitted | TH03 | RV11 | `BoundedReadError: invalid_input` | ①-削除（条件付き。RV11、NS06§10） |
+| 82 | `release-time-handoff-session` | stops at late injected monotonic-clock boundaries (sync), releases admission and exposes no time authority | TH04 か TH05（同上） | RV11 | `BoundedReadError: invalid_input` | ①-削除（RV11、NS06§10） |
+| 83 | `release-time-handoff-session` | stops at late injected monotonic-clock boundaries (queued), releases admission and exposes no time authority | TH04 か TH05（同上） | RV11 | `BoundedReadError: invalid_input` | ①-削除（RV11、NS06§10） |
+| 84 | `release-time-handoff-session` | stops synchronously at every post-O clock boundary, including the handoff, source-close and discard guards | TH06 | RV11 | `BoundedReadError: invalid_input` | ①-削除（RV11、NS06§10） |
 
 この承認で、82件の最終的な処遇（laneごとのAP01の審査）、族3〜5、実装、AP02の撤去のmainへの取り込みは決まらない。
 
@@ -229,6 +231,8 @@ RV07の処遇の書き写し（2026-11-30）：2026-11-30、ユーザーが書�
 RV09の処遇の書き写し（2026-12-01）：2026-12-01、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§7の論点1（「決まった後に、対応表§5の24件の処遇の欄だけを直す」）のとおり、RV09の票（NS04§7〜§9）で決めた処遇を、上の表の24行（55〜78行）の処遇の欄に書き写した。①-削除は14件、①-移行は10件で、条件付きの①-削除はない。§2のとおり、①-削除の根拠は1件ごとにNS04§8の根拠の欄にある（①-移行の根拠も同じ欄にある）。NS04§7のとおり、RV09の票はAP01のlaneごとの審査で、§2のAP01の個別の承認に当たる。①-移行は、NS04§8の論点2のとおり、通常のsessionでその部分だけを確かめる試験にする。処遇の欄の括弧の中の「getterがLのとおり」などは、移す部分を短く書いたものである。同じ名前の型の組（62〜64行のSP08〜10、65・66行のSP11／12、68〜70行のSP14〜16、73〜76行のSP19〜22）は、NS04§8の論点4のとおり、組の中で処遇が同じなので、そのまま書き、どの行がどれかは2026-11-28の承認のとおり実装の段で照合する。ほかの行、表の他の欄、上の承認した論点、RV07の書き写しの記録は変えていない。この書き写しで、組の行の照合、①-移行の試験の中身、RV10から先のlaneの処遇、AP02の取り込みの時期は決まらない。
 
 RV10の処遇の書き写し（2026-12-02）：2026-12-02、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS05](BEST_PRACTICE_RELEASE_AP01_NS05_OBSERVATION_COMPARISON_GUARANTEE_REVIEW.md)§8の論点1（「決まった後に、対応表§5の20件の処遇の欄だけを直す」）のとおり、RV10の票（NS05§8〜§10）で決めた処遇を、上の表の20行（35〜54行）の処遇の欄に書き写した。①-削除は19件（うち条件付きが17件）、①-移行は1件（OU14）。「条件付き」は、NS05§9の論点1のとおり（RV07と同じ形。NS02§10の論点6）、実装の段で、挙げた純粋側・通常経路の試験が候補で合格することを確かめてから外す。§2のとおり、①-削除の根拠は1件ごとにNS05§9の根拠の欄にある（①-移行の根拠も同じ欄にある）。NS05§8のとおり、RV10の票はAP01のlaneごとの審査で、§2のAP01の個別の承認に当たる。51〜53行の処遇の欄の、OU14の括弧の中の「先の取消を保つ」は、移す部分を短く書いたものである。同じ名前の型の組のうち、51〜53行（OU13〜15）は、NS05§9の論点4のとおり、組の中で処遇が分かれるので、RV07の8〜13行と同じく、どの行にも組の中身を書き、どの行がどれかは2026-11-28の承認のとおり実装の段で照合する。40〜46行（OU02〜08）と49・50行（OU11／12）は、組の中で処遇が同じなので、そのまま書いた。35・36行（CR01・02）は `%#` の番号の行で、組になっていない。ほかの行、表の他の欄、上の承認した論点、RV07・RV09の書き写しの記録は変えていない。この書き写しで、組の行の照合、OU14の①-移行の試験の中身、RV11のlaneの処遇、AP02の取り込みの時期は決まらない。
+
+RV11の処遇の書き写し（2026-12-02）：2026-12-02、ユーザーが書き写しの判定表をおすすめ案で承認した。[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§9の論点1（「決まった後に、対応表§5の6件の処遇の欄だけを直す」）のとおり、RV11の票（NS06§9〜§11）で決めた処遇を、上の表の6行（79〜84行）の処遇の欄に書き写した。①-削除は6件（うち条件付きが1件：TH03）、①-移行は0件。「条件付き」は、NS06§10の論点2のとおり、実装の段で、挙げた通常経路・純粋側の試験が候補で合格することを確かめてから外す。§2のとおり、①-削除の根拠は1件ごとにNS06§10の根拠の欄にある。NS06§9のとおり、RV11の票はAP01のlaneごとの審査で、§2のAP01の個別の承認に当たる。82・83行（TH04 か TH05）は、NS06§10の論点6のとおり、組の中で処遇が同じなので、そのまま書いた。これで族2の82件すべての処遇が決まり、①-保留はなくなった。§8の7行（`compiled-release-time-handoff.mjs`）は族5の行で、B-03で決めるので、変えていない。ほかの行、表の他の欄、上の承認した論点、RV07・RV09・RV10の書き写しの記録は変えていない。この書き写しで、TH03の条件の確認、①-移行と条件付きの①-削除の実装、AP02の取り込みの時期、RV06・RV08は決まらない。
 
 ## 6 族3：SAのprobeの族（2026-11-28承認）
 
