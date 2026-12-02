@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.10 / Date: 2026-11-18。
+Version: release-ap01-ns01-binding-guarantee-draft-0.11 / Date: 2026-11-18。
 Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。同日、RV06・RV08のrelease notesの制限の文を承認した（§11）。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.11のレビュー修正：レビュー修正の基準HEADは`28903b7`（修正時のHEADは`28903b7`）。直前のcommitで足した§11を、その場で直した。AP01詳細§3の表の欄を「対象の欄」「回復の欄」と書いていたが、表の欄の名前は「未代替保証・正規caseの例」「将来その範囲を提供する前の回復条件」なので、材料の2つ目の箇条と表の下の段落の3か所を、欄の名前のとおりに直した。承認した案、英文の案と対訳、Status、§1〜§10と、前置きと、NS03と、旧試験切替の対応表と、族4の一覧と、個別承認票は変えていない。
 
 draft-0.10の決裁記録：記録時のHEADは`0dbb657`。2026-12-02、ユーザーがRV06・RV08のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§11を足し、Statusに1文を足した。Statusのほかの文は変えていない。§1〜§10と、前置きと、NS03と、旧試験切替の対応表と、族4の一覧と、個別承認票は変えていない。
 
@@ -279,7 +281,7 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 2026-12-02、ユーザーがRV06・RV08のrelease notesの制限の文の判定表をおすすめ案で承認した。§8の論点7のとおり、族4の判定と一覧の後に、RV06とRV08の2項目を1枚の判定表で決めた。判定表の材料は次のとおり。
 
 - [NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§12で決めた形を、[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§9、[NS05](BEST_PRACTICE_RELEASE_AP01_NS05_OBSERVATION_COMPARISON_GUARANTEE_REVIEW.md)§10、[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§11も使っている。`CHANGELOG.md` はAP06の段まで変えないこと、英文の案と日本語の対訳を作ること、見出しは `### Not included in this release` とすること、試験の処遇の件数は書かないこと、通常経路は「この版の範囲に残る」とし試験し直したとは言わないこと、言わないこと（安全・移行が終わった・壊れている）を書くこと、票ごとに1項目ずつ足し公開の段でAP01の1つの段にまとめることである。
-- [AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3は、非提供の範囲を、NS01／RV06の行で「閉鎖status／native laneを同実session／sourceへ正式結合する機能」、NS03／RV08の行で「閉鎖status／nativeの一度消費・draft採用と外側closeまでの新しい本番経路」とする。NS01の行の対象の欄には「同constructor・登録ready世代・同core／source」、NS03の行の対象の欄には「draft後失効、private return→外側close間取消、元floor再確認」がある。NS03の行の回復の欄には「confirmedでない解放はUnknownのまま」とある。
+- [AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3は、非提供の範囲を、NS01／RV06の行で「閉鎖status／native laneを同実session／sourceへ正式結合する機能」、NS03／RV08の行で「閉鎖status／nativeの一度消費・draft採用と外側closeまでの新しい本番経路」とする。NS01の行の「未代替保証・正規caseの例」の欄には「同constructor・登録ready世代・同core／source」、NS03の行の同じ欄には「draft後失効、private return→外側close間取消、元floor再確認」がある。NS03の行の「将来その範囲を提供する前の回復条件」の欄には「confirmedでない解放はUnknownのまま」とある。
 - 本書§1は「既存通常sourceのReleasePermit・C方式・認証・workerを非提供へ追加するものではない」とし、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§1は「通常source／workerの取消・終了・既存Permitの保証まで延期しない」とする。
 - NS02§12・NS04§9・NS05§10の英文の案には「This is a scope decision, not a removal of its code.」の1文がある。一方、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5の `### Removed` の文案には、AP02の段を条件とした「(With the AP02 S01/S06 stage) the status acceptance probe accessor `takeStatusAcceptanceProbe` is no longer exported. (ED02)」と「(With the AP02 S01/S06 ND stage) the native status composition probe accessor `takeNativeStatusCompositionProbe` is no longer exported. (ED03)」の行がある。RV06・RV08の閉じたlaneはこの2つの入口を通るので、前の3つと同じ1文を置くと、AP02が入ったときにこの2行と食い違う（作業側の読み）。RV11では同じ形の食い違いがあり、NS06§11の論点5で、1文を置かず、AP06の段で扱うと記録した。
 - AP01詳細§3は、旧ND単体のissuer／consumer・注入reader cleanup／provenance／seal（RV12、UN62）を「NS01〜06を非提供にしただけで放棄しない」とし、B-03に残す。NS06§11では、このような移行の責務には触れていない。
@@ -298,7 +300,7 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 
 論点3のとおり、ここに記録しておく：個別承認票§5の `### Removed` の文案のED02・ED03の行（AP02の段を条件として、`takeStatusAcceptanceProbe` と `takeNativeStatusCompositionProbe` をexportしなくなるとする行）と、NS02§12・NS04§9・NS05§10の「This is a scope decision, not a removal of its code.」の1文との食い違いは、NS06§11で記録したU2の行の食い違いと同じく、AP02の取り込みが決まった後、公開の段（AP06）でAP01の項目をまとめるときに扱う。個別承認票§5の文案と、NS02・NS04・NS05の文は、この承認では変えていない。
 
-論点6の案で「NS01§1の」「NS03§1の」に続けて引いた語句は、本書§1とNS03§1を作業側がrelease notesの言葉に言い換えたもので、両§1の原文そのものではない（原文は上の材料の箇条のとおり）。論点6の案の「NS01§1」は、判定表のとおりに写した。論点4・5の括弧の中は、AP01詳細§3のNS01・NS03の行の対象の欄から、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
+論点6の案で「NS01§1の」「NS03§1の」に続けて引いた語句は、本書§1とNS03§1を作業側がrelease notesの言葉に言い換えたもので、両§1の原文そのものではない（原文は上の材料の箇条のとおり）。論点6の案の「NS01§1」は、判定表のとおりに写した。論点4・5の括弧の中は、AP01詳細§3のNS01・NS03の行の「未代替保証・正規caseの例」の欄から、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
 
 英文の案：
 
