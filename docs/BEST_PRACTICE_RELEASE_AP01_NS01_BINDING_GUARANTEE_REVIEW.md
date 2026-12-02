@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.9 / Date: 2026-11-18。
-Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+Version: release-ap01-ns01-binding-guarantee-draft-0.10 / Date: 2026-11-18。
+Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。同日、RV06・RV08のrelease notesの制限の文を承認した（§11）。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.10の決裁記録：記録時のHEADは`0dbb657`。2026-12-02、ユーザーがRV06・RV08のrelease notesの制限の文の判定表をおすすめ案で承認したことにより、§11を足し、Statusに1文を足した。Statusのほかの文は変えていない。§1〜§10と、前置きと、NS03と、旧試験切替の対応表と、族4の一覧と、個別承認票は変えていない。
 
 draft-0.9のレビュー修正：レビュー修正の基準HEADは`b3f6757`（修正時のHEADは`b3f6757`）。直前のcommitで直した§10の材料と、足したdraft-0.8のレビュー修正の記録を、その場で直した。(1) ND-01・17を、工場で止まるものとして `#runNativeStatusProbe` を通るものの外に置いていたが、工場（`src/servicenow/bounded-read.ts`:191）は `#runNativeStatusProbe` の中にあり、次の箇条とも食い違っていた。入口で拒むものは `#runNativeStatusProbe` に届かず、工場で止まるものは `#probeStatusAcceptance` に届かない、と分けて書いた。(2) `review-native-*` のmoduleがどれも `review-bootstrap-contract.ts`:4〜6 から使われると読める文だったが、:4〜6 が読み込むのは `review-bootstrap-body`・`review-native-body`・`review-native-adapter` だけで、`review-native-contract` は `src` の中のどこからも読み込まれていない（grep）。分けて書いた。(3) draft-0.8の記録の書き出しの「draft-0.7の決裁記録の対象の文」は、実際には直していなかったので落とした。draft-0.8の記録の(2)と(1)の文も、(1)(2)に合わせて直した。結論、一覧の行、件数、承認した案、Status、§1〜§9と、前置きと、NS03と、旧試験切替の対応表と、族4の一覧は変えていない。
 
@@ -271,3 +273,44 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 37件のうち、①-削除が35件（条件なしが20件：ND-02・18・20〜29、NDB-01〜08。条件付きが15件：ND-01・03〜12・14〜16・19）、①-移行が2件（ND-13・17。SA-06・SA-18と同じ試験）。条件なしの①-削除は、論点1のとおり、RV06・RV08の閉じたlaneの連続性の低下を受け入れるものである。ND-02〜29の28件のRV12の部分は、§8の論点4のとおり、①-保留のままB-03で決める。「ED02・ED03・RV12との関係」の欄の「入口はED03の範囲」は、37件が、旧friendを取った入口 `probeNativeStatusComposition` を通ることを指す。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7の論点1のとおり、37件の保証そのものはED03の承認に入らない。ED02（SAのrunner）とは、`#probeStatusAcceptance` を共有するだけである。将来の回復条件は§6と[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§6のとおりで、書き換えない。
 
 この承認で、RV12の部分（B-03）、①-移行の試験の中身、release notesの制限の文、対応表§7と族4の一覧への書き写し、ファイルの扱い、NS03の参照の節は決まらない。
+
+## 11 RV06・RV08のrelease notesの制限の文（2026-12-02承認）
+
+2026-12-02、ユーザーがRV06・RV08のrelease notesの制限の文の判定表をおすすめ案で承認した。§8の論点7のとおり、族4の判定と一覧の後に、RV06とRV08の2項目を1枚の判定表で決めた。判定表の材料は次のとおり。
+
+- [NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§12で決めた形を、[NS04](BEST_PRACTICE_RELEASE_AP01_NS04_SESSION_PROJECTION_GUARANTEE_REVIEW.md)§9、[NS05](BEST_PRACTICE_RELEASE_AP01_NS05_OBSERVATION_COMPARISON_GUARANTEE_REVIEW.md)§10、[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§11も使っている。`CHANGELOG.md` はAP06の段まで変えないこと、英文の案と日本語の対訳を作ること、見出しは `### Not included in this release` とすること、試験の処遇の件数は書かないこと、通常経路は「この版の範囲に残る」とし試験し直したとは言わないこと、言わないこと（安全・移行が終わった・壊れている）を書くこと、票ごとに1項目ずつ足し公開の段でAP01の1つの段にまとめることである。
+- [AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§3は、非提供の範囲を、NS01／RV06の行で「閉鎖status／native laneを同実session／sourceへ正式結合する機能」、NS03／RV08の行で「閉鎖status／nativeの一度消費・draft採用と外側closeまでの新しい本番経路」とする。NS01の行の対象の欄には「同constructor・登録ready世代・同core／source」、NS03の行の対象の欄には「draft後失効、private return→外側close間取消、元floor再確認」がある。NS03の行の回復の欄には「confirmedでない解放はUnknownのまま」とある。
+- 本書§1は「既存通常sourceのReleasePermit・C方式・認証・workerを非提供へ追加するものではない」とし、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§1は「通常source／workerの取消・終了・既存Permitの保証まで延期しない」とする。
+- NS02§12・NS04§9・NS05§10の英文の案には「This is a scope decision, not a removal of its code.」の1文がある。一方、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5の `### Removed` の文案には、AP02の段を条件とした「(With the AP02 S01/S06 stage) the status acceptance probe accessor `takeStatusAcceptanceProbe` is no longer exported. (ED02)」と「(With the AP02 S01/S06 ND stage) the native status composition probe accessor `takeNativeStatusCompositionProbe` is no longer exported. (ED03)」の行がある。RV06・RV08の閉じたlaneはこの2つの入口を通るので、前の3つと同じ1文を置くと、AP02が入ったときにこの2行と食い違う（作業側の読み）。RV11では同じ形の食い違いがあり、NS06§11の論点5で、1文を置かず、AP06の段で扱うと記録した。
+- AP01詳細§3は、旧ND単体のissuer／consumer・注入reader cleanup／provenance／seal（RV12、UN62）を「NS01〜06を非提供にしただけで放棄しない」とし、B-03に残す。NS06§11では、このような移行の責務には触れていない。
+- NS05§10とNS06§11では、純粋側の値の部品に触れないとした。RV06・RV08に当たる値の部品は見当たらない（作業側の読み）。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 案を置く場所 | 案A。NS01に§11として2項目を記録する。NS03は今は変えない（参照の節は書き写しの後） |
+| 2 | 書く中身 | 案A。NS06§11と同じ構成にする（非提供の範囲、通常経路は範囲に残り試験し直したとは言わないこと、言わないこと、AP01詳細§3への参照）。件数、条件付き、①-移行、ED02・ED03の承認は書かない |
+| 3 | 「not a removal of its code」の1文 | 案A。置かず、Removedも引かない。ED02・ED03のRemovedの行との食い違いは、NS06§11と同じく、AP02の取り込みが決まった後にAP06でまとめて扱うと記録する |
+| 4 | RV06の非提供の範囲の書き方 | 案A。「開発中の閉じたstatus・nativeの経路を、実際のreviewのsessionとsourceへ正式に結び付ける本番の接続（同じconstructor、同じ登録したready世代、同じcore・sourceへの結び付けを含む）」とする |
+| 5 | RV08の非提供の範囲の書き方 | 案A。「開発中の閉じたstatus・nativeの経路の結果を一度だけ消費し、draftを採用し、外側のcloseまで運ぶ新しい本番の経路（draftの後の失効、privateな返却と外側のcloseの間の取消、元のfloorの再確認を含む）」とする |
+| 6 | 範囲に残る通常経路の書き方 | 案A。RV06はNS01§1の「既存の通常sourceのReleasePermit、C方式のrelease設定、認証、worker」。RV08はNS03§1の「既存の通常sourceとworkerの取消・終了、既存のReleasePermit」 |
+| 7 | Unknown、RV12・B-03に触れるか | 案A。触れない |
+| 8 | 一緒に決めること | 案A。NS01のStatusに1文を足す。NS03・対応表・族4の一覧・個別承認票§5は変えない。値の部品には触れない |
+
+論点3のとおり、ここに記録しておく：個別承認票§5の `### Removed` の文案のED02・ED03の行（AP02の段を条件として、`takeStatusAcceptanceProbe` と `takeNativeStatusCompositionProbe` をexportしなくなるとする行）と、NS02§12・NS04§9・NS05§10の「This is a scope decision, not a removal of its code.」の1文との食い違いは、NS06§11で記録したU2の行の食い違いと同じく、AP02の取り込みが決まった後、公開の段（AP06）でAP01の項目をまとめるときに扱う。個別承認票§5の文案と、NS02・NS04・NS05の文は、この承認では変えていない。
+
+論点6の案で「NS01§1の」「NS03§1の」に続けて引いた語句は、本書§1とNS03§1を作業側がrelease notesの言葉に言い換えたもので、両§1の原文そのものではない（原文は上の材料の箇条のとおり）。論点6の案の「NS01§1」は、判定表のとおりに写した。論点4・5の括弧の中は、AP01詳細§3のNS01・NS03の行の対象の欄から、作業側が読んで書いたものである。英文の案と対訳の言い回しは、作業側が判定表に出した案から来ている。
+
+英文の案：
+
+```text
+### Not included in this release
+
+- AP01 NS01/RV06: a production connection that formally binds the closed status and native paths under development to an actual review session and source, including binding them to the same constructor, the same registered ready generation and the same core and source, is not offered. The existing normal source's ReleasePermit, its C-mode release configuration, authentication and the worker stay within this release's scope; this note does not claim that they were re-tested. Not offering this connection does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
+- AP01 NS03/RV08: a new production path that consumes a result of the closed status and native paths under development once, adopts its draft and carries it to the outer close, including revocation after the draft, cancellation between the private return and the outer close, and the recheck of the original deadline floor, is not offered. Cancellation and termination of the existing normal source and worker, and the existing ReleasePermit, stay within this release's scope; this note does not claim that they were re-tested. Not offering this path does not mean that it is safe, that its old tests have been migrated, or that it is broken. Details: docs/BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md (§3).
+```
+
+日本語の対訳（RV06）：AP01 NS01／RV06：開発中の閉じたstatus・nativeの経路を、実際のreviewのsessionとsourceへ正式に結び付ける本番の接続は、提供しない。同じconstructor、同じ登録したready世代、同じcore・sourceへの結び付けを含む。既存の通常sourceのReleasePermit、そのC方式のrelease設定、認証、workerは、この版の範囲に残る。この文は、それらを試験し直したとは言わない。この接続を提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
+
+日本語の対訳（RV08）：AP01 NS03／RV08：開発中の閉じたstatus・nativeの経路の結果を一度だけ消費し、draftを採用し、外側のcloseまで運ぶ新しい本番の経路は、提供しない。draftの後の失効、privateな返却と外側のcloseの間の取消、元のfloorの再確認を含む。既存の通常sourceとworkerの取消・終了と、既存のReleasePermitは、この版の範囲に残る。この文は、それらを試験し直したとは言わない。この経路を提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
+
+この承認で、`CHANGELOG.md` に載せる時期と版（AP06）、公開の段でAP01の項目をどうまとめるか、AP02の取り込みの時期、Removedの項との食い違いの最終的な扱い、対応表§6・§7と族4の一覧への書き写し、ファイルの扱い、NS03の参照の節、RV12の部分（B-03）は決まらない。
