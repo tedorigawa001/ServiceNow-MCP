@@ -1,7 +1,9 @@
 # AP01 NS06：同acceptedの上位時刻移譲・sourceClosed／discardとpost-O取消の保証レビュー
 
-Version: release-ap01-ns06-time-handoff-guarantee-draft-0.6 / Date: 2026-11-19。
+Version: release-ap01-ns06-time-handoff-guarantee-draft-0.7 / Date: 2026-11-19。
 Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。ED06のAP02差分で候補から失われる旧時刻の引渡し・取消の保証（U2）は非提供案で承認（2026-11-21）。これは旧synthetic経路の保証のことで、§1の非提供対象（同acceptedから上位時刻owner／worker jobへ移譲する新しい本番経路）とは別。通常経路との分離の説明・責務先・外部説明・将来の回復条件は§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。2026-12-02、RV11の票の進め方を承認した（§9）。§9の論点2のとおり、U2の処遇の確定は、RV11の票の判定表で一緒に決める。6件の1件ごとの処遇と、U2の処遇の確定は、まだ決まっていない。§9のとおり、RV11の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。まだ決まっていないAP01の保証低下の受容は、RV06・RV08を含む残りのAP01のことである。** 基準HEADは`c1df154`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS06／RV11を、旧case・未代替残差・将来回復条件へ対応付ける。今回の試験成功・移行同等性判定は追加しない。
+
+draft-0.7のレビュー修正：レビュー修正の基準HEADは`34150c7`（修正時のHEADは`34150c7`）。直前のcommitで足した§9の材料の箇条を、その場で直した。「本書§3・§6は、TH04〜06の選択点・queued・全post-Oのsweepを、Dの単一faultに縮めないとする」は、本書で「単一」の言葉があるのは§3のTH04の行だけで、TH05・TH06の行と§6の2は書いていないことを、本書の言葉として書いていたため、TH04の行の言葉と、§6の2の言葉に分けて書き直し、TH05・TH06の行は単一faultに触れていないことを書いた。「候補で合格する証拠には使えない」は、対応表§2の①-保留の意味からの作業側の読みであることを書き添えた。§9の論点の承認した案、Status、§1〜§8と、前置きと、旧試験切替の対応表は変えていない。
 
 draft-0.6の決裁記録：記録時のHEADは`7c11a4f`。2026-12-02、ユーザーがRV11の票の進め方の判定表をおすすめ案で承認したことにより、§9を足し、Statusを改めた。Statusの太字の部分は`5f1ec6f`で書き、`72bad35`で今の形にした文で、直前のcommitで足した文ではない。§9の論点2と論点7のとおり、「MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、」を「MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。」とし、「で、処遇の確定は個別再審査まで行わない」と「NS06の保証低下の受容は未承認」を、§9の承認と、まだ決まっていないことの文に置き換えた。U2の承認の日付と範囲の文は変えていない。§1〜§8と、前置きと、旧試験切替の対応表は変えていない。
 
@@ -142,9 +144,9 @@ NS01〜05の同constructor・core・ready／同bytes・ack／一度消費・失�
 - RV11の①-保留は6件。`release-time-handoff-session` のTH01〜06で、対応表§5の79〜84行。`m1` ではどれも `BoundedReadError: invalid_input` で失敗した。台帳の分類は、部分対応が2件（TH01・02、DA16）、未対応が4件（TH03〜06）。
 - 対応表§5の組の行は、82・83行の「TH04 か TH05」（syncとqueued）の1組。
 - [保証回復・互換変更レビュー案](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV11の行は「限定公開では延期候補」で、RV09・RV10にあった、通常clock契約や純粋契約を外す但し書きはない。同じ行に「Dの最終cleanup後withheldと旧THのrejectは非同等」「sweepを単一faultで代替しない」とある。
-- 本書§1は、既存の通常source→worker→出力・終了待ちを非提供・削除の対象にしない。本書§3・§6は、TH04〜06の選択点・queued・全post-Oのsweepを、Dの単一faultに縮めないとする。将来の回復条件は、本書§6と§8の項目4にある。
+- 本書§1は、既存の通常source→worker→出力・終了待ちを非提供・削除の対象にしない。本書§3のTH04の行は「Dの単一post fault／withheldへ縮めない」とする。§6の2は「TH04／05の選択点とqueued発火順、TH06の最終読取までの同期sweepを同入力・同供給点で回復する」とする。TH05・TH06の行は、それぞれ回復するものを書き、単一faultには触れていない。将来の回復条件は、本書§6と§8の項目4にある。
 - U2（ED06の差分で候補から失われる旧時刻の引渡し・取消の保証）は、2026-11-21に非提供案として承認され、2026-11-22に4項目の方針が承認された（本書§8。項目1は段階Aの事前実行の結果で記入）。本書§8に「処遇の確定は、項目1の証拠が揃った後の個別再審査で行う」、[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5に「処遇の確定（個別再審査）は、G01・G02を満たした後のAP05の候補検証の結果で行う」とある。個別承認票§7（再審査）と§9（2026-11-27の `f1` での確定）で確定したのはEDの件で、grepで読んだ範囲では、U2の個別再審査の記録は見つからなかった。
-- 純粋側（値単体）の試験は、`tests/review/release-time-handoff.test.ts` と `tests/review/release-time-owner.test.ts`（本書§4）。対応表§8では、compiledのfixture `compiled-release-time-handoff.mjs` は①-保留（族5）で、候補で合格する証拠には使えない。
+- 純粋側（値単体）の試験は、`tests/review/release-time-handoff.test.ts` と `tests/review/release-time-owner.test.ts`（本書§4）。対応表§8では、compiledのfixture `compiled-release-time-handoff.mjs` は①-保留（族5）で、候補で合格する証拠には使えない（対応表§2の①-保留の意味からの、作業側の読み）。
 - 個別承認票§5のCHANGELOGの文案に、すでにU2の行がある（「…the session's synthetic time continuation are removed… (U3, U2)」）。
 - 判定表の時点のStatusは「限定リリースの公開方針だけ採用済み」「NS06の保証低下の受容は未承認」で、前置きにも「保証低下・旧試験削除…は未承認」がある。
 
