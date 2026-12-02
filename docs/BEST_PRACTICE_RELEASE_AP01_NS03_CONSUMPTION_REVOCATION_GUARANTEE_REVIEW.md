@@ -1,7 +1,9 @@
 # AP01 NS03：一度限り消費・draft後失効・return／close取消と診断保持の保証レビュー
 
-Version: release-ap01-ns03-consumption-revocation-guarantee-draft-0.4 / Date: 2026-11-18。
-Status: **MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、NS03の保証低下は未承認。** 基準HEADは`ba793d6`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS03／RV08を具体化する。旧caseのID・分類・期待値を変更せず、今回の試験成功・保証回復を主張しない。
+Version: release-ap01-ns03-consumption-revocation-guarantee-draft-0.5 / Date: 2026-11-18。
+Status: **MDによる個別承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（[NS01](BEST_PRACTICE_RELEASE_AP01_NS01_BINDING_GUARANTEE_REVIEW.md)§8）。票はNS01に置き、決まった後に本書に参照の節を足す。72件の1件ごとの処遇は、まだ決まっていない。RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。** 基準HEADは`ba793d6`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS03／RV08を具体化する。旧caseのID・分類・期待値を変更せず、今回の試験成功・保証回復を主張しない。
+
+draft-0.5の決裁記録：記録時のHEADは`7329924`。2026-12-02、ユーザーがRV06・RV08の票の進め方の判定表をおすすめ案で承認したことにより（NS01§8）、Statusを改めた。Statusの太字の部分は`21dffc0`で書いた文で、直前のcommitで足した文ではない。NS01§8の論点8のとおり、「MDによる個別承認前整理。限定リリースの公開方針だけ採用済みで、」を「…として始めた文書。限定リリースの公開方針は採用済み」とし、「NS03の保証低下は未承認」を、承認と、まだ決まっていないことの文に置き換えた。NS01§8の論点2のとおり、参照の節は決まった後に足すので、§1〜§7と、前置きは変えていない。
 
 draft-0.4のレビュー修正：レビュー修正の基準HEADは`afe2841`（修正時のHEADは`afe2841`）。draft-0.3の注記と§7の記録が、取消の条件を持つ行を「N3-C03〜C10」としていたが、N3-C08（SAB-11）は取消ではなく元floorの再確認である。2か所を「取消はN3-C03〜C07・C09・C10、元floor再確認はN3-C08」の形に直した。§3の本文は行IDで指す形のままで、表の本文・旧分類・ID・確認順は変えていない。
 
