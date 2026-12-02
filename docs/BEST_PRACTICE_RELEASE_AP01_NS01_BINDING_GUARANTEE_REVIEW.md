@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.6 / Date: 2026-11-18。
-Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。族4の37件の1件ごとの処遇は、まだ決まっていない。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+Version: release-ap01-ns01-binding-guarantee-draft-0.7 / Date: 2026-11-18。
+Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.7の決裁記録：記録時のHEADは`82252ad`。2026-12-02、ユーザーがRV06・RV08の族4の判定と一覧の判定表をおすすめ案で承認したことにより、§10を足し、Statusを改めた。Statusの「族4の37件の1件ごとの処遇は、まだ決まっていない。」は直前のcommit（`82252ad`）で足した文で、族4の承認の文に置き換えた。§1〜§9と、前置きと、NS03と、旧試験切替の対応表と、族4の一覧は変えていない。
 
 draft-0.6の決裁記録：記録時のHEADは`9080754`。2026-12-02、ユーザーがRV06・RV08の族3の判定と一覧の判定表をおすすめ案で承認したことにより、§9を足し、Statusを改めた。Statusの「72件（族3の35件と族4の37件）の1件ごとの処遇は、まだ決まっていない。」は`c9815d0`で書いた文で、直前のcommitで足した文ではない。族3の承認の文と、族4だけがまだ決まっていないことの文に置き換えた。§1〜§8と、前置きと、NS03と、旧試験切替の対応表は変えていない。
 
@@ -193,3 +195,75 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 35件のうち、①-削除が33件（条件なしが23件：SA-01・04・05・09〜16・23、SAB-01〜11。条件付きが10件：SA-02・03・07・08・17・19〜22・24）、①-移行が2件（SA-06・SA-18）。条件なしの①-削除は、論点1のとおり、RV06・RV08の閉じたlaneの連続性の低下を受け入れるものである。族3にはRV12と重なる件はない。将来の回復条件は§6と[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§6のとおりで、書き換えない。SA-18の①-移行で、通常のsourceが取消済みのsignalを同じ形で拒むかは、まだ確かめていない（実装の段で試験を書くときに確かめる）。
 
 この承認で、①-移行の2件の試験の中身、組の行の照合（実装の段）、族4の37件、release notesの制限の文、対応表§6への書き写し、ファイルの扱いは決まらない。
+
+## 10 RV06・RV08の票の判定と一覧：族4（2026-12-02承認）
+
+2026-12-02、ユーザーがRV06・RV08の族4（ND-01〜29、NDB-01〜08の37件）の判定と一覧の判定表をおすすめ案で承認した。§8の論点3のとおり、判定表の前に、37件を通常経路と純粋側の既存の試験と読むだけで照らし合わせ、結果をチャットで報告した。試験は流していない。判定表の材料は次のとおり。
+
+- 37件は、どれも開発用の入口 `probeNativeStatusComposition` に、注入したfakeの `Response` と `parent_bytes` を渡し、旧friend（`takeNativeStatusCompositionProbe`。`src/servicenow/bounded-read.ts`:91）を経て `#runNativeStatusProbe`（同:176）と `#probeStatusAcceptance`（同:230）を通る。試験のファイルは `tests/review/native-session-composition.test.ts`（ND）と `tests/review/native-session-boundary.test.ts`（NDB）である。
+- 通常経路は `withBoundedUpdateSetSource` で、`new BoundedReadSession` を直接作る（`src/servicenow/client.ts`:153）。RV01で維持する工場の `BoundedReadSession.create` は、`tests/review/construction-transaction.test.ts` が確かめている（:7 最初の時計がthrow、:140 不正な時計の値、:163 不変の失敗データ）。
+- 本文のcancelが拒まれたとき、通常経路は `.catch(() => {})` で捨てるだけである（`src/servicenow/bounded-read.ts`:768・769）。`cancel_rejected` を残すことを確かめる試験は、grepで探した範囲では `abort-scope-evidence-*` のmoduleの試験にしかない。
+- [族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)では、37件は1件ずつの行（564〜600行）で、組の行はない。laneはNDBが「RV06／08」、ND-01が「RV01／RV06」、ND-02〜29が「RV06／08／12」である。ND-30（601行）は37件の外で、すでに「①-削除（族1、ED03）」である。
+- [私的case移行台帳](BEST_PRACTICE_RELEASE_PRIVATE_CASE_MIGRATION_LEDGER.md)のND-01の注記は「旧初回clock throw→native null・実失敗copy回収の同caseは未移行」である。`construction-transaction.test.ts`:7 が工場の側を確かめているので、未移行として残るのはnative nullの部分だけと読める（作業側の読み）。
+- 族3（§9）と同じ契約の件がある：ND-13とSA-06（不正なUTF-8、①-移行）、ND-17とSA-18（取消済みのrun、①-移行）、ND-03〜06とSA-02・03、ND-09〜12とSA-19〜22、ND-14・15とSA-07・08、ND-16とSA-17、ND-19とSA-24（いずれも条件付き）、ND-18とSA-23、NDBとSAB（いずれも①-削除）。
+- 照らし合わせで、`construction-transaction.test.ts`:111 を見つけた。取消済みのsignalで `new BoundedReadSession` を作り、`cancelled`・timer 0本・次のsessionが作れることを確かめる試験である。§9の照らし合わせでは挙げていなかった。sourceを経由せず、fetch 0回も直接は確かめていない。
+- 照らし合わせは、grepで探して読んだ範囲である。見つからなかったとした試験が、ほかのファイルにある可能性はある。`tests/review/canonical-session-migration.test.ts` の「legacy oracle」の試験（:106など）は数えていない。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 閉じたlaneの部分だけの20件（ND-02・18・20〜29、NDB-01〜08）の処遇 | 案A。条件なしの①-削除。関連する通常経路の試験は参照として書く |
+| 2 | 同じ保証の試験がある14件（ND-03〜12・14〜16・19）の処遇 | 案A。①-削除（条件付き）。実装の段で、挙げた通常経路・純粋側の試験が候補で合格することを確かめてから外す |
+| 3 | ND-01（RV01の工場とRV06の分離）の処遇 | 案A。①-削除（条件付き）。工場の部分の根拠は `construction-transaction.test.ts`:7・140・163。native nullの部分は閉じたlaneとする |
+| 4 | ND-07・08のcancel拒否の部分 | 案A。条件付き（401・403の状態の部分を根拠にする）。拒否を診断として残す部分は、閉じたlane・RV12とする |
+| 5 | ND-13の処遇 | 案A。①-移行。SA-06と同じ1本の試験で足りるとし、処遇の欄にそう書く |
+| 6 | ND-17の処遇 | 案A。①-移行。SA-18と同じ1本の試験とし、:111は参照として書く |
+| 7 | 処遇の欄のRV12の部分の書き方 | 案A。ND-02〜29は、例えば「①-削除（条件付き。RV06・RV08、NS01§10）。RV12の部分は①-保留（B-03）」とする。ND-01とNDBは、RV06・RV08の処遇だけを書く |
+| 8 | 記録の置き場所と、SA-18の参照 | 案A。NS01に§10（判定と一覧、37行・9欄）を足し、Statusを改める。:111は§10の材料に書くだけで、§9は変えない。対応表§7と族4の一覧は、書き写しの段まで変えない |
+
+論点7の例は、対応表§7・族4の一覧に書き写すときの形である。本書の一覧は本書の中にあるので、§9と同じく「RV06・RV08、NS01§10」を省き、「①-削除（条件付き）。RV12の部分は①-保留（B-03）」の形で書いた。
+
+一覧の「台帳の分類」と「台帳の移行先の候補・差分参照（台帳のとおり）」は、台帳のとおりに書いた。旧名前は台帳のとおりである。「通常経路・純粋側の試験」「純粋契約・通常の契約か」「ED02・ED03・RV12との関係」「根拠」の欄は、作業側が読んで書いたもので、判定表のとおりである。判定表では、ND-03〜06とND-09・10の通常経路の試験をそれぞれ1つの行にまとめて挙げたが、ここでは1件ずつ、その件の状態・上限を確かめる試験だけを書いた（403の件はND-03・05、404の件はND-04・06。responseBytesはND-09、totalBytesはND-10。ND-10には§9のSA-20と同じく `update-set-adapter.test.ts`:166 も足した）。一覧に挙げた試験のファイルは、どれも `tests/review/` の下にある。
+
+| ID | 旧名前（`fullName`） | 台帳の分類 | 台帳の移行先の候補・差分参照（台帳のとおり） | 通常経路・純粋側の試験 | 純粋契約・通常の契約か | ED02・ED03・RV12との関係 | 処遇 | 根拠 |
+|---|---|---|---|---|---|---|---|---|
+| ND-01 | `retains the sealed construction failure before the native owner is created` | 部分対応 | DR-23、DR-24、DR-25 | 工場：`construction-transaction.test.ts`:7・140・163 | 一部（最初の時計の失敗で、工場が封印した失敗のcopyを返す。RV01） | 入口はED03の範囲。RV01の工場は維持 | ①-削除（条件付き） | 工場の部分は工場の試験にある。native nullの部分は閉じたlaneだけ |
+| ND-02 | `connects native cleanup and the sole consumer to a fresh real-class session/source before close` | 部分対応 | DN-01 | 参照：通常は `bounded-source.test.ts`:284、`release-gate.test.ts`:79 | いいえ | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | native cleanupとconsumerの結び付けは閉じたlaneだけ |
+| ND-03 | `accepts 403/body=true once, with no public release decision` | 部分対応 | DN-01 | 通常：`bounded-source.test.ts`:56、`release-gate.test.ts`:89 | 一部（403で公開の判断をしない） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 通常経路の試験にある |
+| ND-04 | `accepts 404/body=true once, with no public release decision` | 部分対応 | DN-01、DN-03、DN-09 | 通常：`release-gate.test.ts`:89、`operator-release-fallback.test.ts`:161 | 一部（404で公開の判断をしない） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-05 | `accepts 403/body=false once, with no public release decision` | 部分対応 | DN-02 | ND-03と同じ | 一部（403で公開の判断をしない） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-06 | `accepts 404/body=false once, with no public release decision` | 部分対応 | DN-03 | ND-04と同じ | 一部（404で公開の判断をしない） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-07 | `preserves HTTP 401 and rejected cleanup through actual session closure` | 部分対応 | DN-08 | 通常：`bounded-source.test.ts`:108・139、`update-set-adapter.test.ts`:160、`operator-release-fallback.test.ts`:161。cancel拒否の通常経路の試験はない | 一部（401で `authentication_failed`） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 状態の部分は通常経路の試験にある。拒否を診断として残す部分は閉じたlane・RV12 |
+| ND-08 | `preserves HTTP 403 and rejected cleanup through actual session closure` | 部分対応 | DN-07 | 通常：`bounded-source.test.ts`:56、`release-gate.test.ts`:89。cancel拒否の通常経路の試験はない | 一部（403で公開の判断をしない） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-09 | `keeps canonical responseBytes cap and diagnostics before native acquisition` | 部分対応 | DB-27 | 通常：`bounded-source.test.ts`:37・47・265 | 一部（responseBytes。RV04） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 通常経路の試験にある |
+| ND-10 | `keeps canonical totalBytes cap and diagnostics before native acquisition` | 部分対応 | DB-26 | 通常：`bounded-source.test.ts`:158・265、`update-set-adapter.test.ts`:166 | 一部（totalBytes。RV04） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-11 | `keeps four final slots at request cap 4` | 部分対応 | DB-21 | 通常：`bounded-source.test.ts`:181、`update-set-adapter.test.ts`:321 | 一部（final予約。RV04） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-12 | `keeps four final slots at request cap 5` | 部分対応 | DB-22 | 同上 | 一部（final予約。RV04） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-13 | `retains invalid parent rejection before native acquisition 0` | 部分対応 | DB-29 | 見つからなかった | はい（sessionのUTF-8の厳しい解読） | 入口はED03の範囲。RV12の部分あり | ①-移行（SA-06と同じ試験）。RV12の部分は①-保留（B-03） | 確かめる試験がない |
+| ND-14 | `retains invalid parent rejection before native acquisition 1` | 部分対応 | DN-12 | 純粋：`source-values.test.ts`:10 | 一部（`{}` を拒む） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 純粋側の試験にある |
+| ND-15 | `retains invalid parent rejection before native acquisition 2` | 部分対応 | DB-30 | 同上 | 一部（別のsys_idを拒む） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 同上 |
+| ND-16 | `synchronously revokes on external cancel, joins the same cleanup until the original boundary and retains late facts` | 部分対応 | DN-09、DN-10 | 通常：`bounded-source.test.ts`:220・231、`update-set-adapter.test.ts`:132 | 一部（取消でtimerとadmissionを返す。RV04・RV05） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 通常経路の試験にある。同じcleanupを待つことと遅れた事実は閉じたlaneだけ |
+| ND-17 | `stops an already cancelled run before readiness or native creation and frees admission` | 部分対応 | DN-12 | 見つからなかった。参照：`construction-transaction.test.ts`:111 | はい（取消済みのrunを止める。RV04） | 入口はED03の範囲。RV12の部分あり | ①-移行（SA-18と同じ試験）。RV12の部分は①-保留（B-03） | 確かめる試験がない。:111はsourceを経由しない |
+| ND-18 | `uses the canonical clock and does not create a fresh cleanup deadline` | 部分対応 | DN-10、DB-02 | 参照：通常は `bounded-source.test.ts`:69・309 | いいえ（floorは `#probeStatusAcceptance` の中） | 入口はED03の範囲。floorはED02のrunnerと共有。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 閉じたlaneだけ |
+| ND-19 | `keeps deadline_exceeded only when the canonical run deadline itself is reached` | 部分対応 | DN-11 | 通常：`bounded-source.test.ts`:69・309、`update-set-adapter.test.ts`:132 | 一部（runの期限。RV04） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 通常経路の試験にある |
+| ND-20 | `rejects reuse of the injected Response across fresh actual-class runs` | 部分対応 | DN-13 | — | いいえ（注入する `Response`） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 注入は閉じたlaneだけ |
+| ND-21 | `rejects caller session supply` | 未対応 | — | 参照：通常は `operator-release-fallback.test.ts`:196、`construction-transaction.test.ts`:160 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 閉じたlaneの入口だけ |
+| ND-22 | `rejects caller consumer supply` | 未対応 | — | 同上 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 同上 |
+| ND-23 | `rejects caller driver supply` | 未対応 | — | 同上 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 同上 |
+| ND-24 | `rejects caller cleanup supply` | 部分対応 | DN-14 | 同上 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 同上 |
+| ND-25 | `rejects caller binding supply` | 未対応 | — | 同上 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 同上 |
+| ND-26 | `rejects caller fetch supply` | 未対応 | — | 同上 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 同上 |
+| ND-27 | `returns frozen diagnostic copies with no live session/source/budget/consumer capabilities` | 部分対応 | DR-21、DN-10 | 参照：`construction-transaction.test.ts`:163、`operator-release-fallback.test.ts`:142 | いいえ（probeの結果の形） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | probeの結果の形は閉じたlaneだけ |
+| ND-28 | `copies parent bytes with native accessors and never invokes shadow getters` | 未対応 | DN-22 | — | いいえ（`parent_bytes` は閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 閉じたlaneの入力だけ |
+| ND-29 | `rejects proxy/accessor input and shared parent storage without exposing exception text` | 部分対応 | DB-13、DN-14 | 参照：`construction-transaction.test.ts`:145 | いいえ（閉じたlaneの入力） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 同上 |
+| NDB-01 | `rejects a terminal from a different closed source/core without changing its diagnostic history` | 部分対応 | DN-16、DN-19 | 参照：通常は `release-gate.test.ts`:56 | いいえ | 入口はED03の範囲 | ①-削除 | composition sourceのconsumerは閉じたlaneだけ。permitは別のobject |
+| NDB-02 | `rejects copy at the actual source boundary and retains both diagnostic layers` | 部分対応 | DN-15 | 同上 | いいえ | 入口はED03の範囲 | ①-削除 | 同上 |
+| NDB-03 | `rejects duplicate at the actual source boundary and retains both diagnostic layers` | 部分対応 | DN-19 | 同上 | いいえ | 入口はED03の範囲 | ①-削除 | 同上 |
+| NDB-04 | `discards unpublished drafts at cancel_pre and preserves cancellation` | 部分対応 | DN-20 | 参照：通常は `bounded-source.test.ts`:220 | いいえ | 入口はED03の範囲 | ①-削除 | consumerの前後・間の取消は閉じたlaneだけ |
+| NDB-05 | `discards unpublished drafts at cancel_post and preserves cancellation` | 部分対応 | DN-28 | 同上 | いいえ | 入口はED03の範囲 | ①-削除 | 同上 |
+| NDB-06 | `discards unpublished drafts at cancel_gap and preserves cancellation` | 未対応 | — | 同上 | いいえ | 入口はED03の範囲 | ①-削除 | 同上 |
+| NDB-07 | `rejects all source consumers after close and does not return source/core identity handles` | 部分対応 | DS-17、DN-19 | 参照：通常は `release-gate.test.ts`:79、`bounded-source.test.ts`:284 | いいえ | 入口はED03の範囲 | ①-削除 | 閉じたlaneのconsumer。permitとsourceの保護は通常経路にある |
+| NDB-08 | `does not trust a successful-looking ready callback without the same registered generation` | 未対応 | DS-07 | — | いいえ | 入口はED03の範囲 | ①-削除 | 偽readyとready世代は閉じたlaneだけ（本書） |
+
+37件のうち、①-削除が35件（条件なしが20件：ND-02・18・20〜29、NDB-01〜08。条件付きが15件：ND-01・03〜12・14〜16・19）、①-移行が2件（ND-13・17。SA-06・SA-18と同じ試験）。条件なしの①-削除は、論点1のとおり、RV06・RV08の閉じたlaneの連続性の低下を受け入れるものである。ND-02〜29の28件のRV12の部分は、§8の論点4のとおり、①-保留のままB-03で決める。「ED02・ED03・RV12との関係」の欄の「入口はED03の範囲」は、37件が旧friendの入口を通ることを指す。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7の論点1のとおり、37件の保証そのものはED03の承認に入らない。ED02（SAのrunner）とは、`#probeStatusAcceptance` を共有するだけである。将来の回復条件は§6と[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§6のとおりで、書き換えない。
+
+この承認で、RV12の部分（B-03）、①-移行の試験の中身、release notesの制限の文、対応表§7と族4の一覧への書き写し、ファイルの扱い、NS03の参照の節は決まらない。
