@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.12 / Date: 2026-11-18。
+Version: release-ap01-ns01-binding-guarantee-draft-0.13 / Date: 2026-11-18。
 Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。同日、RV06・RV08のrelease notesの制限の文を承認した（§11）。同日、対応表§6・§7と族4の一覧への書き写しを承認し、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§8に参照の節を足した。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.13の決裁記録：記録時のHEADは`00aacb9`。2026-12-03、ユーザーが前置きの文とNS02§7のAP02〜AP06の部分の判定表をおすすめ案で承認したことにより、前置きの段落の後に、日付のある追記の段落を足した。前置きの段落は`611305d`で書いた文で、変えていない。Statusと、ほかの節は変えていない。同じcommitで、NS01〜NS06の前置きに同じ追記を足した。AP01詳細・保証回復レビュー・旧試験切替の対応表・族4の一覧・個別承認票は変えていない。
 
 draft-0.12の決裁記録：記録時のHEADは`5510e52`。2026-12-02、ユーザーがRV06・RV08の書き写しの判定表をおすすめ案で承認したことにより、Statusに1文を足した。書き写しの記録は、旧試験切替の対応表§6・§7の末尾にある。NS03には§8（参照の節）を足した。Statusのほかの文と、§1〜§11は変えていない。
 
@@ -26,6 +28,8 @@ draft-0.3の決裁記録：記録時のHEADは`7329924`。2026-12-02、ユーザ
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`611305d`（修正時のHEADは`611305d`）。本書の設計IDを`N1EV01`〜05・`N1RG01`〜06・`N1AD01`〜08へ改名した。旧名のEV01〜05は[保証回復レビュー](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)の通常経路根拠、RG01〜04・AD01〜04は[friend試験レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)の作業順・後続試験と重複し、AP01親文書から同名で意味の違うIDが見えていたためである。KP01〜05・NS01〜06・RV06などAP01側のIDは親文書のものをそのまま引用する。ID名の変更だけで、表の内容・分類・確認順は変えていない。
 
 正式発行口閉鎖・全体受付無効・C実行入口／body起動閉鎖・通常経路未切替・Unknown・VM／監視／telemetry調査保留を維持する。保証低下・旧試験削除／skip／期待値弱化・friend撤去・設定変更・公開は未承認。実装・発行／claim消費・試験再実行・build／pack・負荷採取・実接続・実通信・実機操作・コミット・Pushは行わない。LOAD6／LOAD7選択や元の各期限・既定並列度も変更しない。
+
+2026-12-03の追記：この段落の「保証低下・旧試験削除／skip／期待値弱化・friend撤去・設定変更・公開は未承認」は書いた時点のことで、保証低下の受容と旧試験の処遇はAP01のlaneの票で決まった（[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15）。旧試験の削除・skip・期待値の変更、friend撤去、設定変更、公開は、まだ行っていない。「コミット・Pushは行わない」も書いた時点のことで、この文書はその後commitされ、pushされた版もある。
 
 ## 1 対象と判定の限界
 
