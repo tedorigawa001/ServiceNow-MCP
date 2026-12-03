@@ -1,0 +1,118 @@
+# AP05：族4の台帳の外の556件・laneの割り振りの下ごしらえ
+
+Version: release-ap05-family4-out-of-ledger-lane-prep-draft-0.1 / Date: 2026-12-03。
+Status: **下ごしらえの案だけ。進め方は2026-12-03に承認した（§1）。§5のlaneの割り振りの案は未承認で、556件の処遇（①-保留）は変わらない。[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)と[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)は変えていない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソースは変えていない。
+
+draft-0.1の決裁記録：記録時のHEADは`d3b5253`。2026-12-03、ユーザーが台帳の外の556件の下ごしらえの判定表をおすすめ案で承認したことにより、この文書を作った。判定表の論点4（置き場所）の案Bのとおり、案はこの文書に置き、承認されてから族4の一覧に書き写す。族4の一覧、対応表、ほかの文書は変えていない。
+
+正式発行口閉鎖・全体受付無効・通常経路未切替・Unknown・VM／監視／telemetry調査保留を維持する。保証低下・旧試験削除／skip／期待値弱化・friend撤去・設定変更・公開は、この文書では行わない。
+
+## 1 承認した進め方（2026-12-03）
+
+元は対応表§7（2026-11-28承認）の論点2「案A。AP01の審査の前の下ごしらえとして、各ファイルが確かめているもの（issuer・join・status診断など）を読んで割り振りの案を作る。確かめずに決めない」である。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 読む単位 | ファイルごとに読み、確かめているものが分かれるファイルだけ、`it`・`it.each` の組まで下りる |
+| 2 | 割り振り先の候補 | RV01〜RV14の全部を候補にする。RV12に当たる見込みは確かめる対象として扱う。どのRVにも当たらないものは「当たらない」と記録し、新しいlaneを作るかは別の判定表にする |
+| 3 | 何を確かめているかの書き方 | 保証の言葉に加えて、「ソースの文面の照合」か「挙動の照合」かの区別を書く。処遇は決めない |
+| 4 | 置き場所 | 案をこの文書に置き、承認されてから族4の一覧に書き写す |
+| 5 | 進める順 | まず13ファイルを全部浅く読み（import・`it` の名前・fixtureのモデル）、割り振りが分かれるファイルだけ深く読む |
+| 6 | 範囲の限り | 読むだけにする。試験は動かさない（`m1` の記録だけを使う）。処遇、B-03の承認、ファイルの変更、族4の一覧と対応表の変更は行わない。RV12の部分（ND-02〜29、UN-01〜62）と族5は扱わない |
+
+## 2 材料
+
+- 556件の行：[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)のうち、台帳のIDの欄が「台帳の外」の行。下の「#」は一覧の「#」の欄の番号である。
+- 試験のファイル：HEAD `d3b5253` のmainの `tests/review/` の13ファイルと、`tests/review/fixtures/` のモデル。`m1` の候補では、[旧ND root](../src/review/abort-scope-evidence-native-diagnostic.ts)（以下「旧root」）がない。
+- laneの定義：[保証回復レビュー](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§3のRV01〜RV14。RV12は「旧ND単体のissuer・consumer・同reader cleanup・故障と診断」で、方針は「D／純粋側の保証回復を先行」。
+- 元の設計と実測の記録：各ファイルを名前で引いている文書（§3の「元の設計」の欄）。作業側が `docs/` の中をファイル名で探した範囲である。
+
+## 3 ファイルごとの読み
+
+「入口」は、作業側が試験の本文を読んで分けたものである。
+
+- 文面：`readFileSync` で旧rootの `.ts` を読み、文面の確かめ、transpileした内部の照合、mutant、型の境界の確かめを行う。
+- 挙動：旧rootのexport（`createInjectedNativeDiagnosticWorkflow`・`probeNativeStatusComposition`・`runNativeDiagnosticFaultFixture`・`runSyntheticNativeDiagnosticFixture`）を呼ぶ。
+
+| ファイル | 件数 | # | 入口 | 確かめているもの | 元の設計 | laneの案 |
+|---|---|---|---|---|---|---|
+| [`native-join-scan-values`](../tests/review/native-join-scan-values.test.ts) | 181 | 383〜563 | 文面（全件） | JR-Bの固定検査台帳・有限失敗ID・scan前の値の閉じた契約。`operationalCallers:0` を確かめる | [JR-B scan](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_FIELD_ADMISSION_SCAN_DELTA_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-execution-seed`](../tests/review/native-join-execution-seed.test.ts) | 75 | 93〜167 | 文面（全件） | JR-Bのexecution seedの保持と、closureを呼ばない拒否 | [JR-B seed](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_EXECUTION_SEED_CONTRACT_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-live-state`](../tests/review/native-join-live-state.test.ts) | 68 | 245〜312 | 文面（全件） | 同じshellの未使用fieldの検査と、primitive failureの保持 | [JR-B live writer](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_LIVE_WRITER_TERMINAL_HANDOFF_DELTA_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-precall`](../tests/review/native-join-precall.test.ts) | 37 | 313〜349 | 文面（全件） | 呼び出し前の受け入れ・aliasの拒否と、再入の扱い | [JR-B pre-call](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_PRECALL_ADMISSION_ALIAS_DELTA_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-execution-values`](../tests/review/native-join-execution-values.test.ts) | 35 | 168〜202 | 文面（全件） | 役ごとの取得段階の値と、残す失敗の区別 | [JR-B seed→execution](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_SEED_EXECUTION_TRANSITION_DELTA_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-runtime-pin`](../tests/review/native-join-runtime-pin.test.ts) | 33 | 350〜382 | 文面（全件） | run shellとready pinの保持。仕事を作らない | [JR-B runtime pin](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_RUNTIME_PIN_DELTA_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-handlers`](../tests/review/native-join-handlers.test.ts) | 31 | 214〜244 | 文面（全件） | closureとtupleの準備。closureを呼ばない | [JR-B handlers](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JRB_HANDLERS_POST_TERMINAL_DELTA_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-join-generation`](../tests/review/native-join-generation.test.ts) | 11 | 203〜213 | 文面と挙動（§4） | JR-Aの型・claim・資格の検査 | [JoinRuntime生成](BEST_PRACTICE_NATIVE_DIAGNOSTIC_JOIN_RUNTIME_GENERATION_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-control-preparation`](../tests/review/native-control-preparation.test.ts) | 11 | 11〜21 | 文面と挙動（§4） | 旧rootの空の制御準備（Link・duty・空JoinCell） | [CF制御](BEST_PRACTICE_NATIVE_DIAGNOSTIC_CF_CONTROL_RESOURCE_DESIGN.md) | RV12（B-03のBG02） |
+| [`native-construction-recovery`](../tests/review/native-construction-recovery.test.ts) | 10 | 1〜10 | 文面と挙動（§4） | CP00〜05の構築の失敗の回収・失敗copy・disposal | [構築回収](BEST_PRACTICE_NATIVE_DIAGNOSTIC_CONSTRUCTION_JOIN_DELTA_DESIGN.md) | RV12（B-03のBG02）。RV06・RV08と重なる4件がある（§5） |
+| [`native-diagnostic-facts-workflow`](../tests/review/native-diagnostic-facts-workflow.test.ts) | 8 | 22〜29 | 挙動（§4） | 旧realmのResponseの再利用の拒否と、copyした事実を権威にしないこと（VK01・02） | [BG02境界](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md) | RV12（B-03のBG02）。RV06・RV08と重なる4件がある（§5） |
+| [`native-status-diagnostic`](../tests/review/native-status-diagnostic.test.ts) | 55 | 602〜656 | 挙動（§4） | 合成fixtureによるstatus診断（binding・HTTP・cleanup・最初の理由・ordinal・seal） | [AU-BR-006](BEST_PRACTICE_ABORT_SCOPE_NATIVE_STATUS_DIAGNOSTIC_DESIGN.md)、[BG01の記録](E2E_BEST_PRACTICE_NATIVE_DIAGNOSTIC_PURE_BG01_2026-11-16.md) | RV12（B-03のBG01・LM02） |
+| [`native-diagnostic-pure`](../tests/review/native-diagnostic-pure.test.ts) | 1 | 30 | 挙動（§4） | 旧rootの4つのexportと、純粋側との同一性 | [B-03](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[BG01の記録](E2E_BEST_PRACTICE_NATIVE_DIAGNOSTIC_PURE_BG01_2026-11-16.md) | RV12（B-03のBG01） |
+
+件数の計は556件（`native-join-*` の7ファイルが460件、ほかの6ファイルが96件）で、族4の一覧と合う。
+
+浅く読んだ結果、13ファイルはどれも、[B-03設計](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)§8のBG01（純粋診断の抽出・旧wrapperとの共有）かBG02（無bridge注入workflowの境界）の作業で足した試験か、BG01が純粋側と共有したstatus診断の試験だった。B-03設計§1は、保証回復レビューの「RV12／14」を具体化すると書いている。
+
+## 4 組まで下りたファイル
+
+組まで下りたのは、入口が分かれるファイル（文面と挙動、または挙動の中で入口が分かれるもの）である。
+
+- **`native-construction-recovery`（10件）**
+  - 文面は2件（#2・3）で、構築の接頭辞の保持と、6つの誤った回収実装の拒否を確かめる。
+  - `createInjectedNativeDiagnosticWorkflow` を使うのは4件（#1・4・8・10）で、失敗だけを持つownerと、失敗copyを確かめる。
+  - `probeNativeStatusComposition` を使うのは4件（#5・6・7・9）で、実classのfake driverを含む合成の経路で、構築の失敗・disposal・HTTPの失敗の保持を確かめる。#9の名前には「ND-03 begin」がある。
+- **`native-control-preparation`（11件）**
+  - 文面は6件（#11〜14、20、21）で、`CF-PREP` の印、mutant、型の境界を確かめる。
+  - `createInjectedNativeDiagnosticWorkflow` を使うのは5件（#15〜19）で、旧constructorとcloseが依存を読まないこと、呼び出し側が採る入力を足していないことを確かめる。
+- **`native-join-generation`（旧版で合格した11件）**
+  - 文面は6件（#203〜208）である。
+  - 旧rootのexportにも触れるのは5件（#209〜213）で、呼び出し側が採るfieldを足していないことと、旧版の4つのメソッドの面が変わらないことを確かめる。
+  - 旧版でtimeoutした「keeps strict roles, …」の1件は、族4の一覧に入っていない（対応表§7のとおり）。
+- **`native-diagnostic-facts-workflow`（8件）**
+  - `probeNativeStatusComposition` と単体のworkflowを並べて使うのは4件（#22〜25）で、同じResponseの再利用の拒否を確かめる。
+  - `runNativeDiagnosticFaultFixture` と、[facts](../src/review/abort-scope-evidence-native-diagnostic-facts.ts)の `nativeCleanupFactsEligible` を使うのは4件（#26〜29）である。
+- **`native-status-diagnostic`（55件）**
+  - 54件は、`runSyntheticNativeDiagnosticFixture` を旧rootからimportして呼ぶ。
+  - 旧rootはこの関数を[純粋側](../src/review/abort-scope-evidence-native-diagnostic-pure-fixture.ts)からそのまま再exportしている（旧rootの1717行）。`native-diagnostic-pure` の「keeps the old four-export wrapper on the same pure implementation」は、二つが同じ関数であること（`toBe`）を確かめる。
+  - 残る1件（#636）は、旧rootの `Object.keys` が4つのexportであることも確かめる。
+  - [friend試験の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)は、この試験の旧rootのimportについて、「『case本文が実classを呼ばない』だけでは撤去後に動くとは判定しない」としている。
+- **`native-diagnostic-pure`（1件）**
+  - #30は、上の4つのexportの一覧と同一性を確かめる1件である。
+  - 同じファイルのほかの49件は、`m1` の候補で合格している（対応表§7の表の「1（50件のうち）」）。
+
+## 5 割り振りの案（未承認）
+
+| 組 | 件数 | laneの案 | 文面／挙動 | 注（作業側） |
+|---|---|---|---|---|
+| `native-join-*` の7ファイル | 460 | RV12（B-03のBG02） | 文面 | 撤去した旧rootの文面を読む。対応表§7の論点3（撤去したファイルを試験のために戻さない）により、そのままでは移せない。BG02の作業が旧rootの中で進めた、まだどの経路にもつながっていない準備の段の試験である（各設計のStatusは、限られた範囲だけを実装したとしている） |
+| `native-join-generation`・`native-control-preparation`・`native-construction-recovery` の文面の組 | 14 | RV12（B-03のBG02） | 文面 | 同上 |
+| 上の3ファイルの、`createInjectedNativeDiagnosticWorkflow`・旧rootのexportを使う組 | 14 | RV12（B-03のBG02） | 挙動 | 無bridgeの注入の単体のworkflowである。[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§3のED03の非提供の範囲は、「無bridgeの注入、B-03／UN62は含めない」としている |
+| `native-construction-recovery` #5〜7・9、`native-diagnostic-facts-workflow` #22〜25 | 8 | RV12（B-03のBG02）。RV06・RV08と重なる | 挙動 | `probeNativeStatusComposition` は実classのfake driverを含む合成の経路を通る。RV06（閉鎖status／native laneの同実constructor）、RV08（閉鎖native／status消費）と重なって読める。NS01§10でRV06・RV08の処遇を決めたND-02〜29との照らし合わせが要るかは、論点にする（§6） |
+| `native-diagnostic-facts-workflow` #26〜29 | 4 | RV12（B-03のBG02） | 挙動 | VK01・02の共有診断の事実である。facts側のファイルはmainに残っている |
+| `native-status-diagnostic` の54件 | 54 | RV12（B-03のBG01・LM02） | 挙動 | 呼ぶ関数は純粋側と同じ。importの元を純粋側に替えれば動く見込みだが、確かめていない（試験は動かしていない） |
+| `native-status-diagnostic` #636、`native-diagnostic-pure` #30 | 2 | RV12（B-03のBG01） | 挙動 | 旧rootの4つのexportの面を確かめる。旧rootの撤去（AP02）で、確かめる対象そのものがなくなる |
+
+RV12以外の候補を見た結果（作業側の読み）：
+
+- **RV01**：「ND-01のnative未生成時copyはこの正常factory保証と区別し」とあるので、`native-construction-recovery` の失敗copyは、通常のfactoryの保証（GT01／ET）ではなく旧ND側のものと読んだ。当たらない。
+- **RV06・RV08**：上の8件だけが重なる。ほかは、実classのfake driverを通らない。
+- **RV13**：friendの取得の入口そのものを確かめる試験はなかった。旧rootのmodule評価時のfriendの取得（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のA23-E04）は、import段階の依存として全ファイルにかかる。ただし、これは試験が確かめている中身ではない。当たらない。
+- **RV14**：`native-diagnostic-pure` の梱包の試験（配布物に純粋側を入れないこと）はRV14に近い。ただし、その件は候補で合格していて、556件に入っていない。当たらない。
+- **そのほかのRV02〜05、RV07、RV09〜11**：対象の経路（通常source・ack・SP・OU・TH）を使う試験はなかった。当たらない。
+
+まとめると、案では556件をすべてRV12（B-03）に割り振り、うち8件にRV06・RV08との重なりを記す。どのRVにも当たらない件はない。
+
+## 6 次に決めること（論点だけ。案は次の判定表で出す）
+
+1. §5の割り振りの案を承認するか。承認すれば、族4の一覧のlaneの欄に書き写す。
+2. RV06・RV08と重なる8件を、RV12だけに置くか、NS01の票との照らし合わせを足すか。
+3. `native-join-*` などの文面の試験（474件）は、旧rootを戻さない限り、そのままでは動かない。この扱いを、B-03の段（準備 → 保証低下の審査 → EF-03C・D）のどこで決めるか。
+4. `native-status-diagnostic` の54件で、純粋側に向けたimportで動くかを確かめるか。動かすときは別の承認が要る。
+
+## 7 確かめていないこと
+
+- 試験は動かしていない。入口の分け方は、作業側が本文を読んだ結果である。
+- fixtureのモデル（`fixtures/*-model.mjs`）の中身は、import名を見ただけで、深くは読んでいない。
+- 元の設計の欄は、試験のファイル名で探して見つかった文書だけである。
+- この案で、556件の処遇、RV12のAP01の審査、B-03の承認、実装、AP02の取り込みの時期は決まらない。
