@@ -1,7 +1,9 @@
 # リリース準備：未代替保証の回復・非提供範囲・互換変更レビュー案
 
-Version: release-guarantee-recovery-scope-review-draft-0.7 / Date: 2026-11-19。
+Version: release-guarantee-recovery-scope-review-draft-0.8 / Date: 2026-11-19。
 Status: **限定リリースの公開方針だけ採用。AP01の個別保証低下・非提供範囲の詳細審査、互換変更・撤去・公開は未承認。2026-11-27に、AP04のうちED02・ED03・ED06の結果差の受容だけを承認した（§6のAP04のチェック欄の注記）。冒頭のAP01の未承認は書いた時点のことで、2026-11-29〜12-02に、AP01のうちRV06〜RV11の6つのlaneの票で、154件の処遇を決めた（§6のAP01のチェック欄の注記）。** 旧試験・期待値、通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留を維持する。LOAD6／LOAD7の選択も未承認。実装・試験変更・発行・claim消費・負荷採取・試験再実行・実process対照・実接続・実通信・実機操作・設定変更・コミット・公開・Pushは行わない。
+
+draft-0.8の決裁記録：記録時のHEADは`c49302e`。2026-12-03、ユーザーが保証回復レビュー§6のAP02・AP03・AP05の欄の判定表をおすすめ案で承認したことにより、§6のAP02・AP03・AP05のチェック欄に注記を足し、AP01のチェック欄の注記の日付を「2026-12-02：」から「2026-11-29〜12-02：」に改めた。チェックはどれも付けていない。AP01の注記は`972416f`で足し、`c686555`で直した文である。AP03の注記の日付（2026-11-20）は、採用を記録した`53eff59`のcommitの日付である。Status、§1〜§5、§6のほかの欄、§7と、前置きは変えていない。ほかの文書は変えていない。
 
 draft-0.7のレビュー修正：レビュー修正の基準HEADは`972416f`（修正時のHEADは`972416f`）。直前のcommitで§6のAP01のチェック欄に足した注記を、その場で直した。「RV13はAP02／03で扱う」は、RV13をまだ決まっていないものと読めたが、ED01〜07の処遇は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§7〜§11で決まっている（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§4）。処遇は決まり、実装が族1・AP02の段に残る、と直した。注記の日付、件数、チェックを付けないこと、Statusは変えていない。
 
@@ -98,11 +100,11 @@ draft-0.4の決裁記録：記録時のHEADは`27a7361`。2026-11-27、ユーザ
 4. 対象commit固定後に通常並列・compiled・隔離梱包を含む最終検証、版と公開審査を行う計画とする。通常並列3件の原因・恒久解消は未確定のままで、対象3件の元5秒期限・既定並列度は変更しない。旧compiled対照の60秒とは別件。負荷profile・process／保管操作の承認も別に残す。
 
 - [x] 限定リリース案の公開方針だけを採用（2026-11-18。AP01〜06の一括承認ではない）。
-- [ ] AP01：限定非提供範囲・実class保証低下と将来回復条件の個別承認。（2026-12-02：RV06〜RV11の6つのlaneの票で、154件の処遇を決めた（①-削除122件、うち条件付き51件。①-移行32件）。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15。条件付きの確認と①-移行の試験は実装の段、RV12の部分はB-03で扱う。RV13の処遇は個別承認票で決まり、実装は族1・AP02の段で行う。AP01全体の承認ではないため、チェックは付けない）
-- [ ] AP02：friend／callback／claim helperの撤去範囲と通常生成の維持。
-- [ ] AP03：synthetic overload削除・固定拒否・同期／非同期の互換影響。
+- [ ] AP01：限定非提供範囲・実class保証低下と将来回復条件の個別承認。（2026-11-29〜12-02：RV06〜RV11の6つのlaneの票で、154件の処遇を決めた（①-削除122件、うち条件付き51件。①-移行32件）。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15。条件付きの確認と①-移行の試験は実装の段、RV12の部分はB-03で扱う。RV13の処遇は個別承認票で決まり、実装は族1・AP02の段で行う。AP01全体の承認ではないため、チェックは付けない）
+- [ ] AP02：friend／callback／claim helperの撤去範囲と通常生成の維持。（AP02の撤去の範囲とmainへの取り込みは未承認。ED02・ED03の非提供は、AP02の段（S01・S06）を条件とする（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5のRemovedの文案）。チェックは付けない）
+- [ ] AP03：synthetic overload削除・固定拒否・同期／非同期の互換影響。（2026-11-20：C05-B＋C07-B（[C05／C07の採用記録](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)）と、C02〜04の案P・C06の互換方針（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のStatus）を採用。採用は入力の受付方針に限り、撤去・実装は未承認。AP03全体の承認ではないため、チェックは付けない）
 - [ ] AP04：reject／unknown／withheldの非同等性と公開制限。（2026-11-27：ED02・ED03・ED06の結果差は受容。一般の定めは維持。[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§10。AP04全体の承認ではないため、チェックは付けない）
-- [ ] AP05：case・fault・compiled fixtureの移行保証と旧試験の処遇。
+- [ ] AP05：case・fault・compiled fixtureの移行保証と旧試験の処遇。（2026-11-28〜12-02：[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)の族1〜5の対応表を承認し、族1（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)）、族2の82件、族3の35件、族4のうち37件の処遇を決めた。族4の618件と族5は①-保留（B-03）。切替の実装・測定とbuild変更は行っていない。AP05全体の承認ではないため、チェックは付けない）
 - [ ] AP06：公開版・最終検証・品質／公開審査。
 
 ## 7 今回の検証範囲
