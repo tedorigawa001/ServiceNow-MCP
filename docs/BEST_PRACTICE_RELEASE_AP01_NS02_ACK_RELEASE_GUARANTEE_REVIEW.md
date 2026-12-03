@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.18 / Date: 2026-11-18。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.19 / Date: 2026-11-18。
 Status: **承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-29、RV07の票の進め方・判定・1件ごとの一覧を承認した（§9〜§11）。2026-11-30、release notesの制限の文の案を承認した（§12）。32件のうち①-削除が15件（うち同等の8件は、実装の段で通常経路の試験が候補で合格することを確かめてから）、①-移行が17件。CHANGELOGに載せる時期と版、新しい試験の中身は決まっていない。§9のとおり、RV07の票はAP01のlaneごとの審査で、RV07の32件の処遇はAP01の個別の承認に当たる。§7と§12の末尾にある、まだ決まっていないとしたAP01の保証低下の受容は、それぞれを書いた時点のことで、RV06〜RV11のlaneの票は2026-12-02までに揃った（[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15）。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.19のレビュー修正：レビュー修正の基準HEADは`2c7828c`（修正時のHEADは`2c7828c`）。直前のcommitで直した§7の追記を、その場で直した。AP05のbuild変更の文の「（作業側が探した範囲）」では、どこまで探したかがわからなかったので、「（作業側がdocsの中を『build変更』で探した範囲）」とした。draft-0.18の記録の(1)の言い方と、追記のほかの文、Status、前置き、ほかの節は変えていない。
 
 draft-0.18のレビュー修正：レビュー修正の基準HEADは`05c8521`（修正時のHEADは`05c8521`）。直前のcommitで足した追記を、その場で直した。(1) §7の追記の「AP02の撤去、…まだ決まっていない（AP02／03設計と旧試験切替の対応表のStatus）。」は、出どころが中身を支えていなかった。対応表のStatusは切替の実装・測定を「行っていない」としていて「決まっていない」ではなく、build変更とAP06の版・公開は、どちらのStatusにも出てこない。項目ごとに出どころを分け、AP02の撤去は未承認（AP02／03設計のStatus）、AP05の切替の実装・測定は行っていない（対応表のStatus）、AP05のbuild変更はその後に決めた記録が見当たらない（作業側が探した範囲）、AP06の版・公開は未承認（保証回復レビューのStatusと§6のAP06のチェック欄）とした。(2) 前置きの後の追記の「保証低下の受容と旧試験の処遇はAP01のlaneの票で決まった」は、NS01・NS03のStatusでRV12の部分をB-03で扱うとしていることと比べて言い過ぎに読めたので、6つの文書とも同じく、括弧に「RV12の部分はB-03で扱う」を書き添えた。前置きの元の段落、Status、ほかの節は変えていない。同じcommitで、NS01〜NS06に同じ書き添えをした。
 
@@ -148,7 +150,7 @@ ACK-15は空resultと有効設定の1正対照である。「only」という旧
 
 AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／同期返却互換変更、AP04のreject／unknown／withheld差、AP05の試験切替・build変更、AP06の版・公開は未承認のままである。元5秒・既定並列度、旧比較childの60秒、製品全体60秒を区別し、実認証／実通信の確認も別承認・未実施とする。
 
-2026-12-03の追記：上の段落の文のうちAP01の保証低下受容は、書いた時点のことである。RV07については本書§9〜§12で、ほかのlaneは各NSの票で決まった（[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15）。上の段落の文のAP02〜AP06の部分のうち、その後に決まったことは次のとおりである。AP03の互換方針（C05-B＋C07-B、C02〜04の案P、C06）を採用した（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のStatus）。AP04のうち、ED02・ED03・ED06の結果差を受け入れた（2026-11-27。[保証回復レビュー](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§6のAP04のチェック欄の注記）。AP05の族1〜5の対応表を承認し、族1〜4のうち決まった件の処遇を承認した（族4の618件と族5は①-保留。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)のStatus）。入口7件（ED01〜07）の処遇を決めた（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のStatus）。AP02の撤去は未承認である（AP02／03設計のStatus）。AP05の切替の実装・測定は行っていない（旧試験切替の対応表のStatus）。AP05のbuild変更は、その後に決めた記録が見当たらない（作業側が探した範囲）。AP06の版・公開は未承認である（保証回復レビューのStatusと§6のAP06のチェック欄）。
+2026-12-03の追記：上の段落の文のうちAP01の保証低下受容は、書いた時点のことである。RV07については本書§9〜§12で、ほかのlaneは各NSの票で決まった（[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15）。上の段落の文のAP02〜AP06の部分のうち、その後に決まったことは次のとおりである。AP03の互換方針（C05-B＋C07-B、C02〜04の案P、C06）を採用した（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のStatus）。AP04のうち、ED02・ED03・ED06の結果差を受け入れた（2026-11-27。[保証回復レビュー](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§6のAP04のチェック欄の注記）。AP05の族1〜5の対応表を承認し、族1〜4のうち決まった件の処遇を承認した（族4の618件と族5は①-保留。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)のStatus）。入口7件（ED01〜07）の処遇を決めた（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)のStatus）。AP02の撤去は未承認である（AP02／03設計のStatus）。AP05の切替の実装・測定は行っていない（旧試験切替の対応表のStatus）。AP05のbuild変更は、その後に決めた記録が見当たらない（作業側がdocsの中を「build変更」で探した範囲）。AP06の版・公開は未承認である（保証回復レビューのStatusと§6のAP06のチェック欄）。
 
 ## 8 今回の静的確認
 
