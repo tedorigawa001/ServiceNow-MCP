@@ -1,7 +1,9 @@
 # リリース準備：未代替保証の回復・非提供範囲・互換変更レビュー案
 
-Version: release-guarantee-recovery-scope-review-draft-0.9 / Date: 2026-11-19。
+Version: release-guarantee-recovery-scope-review-draft-0.10 / Date: 2026-11-19。
 Status: **限定リリースの公開方針だけ採用。AP01の個別保証低下・非提供範囲の詳細審査、互換変更・撤去・公開は未承認。2026-11-27に、AP04のうちED02・ED03・ED06の結果差の受容だけを承認した（§6のAP04のチェック欄の注記）。冒頭のAP01の未承認は書いた時点のことで、2026-11-29〜12-02に、AP01のうちRV06〜RV11の6つのlaneの票で、154件の処遇を決めた（§6のAP01のチェック欄の注記）。** 旧試験・期待値、通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留を維持する。LOAD6／LOAD7の選択も未承認。実装・試験変更・発行・claim消費・負荷採取・試験再実行・実process対照・実接続・実通信・実機操作・設定変更・コミット・公開・Pushは行わない。
+
+draft-0.10のレビュー修正：レビュー修正の基準HEADは`6e4359c`（修正時のHEADは`6e4359c`）。§6のAP03のチェック欄の注記の「採用は入力の受付方針に限り」を、「採用は記載の互換方針に限り（C05-B＋C07-Bは入力の受付方針）」に改めた。この文は`c7b0799`で書いた文で、直前のcommitで足した文ではない。「入力の受付方針に限る」はC05／C07の採用記録のStatusがC05-B＋C07-Bについて書いたもので、C06はAP02／03設計の表のA23-C06のとおりTypeScript import・overload・返値型、JS／deep import・namespace参照の互換方針であり、入力の受付ではない。AP02／03設計のStatusの「採用は記載の互換方針に限り」に合わせた。判定表の案の文言にあった誤りである。注記のほかの文、ほかの欄、Status、§1〜§5、§7と、前置きは変えていない。
 
 draft-0.9のレビュー修正：レビュー修正の基準HEADは`c7b0799`（修正時のHEADは`c7b0799`）。直前のcommitで§6に足した注記と、draft-0.8の決裁記録の文を、その場で直した。(1) AP03の注記の「2026-11-20」は、C05-B＋C07-Bについては採用の日ではなかった。C05／C07の採用記録§5は「採用記録（2026-11-19）」で、2026-11-20は`53eff59`のcommitの日付である。C02〜04の案P・C06には、日付を書いた記録が見当たらない。C05-B＋C07-Bは2026-11-19、C02〜04の案P・C06は`53eff59`（2026-11-20のcommit）で採用を記録、と分けて書き、決裁記録の文も合わせて直した。(2) AP05の注記の「2026-11-28〜12-02」の範囲に、族1の処遇が入らなかった（個別承認票のStatusでは、2026-11-21〜23に選び、2026-11-27に確定）。対応表の承認（2026-11-28）、族1の処遇の確定（2026-11-27）、族2〜4の処遇（2026-11-29〜12-02）に分けて書いた。(3) AP02の注記の「ED02・ED03の非提供は、AP02の段（S01・S06）を条件とする」は、AP02の段を条件とするのはRemovedの文案の行で、非提供の処遇そのものではなかったので、「ED02・ED03のRemovedの文案（取得口をexportしなくなる行）は」と直した（作業側の読み）。AP01の注記、チェック、Status、§1〜§5、§7と、前置きは変えていない。
 
@@ -104,7 +106,7 @@ draft-0.4の決裁記録：記録時のHEADは`27a7361`。2026-11-27、ユーザ
 - [x] 限定リリース案の公開方針だけを採用（2026-11-18。AP01〜06の一括承認ではない）。
 - [ ] AP01：限定非提供範囲・実class保証低下と将来回復条件の個別承認。（2026-11-29〜12-02：RV06〜RV11の6つのlaneの票で、154件の処遇を決めた（①-削除122件、うち条件付き51件。①-移行32件）。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15。条件付きの確認と①-移行の試験は実装の段、RV12の部分はB-03で扱う。RV13の処遇は個別承認票で決まり、実装は族1・AP02の段で行う。AP01全体の承認ではないため、チェックは付けない）
 - [ ] AP02：friend／callback／claim helperの撤去範囲と通常生成の維持。（AP02の撤去の範囲とmainへの取り込みは未承認。ED02・ED03のRemovedの文案（取得口をexportしなくなる行）は、AP02の段（S01・S06）を条件とする（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§5）。チェックは付けない）
-- [ ] AP03：synthetic overload削除・固定拒否・同期／非同期の互換影響。（C05-B＋C07-Bは2026-11-19（[C05／C07の採用記録](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)§5）、C02〜04の案P・C06の互換方針は`53eff59`（2026-11-20のcommit）で採用を記録（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のStatus）。採用は入力の受付方針に限り、撤去・実装は未承認。AP03全体の承認ではないため、チェックは付けない）
+- [ ] AP03：synthetic overload削除・固定拒否・同期／非同期の互換影響。（C05-B＋C07-Bは2026-11-19（[C05／C07の採用記録](BEST_PRACTICE_RELEASE_AP03_C05_C07_COMPATIBILITY_DECISION_DESIGN.md)§5）、C02〜04の案P・C06の互換方針は`53eff59`（2026-11-20のcommit）で採用を記録（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のStatus）。採用は記載の互換方針に限り（C05-B＋C07-Bは入力の受付方針）、撤去・実装は未承認。AP03全体の承認ではないため、チェックは付けない）
 - [ ] AP04：reject／unknown／withheldの非同等性と公開制限。（2026-11-27：ED02・ED03・ED06の結果差は受容。一般の定めは維持。[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§10。AP04全体の承認ではないため、チェックは付けない）
 - [ ] AP05：case・fault・compiled fixtureの移行保証と旧試験の処遇。（2026-11-28：[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)の族1〜5の対応表を承認。族1の処遇は[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)で2026-11-27に確定。2026-11-29〜12-02：族2の82件、族3の35件、族4のうち37件の処遇を決めた。族4の618件と族5は①-保留（B-03）。切替の実装・測定とbuild変更は行っていない。AP05全体の承認ではないため、チェックは付けない）
 - [ ] AP06：公開版・最終検証・品質／公開審査。
