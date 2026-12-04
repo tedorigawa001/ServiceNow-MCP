@@ -1,7 +1,9 @@
 # AP05：族4の台帳の外の556件・laneの割り振りの下ごしらえ
 
-Version: release-ap05-family4-out-of-ledger-lane-prep-draft-0.4 / Date: 2026-12-03。
-Status: **下ごしらえの案だけ。進め方は2026-12-03に承認した（§1）。§5のlaneの割り振りの案は2026-12-04に承認し、[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)のlaneの欄に書き写した。556件の処遇（①-保留）は変わらない。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7には、日付のある追記を足した。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソースは変えていない。
+Version: release-ap05-family4-out-of-ledger-lane-prep-draft-0.5 / Date: 2026-12-03。
+Status: **下ごしらえの文書。進め方は2026-12-03に承認した（§1）。§5のlaneの割り振りの案は2026-12-04に承認し、[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)のlaneの欄に書き写した。556件の処遇（①-保留）は変わらない。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7には、日付のある追記を足した。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソースは変えていない。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`adc7620`（修正時のHEADは`adc7620`）。Statusの書き出しの「下ごしらえの案だけ。」は、同じStatusで§5の案を承認したと書いた後も、承認していない案だけの文書と読めたので、「下ごしらえの文書。」に改めた。この書き出しは`aaace43`で書いた文である。Statusのほかの文、決裁記録、§1〜§7は変えていない。
 
 draft-0.4の決裁記録：記録時のHEADは`7ef7714`。2026-12-04、ユーザーが§5の割り振りの案の判定表をおすすめ案で承認した。(1) 案をそのまま承認する（556件ともRV12）。(2) 族4の一覧のlaneの欄は、BGまで書く（LM02は書かない）。(3) probeの8件の欄には、RV06・RV08・ED03と重なることと、§6の論点2を書く。(4) 処遇の欄は①-保留のまま変えない。(5) 族4の一覧とこの文書に加え、対応表§7に日付のある追記を足す。AP01詳細と保証回復レビューは変えない。(6) #ごとに書き換え、組ごとに数え直す。これにより、Status、§5の見出し、§6の論点1を改めた。3つとも`aaace43`で書いた文である。§1〜§4、§5の表と箇条、§6の論点2〜4、§7は変えていない。同じcommitで、族4の一覧の556行のlaneの欄と、対応表§7を変えた。
 
