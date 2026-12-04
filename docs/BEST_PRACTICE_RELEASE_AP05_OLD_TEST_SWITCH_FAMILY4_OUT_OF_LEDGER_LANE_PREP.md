@@ -1,7 +1,9 @@
 # AP05：族4の台帳の外の556件・laneの割り振りの下ごしらえ
 
-Version: release-ap05-family4-out-of-ledger-lane-prep-draft-0.2 / Date: 2026-12-03。
+Version: release-ap05-family4-out-of-ledger-lane-prep-draft-0.3 / Date: 2026-12-03。
 Status: **下ごしらえの案だけ。進め方は2026-12-03に承認した（§1）。§5のlaneの割り振りの案は未承認で、556件の処遇（①-保留）は変わらない。[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)と[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)は変えていない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソースは変えていない。
+
+draft-0.3のレビュー修正：レビュー修正の基準HEADは`4042e97`（修正時のHEADは`4042e97`）。(1) §7の「import名を見ただけで、深くは読んでいない」は、浅くは読んだように取れ、§3の「import名を見ただけで読んでいない」と合っていなかった。§7の文は`aaace43`で書いた文で、「深くは」を除いて§3に揃えた。(2) 直前のcommitで§5のRV02〜05などの箇条に足したRV04の引用に、出どころがなかった。その場で「保証回復レビュー§3の」を添えた。割り振りの案（全件RV12）、件数、§1〜§4、§6は変えていない。
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`aaace43`（修正時のHEADは`aaace43`）。直前のcommitで作ったこの文書を、その場で直した。(1) probeの8件（construction-recovery #5〜7・9、facts-workflow #22〜25）は、friendで取得したprobeを専用driverと組んで呼ぶので、ED03の非提供の範囲「旧ND friendの取得から専用driverへの経路」に当たるが、RV06・RV08との重なりしか書いておらず、RV13を「当たらない」としていた。§3の2行、§5の表の行、RV13の箇条、まとめ、§6の論点2に、ED03（RV13）との重なりを書いた。(2) 同じ8件は認証snapshotと通常の `BoundedReadSession` を通るのに、RV02〜05を「当たらない」としていた。通常の部品を通ることを書き、RV04に触れるかは§6の論点2で見るとした。(3) 承認した進め方は浅く読む対象にfixtureのモデルを含むが、モデルはimport名を見ただけだった。§3の「浅く読んだ結果」に、モデルを読んでいないことを添えた。(4) §4の「keeps strict roles, …」がtimeoutした1件だというのは、対応表§7ではなく、作業側が一覧で欠けている行から推したものだった。出どころを書き分けた。(5) RV06・RV08の箇条の「ほかは、実classのfake driverを通らない」は確かめていなかった。確かめたこと（probeを呼ぶのは `probeNativeStatusComposition` だけ）と、読んでいない入口を書いた。割り振りの案（全件RV12）、件数、§1・§2、§7は変えていない。
 
@@ -101,7 +103,7 @@ RV12以外の候補を見た結果（作業側の読み）：
 - **RV06・RV08**：上の8件が重なる。旧rootのexportのうち、`takeNativeStatusCompositionProbe` で取得したprobeを呼ぶのは `probeNativeStatusComposition` だけである（旧rootの中で `nativeCompositionProbe` が出てくるのは1648行と1691行だけ）。ほかの入口（`createInjectedNativeDiagnosticWorkflow`・`runNativeDiagnosticFaultFixture`）の内部は読んでいない。
 - **RV13**：friendの取得の入口そのものを確かめる試験はなかった。旧rootのmodule評価時のfriendの取得（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のA23-E04）は、import段階の依存として全ファイルにかかる。ただし、これは試験が確かめている中身ではない。一方、上の8件は、friendで取得したprobeから専用driverへの経路を通り、ED03の非提供の範囲に当たる。ED03（ND-30）は族1で①-削除と決まっている（対応表§7の論点1）。ほかの548件は当たらない。
 - **RV14**：`native-diagnostic-pure` の梱包の試験（配布物に純粋側を入れないこと）はRV14に近い。ただし、その件は候補で合格していて、556件に入っていない。当たらない。
-- **そのほかのRV02〜05、RV07、RV09〜11**：対象の経路（通常source・ack・SP・OU・TH）の保証を確かめる試験はなかった。ただし、上の8件は通常の部品（認証snapshotと `BoundedReadSession`）を通る。RV04（「認証snapshot・元起点／全deadline・単一予算…」）に触れるかは、§6の論点2で合わせて見る。ほかの548件は当たらない。
+- **そのほかのRV02〜05、RV07、RV09〜11**：対象の経路（通常source・ack・SP・OU・TH）の保証を確かめる試験はなかった。ただし、上の8件は通常の部品（認証snapshotと `BoundedReadSession`）を通る。RV04（保証回復レビュー§3の「認証snapshot・元起点／全deadline・単一予算…」）に触れるかは、§6の論点2で合わせて見る。ほかの548件は当たらない。
 
 まとめると、案では556件をすべてRV12（B-03）に割り振る。うち8件には、RV06・RV08・ED03（RV13）との重なりと、通常の部品を通ること（RV04に触れるかは未確認）を記す。どのRVにも当たらない件はない。
 
@@ -115,6 +117,6 @@ RV12以外の候補を見た結果（作業側の読み）：
 ## 7 確かめていないこと
 
 - 試験は動かしていない。入口の分け方は、作業側が本文を読んだ結果である。
-- fixtureのモデル（`fixtures/*-model.mjs`）の中身は、import名を見ただけで、深くは読んでいない。
+- fixtureのモデル（`fixtures/*-model.mjs`）の中身は、import名を見ただけで読んでいない。
 - 元の設計の欄は、試験のファイル名で探して見つかった文書だけである。
 - この案で、556件の処遇、RV12のAP01の審査、B-03の承認、実装、AP02の取り込みの時期は決まらない。
