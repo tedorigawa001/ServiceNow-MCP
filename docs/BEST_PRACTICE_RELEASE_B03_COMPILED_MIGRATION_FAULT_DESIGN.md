@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.9 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.10 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.10の決裁記録：記録時のHEADは`fd96059`。2026-12-06、ユーザーが台帳の外の556件の下ごしらえ（[下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)）の§6の論点3（旧rootの文面を読む474件）の判定表をおすすめ案で承認したことにより、§8の末尾の段落の後に、日付のある追記の段落を足した。Status、§8の表とチェック、ほかの節は変えていない。同じcommitで、下ごしらえの文書を変えた。
 
 ## 1 基準・目的・現行の不足
 
@@ -148,6 +150,8 @@ fake budget／schedulerでphaseを進め、未解決cancel／closed・late settl
 - [ ] AP01〜05と旧case／fixture切替の順序を個別承認する。
 
 BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化の未解決gate、保証低下・公開範囲の未承認、通常並列timeoutの未確定を保持する。
+
+2026-12-06の追記：族4の台帳の外のうち、旧rootの文面を読む474件（`native-join-*` の7ファイルの460件と、`native-join-generation`・`native-control-preparation`・`native-construction-recovery` の文面の組の14件）は、BG02の作業で足した試験で、旧rootの `.ts` を `readFileSync` で読む。処遇は、保証低下の審査（RV12のAP01の審査）で、ファイルごとの組で決める（[台帳の外の556件の下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)§6の論点3。2026-12-06承認）。B-03準備では、準備の段のコードをLM03へ移すかと、移すときの試験の形を、その審査の材料として出すだけにする。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7の論点3のとおり、撤去した旧rootを試験のために戻さない。決めるまでは、mainで動かし、処遇は①-保留のままとする。この追記は、BG02の完了条件、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
