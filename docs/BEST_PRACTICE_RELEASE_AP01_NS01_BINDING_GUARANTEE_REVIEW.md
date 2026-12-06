@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.14 / Date: 2026-11-18。
-Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。同日、RV06・RV08のrelease notesの制限の文を承認した（§11）。同日、対応表§6・§7と族4の一覧への書き写しを承認し、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§8に参照の節を足した。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+Version: release-ap01-ns01-binding-guarantee-draft-0.15 / Date: 2026-11-18。
+Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。同日、RV06・RV08のrelease notesの制限の文を承認した（§11）。同日、対応表§6・§7と族4の一覧への書き写しを承認し、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§8に参照の節を足した。2026-12-06、族4の台帳の外のprobeの8件の判定と一覧を承認し、族4の一覧と対応表§7に書き写した（§12）。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.15の決裁記録：記録時のHEADは`0077227`。2026-12-06、ユーザーがprobeの8件の1件ごとの判定表をおすすめ案で承認したことにより、§12（判定と一覧、8行・8欄）を足し、Statusに1文を足した。Statusのほかの文と、§1〜§11は変えていない。同じcommitで、族4の一覧の8行の処遇の欄、対応表§7、下ごしらえの文書を変えた。
 
 draft-0.14のレビュー修正：レビュー修正の基準HEADは`05c8521`（修正時のHEADは`05c8521`）。直前のcommitで足した追記を、その場で直した。前置きの後の追記の「保証低下の受容と旧試験の処遇はAP01のlaneの票で決まった」は、NS01・NS03のStatusでRV12の部分をB-03で扱うとしていることと比べて言い過ぎに読めたので、6つの文書とも同じく、括弧に「RV12の部分はB-03で扱う」を書き添えた。前置きの元の段落、Status、ほかの節は変えていない。同じcommitで、NS01〜NS06に同じ書き添えをした。
 
@@ -324,3 +326,45 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 日本語の対訳（RV08）：AP01 NS03／RV08：開発中の閉じたstatus・nativeの経路の結果を一度だけ消費し、draftを採用し、外側のcloseまで運ぶ新しい本番の経路は、提供しない。draftの後の失効、privateな返却と外側のcloseの間の取消、元のfloorの再確認を含む。既存の通常sourceとworkerの取消・終了と、既存のReleasePermitは、この版の範囲に残る。この文は、それらを試験し直したとは言わない。この経路を提供しないことは、安全であることも、旧試験の移行が終わったことも、壊れていることも意味しない。詳細：AP01詳細§3。
 
 この承認で、`CHANGELOG.md` に載せる時期と版（AP06）、公開の段でAP01の項目をどうまとめるか、AP02の取り込みの時期、Removedの項との食い違いの最終的な扱い、対応表§6・§7と族4の一覧への書き写し、ファイルの扱い、NS03の参照の節、RV12の部分（B-03）は決まらない。
+
+## 12 RV06・RV08の票の判定と一覧：族4の台帳の外のprobeの8件（2026-12-06承認）
+
+2026-12-06、ユーザーがprobeの8件の1件ごとの判定表をおすすめ案で承認した。8件は、族4の台帳の外の556件のうち、`probeNativeStatusComposition` を通る `native-construction-recovery` #5〜7・9と `native-diagnostic-facts-workflow` #22〜25である（#は[族4の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_LIST.md)の番号）。556件のlaneはRV12（B-03）で、この8件はRV06・RV08・ED03と重なる（[下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)§5）。下ごしらえ§6の論点2の進め方（2026-12-04承認）により、§10と同じく、判定表の前に8件を通常経路と純粋側の試験と読むだけで照らし合わせ、結果をチャットで報告した。試験は流していない。判定表の材料は次のとおり。
+
+- 8件は、§10の37件と同じ入口 `probeNativeStatusComposition` を通る。旧rootのコメントでは、この入口は「ND-03 fresh real-class/fake-I/O composition」である。
+- #5は、旧rootの348行の `run` のJoinCellの組み立ての失敗を保持し、予約も送信もしないことを確かめる。`construction-transaction.test.ts`:7・47は工場の失敗の試験で、同じ保証ではない（作業側の読み）。
+- #6は、`parent_bytes` の写しを1回だけ0で埋めることを確かめる。`parent_bytes` は閉じたlaneの入力で、ND-28と同じである。
+- #7は、破棄の失敗を再試行せず、先の401（`authentication_failed`）を上書きせず、次のprobeが成功することを確かめる。401の部分は `bounded-source.test.ts`:108・139にあり、ND-07と同じである。
+- #9は、準備の失敗で最初のsessionのstopがthrowしても、ND-03のbeginを終えることを確かめる。sessionの `stop`（`src/servicenow/bounded-read.ts`:662）は676行で `#compositionRevoke` を呼び、それは `#probeStatusAcceptance` の中の256行で `native?.stop` を呼ぶ。通知の先はnativeである。`construction-transaction.test.ts`:97は工場の中のstopで、同じ保証ではない（作業側の読み）。
+- #22〜25は、注入した同じ `Response` の使い回しを拒むことを確かめる。ND-20と同じである。
+- RV04：#5・#9は予算と予約の値を確かめるが、probeの結果の値で、RV04の通常経路の保証は `bounded-source.test.ts`:181、`update-set-adapter.test.ts`:321、`construction-transaction.test.ts`:47・104などにある。8件はRV04の通常経路の保証を確かめていないと読んだ（作業側の読み）。
+- 照らし合わせは、grepで探して読んだ範囲である。見つからなかったとした試験が、ほかのファイルにある可能性はある。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | #5 | 案A。①-削除（条件なし）。RV12の部分は①-保留（B-03）。`construction-transaction.test.ts`:7・47は参照として書く |
+| 2 | #6 | 案A。①-削除（条件なし）。RV12の部分は①-保留 |
+| 3 | #7 | 案A。①-削除（条件付き。`bounded-source.test.ts`:108・139が候補で合格すること）。破棄と次のprobeの部分は閉じたlane。RV12の部分は①-保留 |
+| 4 | #9 | 案A。①-削除（条件なし）。RV12の部分は①-保留。`construction-transaction.test.ts`:97は参照として書く |
+| 5 | #22〜25 | 案A。4件とも①-削除（条件なし）。RV12の部分は①-保留 |
+| 6 | 判定と一覧の置き場所 | 案A。NS01に§12を足し、Statusに1文を足す。下ごしらえの文書には、§6の論点2に参照と決裁記録を書く |
+| 7 | 一覧の欄 | 案A。§10の欄から、台帳の欄（ID・台帳の分類・移行先の候補）を、族4の一覧の#と名前に置き換える。ほかの欄は§10と同じにする |
+| 8 | 族4の一覧への書き写し | 案A。同じcommitで、族4の一覧の8行の処遇の欄に書き写す。対応表§7にも、日付のある追記を足す。laneの欄は変えない |
+| 9 | 一緒に決めること | 案A。§11のrelease notesの文は変えない。条件付きの確認（#7）は実装の段で行う。2つのファイルは変えずに残す |
+
+一覧の「通常経路・純粋側の試験」「純粋契約・通常の契約か」「ED02・ED03・RV12との関係」「根拠」の欄は、判定表の前の照らし合わせの報告をもとに、記録の際に作業側が読んで書いたものである。処遇の欄は、§10と同じく、本書の中では「RV06・RV08、NS01§12」を省いた。
+
+| # | ファイル | 名前（`fullName`） | 通常経路・純粋側の試験 | 純粋契約・通常の契約か | ED02・ED03・RV12との関係 | 処遇 | 根拠 |
+|---|---|---|---|---|---|---|---|
+| 5 | `native-construction-recovery` | `retains the native failure before the real-class fake driver can reserve or dispatch` | 参照：`construction-transaction.test.ts`:7・47（どちらも工場の失敗） | いいえ（失敗を入れるのは、旧rootの348行の `run` のJoinCellの組み立て） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | nativeの組み立ての失敗の保持は閉じたlaneだけ。予算・予約の値は、probeの結果の形として確かめている |
+| 6 | `native-construction-recovery` | `disposes the same parent bytes once even when inner and outer close both reject` | — | いいえ（`parent_bytes` は閉じたlaneの入力。ND-28と同じ） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 閉じたlaneの入力だけ |
+| 7 | `native-construction-recovery` | `does not retry failed disposal or overwrite an earlier HTTP failure` | 通常：`bounded-source.test.ts`:108・139。破棄の部分と次のprobeの部分の通常経路の試験はない | 一部（401で `authentication_failed`。ND-07と同じ） | 入口はED03の範囲。RV12の部分あり | ①-削除（条件付き）。RV12の部分は①-保留（B-03） | 401の部分は通常経路の試験にある。破棄を再試行しないことと次のprobeは閉じたlaneだけ |
+| 9 | `native-construction-recovery` | `ends ND-03 begin on failed private readiness even when the stop notification itself throws` | 参照：`construction-transaction.test.ts`:97（工場の中のstop）。stopの通知がthrowする通常経路の試験はない | いいえ（通知の先はnative。`src/servicenow/bounded-read.ts`:662・676・256） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 閉じたlaneだけ |
+| 22 | `native-diagnostic-facts-workflow` | `retains old-realm Response reuse refusal unitFirst=true body=false` | — | いいえ（注入する `Response`。ND-20と同じ） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 注入は閉じたlaneだけ |
+| 23 | `native-diagnostic-facts-workflow` | `retains old-realm Response reuse refusal unitFirst=true body=true` | — | いいえ（注入する `Response`。ND-20と同じ） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 注入は閉じたlaneだけ |
+| 24 | `native-diagnostic-facts-workflow` | `retains old-realm Response reuse refusal unitFirst=false body=false` | — | いいえ（注入する `Response`。ND-20と同じ） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 注入は閉じたlaneだけ |
+| 25 | `native-diagnostic-facts-workflow` | `retains old-realm Response reuse refusal unitFirst=false body=true` | — | いいえ（注入する `Response`。ND-20と同じ） | 入口はED03の範囲。RV12の部分あり | ①-削除。RV12の部分は①-保留（B-03） | 注入は閉じたlaneだけ |
+
+8件のうち、①-削除が8件（条件なしが7件：#5・6・9・22〜25。条件付きが1件：#7）。①-移行はない。条件なしの①-削除は、§10の論点1と同じく、RV06・RV08の閉じたlaneの連続性の低下を受け入れるものである。「条件付き」は、§10の論点2と同じく、実装の段で、挙げた通常経路の試験が候補で合格することを確かめてから外す。8件のRV12の部分は、§8の論点4のとおり、①-保留のままB-03で決める。「入口はED03の範囲」は、§10と同じく、8件が旧friendを取った入口を通ることを指し、ED03（ND-30）の処遇を8件に広げるものではない。
+
+この承認で、RV12の部分（B-03）、条件付きの確認（実装の段）、AP02の取り込みの時期、台帳の外のほかの548件の処遇は決まらない。
