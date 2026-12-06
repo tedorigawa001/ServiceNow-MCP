@@ -1,7 +1,9 @@
 # AP01 NS01：同constructor・core・登録ready世代と偽ready拒否の保証レビュー
 
-Version: release-ap01-ns01-binding-guarantee-draft-0.15 / Date: 2026-11-18。
+Version: release-ap01-ns01-binding-guarantee-draft-0.16 / Date: 2026-11-18。
 Status: **MDによる承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-12-02、RV06・RV08の票の進め方を承認した（§8）。2026-12-02、族3の35件の判定と一覧を承認した（§9）。2026-12-02、族4の37件の判定と一覧を承認した（§10）。同日、RV06・RV08のrelease notesの制限の文を承認した（§11）。同日、対応表§6・§7と族4の一覧への書き写しを承認し、[NS03](BEST_PRACTICE_RELEASE_AP01_NS03_CONSUMPTION_REVOCATION_GUARANTEE_REVIEW.md)§8に参照の節を足した。2026-12-06、族4の台帳の外のprobeの8件の判定と一覧を承認し、族4の一覧と対応表§7に書き写した（§12）。§8のとおり、RV06・RV08の票はAP01のlaneごとの審査で、決まった処遇はAP01の個別の承認に当たる。RV12の部分は、B-03で扱う。** 基準HEADは`00319b1`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS01／RV06を、旧case・残差・将来回復条件へ対応付ける。今回は新しい実行結果・移行同等性判定を追加しない。
+
+draft-0.16のレビュー修正：レビュー修正の基準HEADは`1d1f1bb`（修正時のHEADは`1d1f1bb`）。直前のcommitで足した§12の材料の#9の箇条を、その場で直した。sessionの `stop` は、構築の途中なら668行で戻り、676行に届くのは構築の後だけなので、「構築の後のsessionの `stop`」と限定した。#9は工場で作り終えたsessionの上の失敗なので、結論と処遇は変わらない。§12のほかの箇条、表、一覧、Status、§1〜§11は変えていない。同じcommitで、AP01詳細§15、保証回復レビュー、対応表に、§12の票を入れた。
 
 draft-0.15の決裁記録：記録時のHEADは`0077227`。2026-12-06、ユーザーがprobeの8件の1件ごとの判定表をおすすめ案で承認したことにより、§12（判定と一覧、8行・8欄）を足し、Statusに1文を足した。Statusのほかの文と、§1〜§11は変えていない。同じcommitで、族4の一覧の8行の処遇の欄、対応表§7、下ごしらえの文書を変えた。
 
@@ -335,7 +337,7 @@ sourceの正対照だけでなく、source fallbackなしのcompiled対照が必
 - #5は、旧rootの348行の `run` のJoinCellの組み立ての失敗を保持し、予約も送信もしないことを確かめる。`construction-transaction.test.ts`:7・47は工場の失敗の試験で、同じ保証ではない（作業側の読み）。
 - #6は、`parent_bytes` の写しを1回だけ0で埋めることを確かめる。`parent_bytes` は閉じたlaneの入力で、ND-28と同じである。
 - #7は、破棄の失敗を再試行せず、先の401（`authentication_failed`）を上書きせず、次のprobeが成功することを確かめる。401の部分は `bounded-source.test.ts`:108・139にあり、ND-07と同じである。
-- #9は、準備の失敗で最初のsessionのstopがthrowしても、ND-03のbeginを終えることを確かめる。sessionの `stop`（`src/servicenow/bounded-read.ts`:662）は676行で `#compositionRevoke` を呼び、それは `#probeStatusAcceptance` の中の256行で `native?.stop` を呼ぶ。通知の先はnativeである。`construction-transaction.test.ts`:97は工場の中のstopで、同じ保証ではない（作業側の読み）。
+- #9は、準備の失敗で最初のsessionのstopがthrowしても、ND-03のbeginを終えることを確かめる。構築の後のsessionの `stop`（`src/servicenow/bounded-read.ts`:662。構築の途中なら668行で戻る）は、676行で `#compositionRevoke` を呼び、それは `#probeStatusAcceptance` の中の256行で `native?.stop` を呼ぶ。通知の先はnativeである。`construction-transaction.test.ts`:97は工場の中のstopで、同じ保証ではない（作業側の読み）。
 - #22〜25は、注入した同じ `Response` の使い回しを拒むことを確かめる。ND-20と同じである。
 - RV04：#5・#9は予算と予約の値を確かめるが、probeの結果の値で、RV04の通常経路の保証は `bounded-source.test.ts`:181、`update-set-adapter.test.ts`:321、`construction-transaction.test.ts`:47・104などにある。8件はRV04の通常経路の保証を確かめていないと読んだ（作業側の読み）。
 - 照らし合わせは、grepで探して読んだ範囲である。見つからなかったとした試験が、ほかのファイルにある可能性はある。
