@@ -1,7 +1,9 @@
 # AP01：RV12の保証低下の審査
 
-Version: release-ap01-rv12-guarantee-review-draft-0.2 / Date: 2026-12-07。
-Status: **RV12の保証低下の審査の文書。進め方は2026-12-07に承認した（§1）。処遇は、まだ1件も決めていない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+Version: release-ap01-rv12-guarantee-review-draft-0.3 / Date: 2026-12-07。
+Status: **RV12の保証低下の審査の文書。進め方は2026-12-07に承認した（§1）。組アの54件の処遇を2026-12-07に決めた（§4.1。①-削除（条件付き））。ほかは、まだ決めていない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+
+draft-0.3の決裁記録：記録時のHEADは`2e040db`。2026-12-07、ユーザーが組アの判定表をおすすめ案で承認した。(1) 54件は①-削除（条件付き）。根拠は基準(a)、条件は、実装の段で純粋側の試験が候補で合格することを確かめること。(2) 差分は、旧rootの再exportを通して呼ぶ道の確かめを失うことと書く。(3) #636と#30は①-保留のままにし、exportの面はウ・エの組で決める。(4) §4に20の組ごとの表を置き、族4の一覧に行ごとに書く。(5) 族4の一覧、AP01詳細§15、保証回復レビュー§6、対応表に書き写す。(6) 計を162件から216件に、族4で全部が①-保留のものを610件から556件に改める。これにより、Statusの「処遇は、まだ1件も決めていない。」、§4の見出しと本文、§5の箇条の1つを改めた。3つとも`9040116`で書いた文である。§1〜§3は変えていない。同じcommitで、4つの文書に書き写した。
 
 draft-0.2のレビュー修正：レビュー修正の基準HEADは`9040116`（修正時のHEADは`9040116`）。直前のcommitで作ったこの文書の§2の前置きを、その場で直した。「どれもlaneはRV12で」は、族4の一覧のND-02〜29の行（laneの欄は「RV06／08／12」）には当たらなかった。「どれもRV12に当たる部分で」に改め、ND-02〜29とprobeの8件のlaneの欄の書き方と、RV06・RV08の処遇が決まっていることを書き分けた。Status、決裁記録、§1、§2の表、§3〜§5は変えていない。
 
@@ -42,13 +44,62 @@ draft-0.1の決裁記録：記録時のHEADは`2ca21b8`。2026-12-07、ユーザ
 - BG02の実接続は、今は進めない（B-03準備の材料§6.8。2026-12-07承認）。旧rootのJR-AからJR-B-SCAN-VALUESまでの区画がworkflowにつながっていないことを前提にする。再開には別の承認が要り、再開するときは466件の区分を見直す。
 - B-03設計§8のチェック（bridge分岐の分離の確認、専用build、childの上限、切替の順序）は、どれも付いていない。
 
-## 4 組ごとの判定（まだない）
+## 4 組ごとの判定
 
-組ごとの判定表を承認した後に、ここに節を足す。
+### 4.1 組ア：`native-status-diagnostic` の54件と、4つのexportの面の2件（2026-12-07承認）
+
+材料は、読むだけの照らし合わせである（HEAD `2e040db`）。54件は、旧rootから `runSyntheticNativeDiagnosticFixture` の再exportをimportして呼ぶ。旧rootの1717行は、純粋側（`abort-scope-evidence-native-diagnostic-pure-fixture`）の同じ関数をそのまま再exportしている。純粋側の試験は `tests/review/native-diagnostic-pure.test.ts` で、oracle（`tests/review/fixtures/native-diagnostic-pure-oracle.mjs`）の43のscenarioを `checkCase` で確かめる。`checkCase` は、結果の全部の形と値を `deepEqual` で確かめ、結果が凍結されていること、`PRIVATE`・`credential` などが漏れていないこと、結果をもう一度渡すと拒むことも確かめる。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 54件の処遇 | ①-削除（条件付き）。根拠は§1の論点3の基準(a)。条件は、実装の段で、純粋側の試験が候補で合格することを確かめること |
+| 2 | 54件の明示した差分 | 旧rootの再exportを通して呼ぶ道の確かめを失う。呼ばれる関数は純粋側と同じもので、純粋側の試験が同じ保証を確かめる |
+| 3 | #636と#30の処遇 | 2件とも①-保留のままにする。#636の一部が純粋側にあることは材料として書き、exportの面は、ウ・エの組で入口の行き先と一緒に決める |
+| 4 | 根拠の書き方 | この節に、20の組ごとの表を置く。族4の一覧には、行ごとに処遇と出どころを書く |
+| 5 | 書き写す先 | 族4の一覧（54行の処遇の欄）、AP01詳細§15、保証回復レビュー§6、対応表（Statusと§3の族4の行） |
+| 6 | 数の改め方 | AP01詳細§15の計を162件から216件に改める（①-削除は130件から184件、うち条件付きは52件から106件。①-移行は32件のまま）。族4で全部が①-保留のものを610件から556件に改める |
+
+54件の一覧（20の組）。「一覧の#」は族4の一覧の#である。旧側の試験が使うscenarioは、不正な入力の `'unknown'` を除いて43個で、oracleの43個と同じである。
+
+| # | 旧側の組（`it`・`it.each` の名前） | 一覧の# | 件数 | 純粋側で同じことを確かめている所 | 処遇 |
+|---|---|---|---|---|---|
+| 1 | `allocates three unobserved slots before binding and seals a non-authoritative copy` | 602 | 1 | oracleの `unobserved` | ①-削除（条件付き） |
+| 2 | `spends binding on %s and refuses observations after failure` | 603〜606 | 4 | oracleの `duplicate_binding`・`foreign_binding`・`binding_retry`・`before_binding` | ①-削除（条件付き） |
+| 3 | `retains hard HTTP and cleanup failure independently without replacing the first reason` | 607 | 1 | oracleの `hard_cleanup` | ①-削除（条件付き） |
+| 4 | `records %s without inventing a stop or executable permission` | 608〜610 | 3 | oracleの `release_403`・`release_404`・`no_body` | ①-削除（条件付き） |
+| 5 | `keeps the first %s reason while retaining subsequent HTTP and cleanup` | 611〜612 | 2 | oracleの `cancel_then_header`・`deadline_then_header` | ①-削除（条件付き） |
+| 6 | `keeps parent404 local and other purpose slots unobserved` | 613 | 1 | oracleの `parent_404` | ①-削除（条件付き） |
+| 7 | `retains the hard %s code ahead of teardown failure` | 614〜615 | 2 | oracleの `auth_403`・`parent_403` | ①-削除（条件付き） |
+| 8 | `fails closed on %s with immutable foreign diagnostics` | 616〜627 | 12 | oracleの `duplicate_header`・`duplicate_cleanup`・`cleanup_before_header`・`confirmed_without_pending`・`duplicate_consume`・`accept_without_cleanup`・`wrong_purpose`・`foreign_attempt`・`copy_attempt`・`foreign_window`・`retry_after_refusal`・`duplicate_teardown` | ①-削除（条件付き） |
+| 9 | `never upgrades %s cleanup after termination` | 628〜630 | 3 | oracleの `pending_seal`・`pending_late_success`・`unconfirmed_late_success` | ①-削除（条件付き） |
+| 10 | `ignores every writer and a second seal after sealing without altering the retained copy` | 631 | 1 | oracleの `sealed_writes` | ①-削除（条件付き） |
+| 11 | `preserves ordinal1 while later503/200 observations are counted separately` | 632 | 1 | oracleの `later_attempts` | ①-削除（条件付き） |
+| 12 | `rejects %s without rewriting ordinal1` | 633〜635 | 3 | oracleの `duplicate_later`・`ordinal_gap`・`ordinal_limit` | ①-削除（条件付き） |
+| 13 | `rejects external supply %#` | 637〜646 | 10 | `rejects external identities, accessors and proxies without invoking supplied hooks`（同じ10の入力と、ほかの3つ） | ①-削除（条件付き） |
+| 14 | `rejects accessors and proxies before invoking any trap` | 647 | 1 | 同上（accessor・Proxy・取り消したProxy。`code:'invalid_input'` と、hookを呼ばないことまで確かめる） | ①-削除（条件付き） |
+| 15 | `rejects inconsistent %s without upgrading cleanup` | 648〜651 | 4 | oracleの `cleanup_body_mismatch`・`cleanup_reason_mismatch`・`cleanup_kind_mismatch`・`pending_with_kind` | ①-削除（条件付き） |
+| 16 | `retains later-attempt cleanup failure and stops without altering ordinal1 facts` | 652 | 1 | oracleの `later_cleanup_failure` | ①-削除（条件付き） |
+| 17 | `refuses to replace an attempt whose cleanup is still pending` | 653 | 1 | oracleの `advance_pending_attempt` | ①-削除（条件付き） |
+| 18 | `records a later non-retryable status as invalid_response, matching the contract` | 654 | 1 | oracleの `later_redirect` | ①-削除（条件付き） |
+| 19 | `lets a no-response attempt end and be retried without a header or cleanup claim` | 655 | 1 | oracleの `no_response_retry` | ①-削除（条件付き） |
+| 20 | `refuses a header after the same attempt ended without a response` | 656 | 1 | oracleの `no_response_then_header` | ①-削除（条件付き） |
+
+計54件。どの組も、根拠は基準(a)で、差分は上の表の2のとおりである。
+
+4つのexportの面の2件（①-保留のまま）。
+
+| 一覧の# | ファイル | 名前 | 確かめていること | 純粋側との関係 | 処遇 |
+|---|---|---|---|---|---|
+| 636 | `native-status-diagnostic` | `has no I/O, clock, native or registration capability and exposes only fixed-case data` | (i) 旧rootのexportが決まった4つだけであること。(ii) `sealed_writes` を、fetchと時計なしで動かせること。(iii) 結果に漏れがないこと。(iv) 結果が凍結されていること。(v) 結果をもう一度渡すと拒むこと | (ii)〜(v)は、純粋側が43の全部で確かめている。(i)は旧rootだけの確かめ | ①-保留（exportの面は、ウ・エの組で決める） |
+| 30 | `native-diagnostic-pure` | `keeps the old four-export wrapper on the same pure implementation` | 旧rootのexportが4つだけであること。旧rootの再exportが、純粋側の関数と同じものであること | 全部が旧rootだけの確かめ | ①-保留（同上） |
+
+4つのexportは、`createInjectedNativeDiagnosticWorkflow`・`probeNativeStatusComposition`・`runNativeDiagnosticFaultFixture`・`runSyntheticNativeDiagnosticFixture` である。exportの面の確かめは、§1の論点3の基準(a)にも(b)にも、そのままでは当たらない。
+
+処遇を決めても、54件を外すのは実装の段（AP05の切替）である。mainでは、旧rootがある間、これまでどおり動かす。
 
 ## 5 確かめていないこと
 
 - 試験は動かしていない。
-- アの54件の照らし合わせの結果は、まだこの文書に書いていない。4つのexportの面の2件は、まだ照らし合わせていない。
+- 純粋側の試験が候補で合格することは、確かめていない（§4.1の条件として、実装の段で確かめる）。
 - ウの注入の組14件と#26〜29、エの全部は、まだ読んでいない。
 - この文書で、AP02の取り込みの時期、LM03の実装、BG02の再開、専用buildの承認は決まらない。
