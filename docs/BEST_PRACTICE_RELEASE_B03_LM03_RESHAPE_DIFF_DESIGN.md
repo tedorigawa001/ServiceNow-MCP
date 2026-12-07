@@ -1,7 +1,9 @@
 # B-03：旧rootをLM03に作り替える差分の設計
 
-Version: release-b03-lm03-reshape-diff-design-draft-0.6 / Date: 2026-12-07。
-Status: **差分の設計の文書。進め方は2026-12-07に承認した（§1）。今は、進め方の(1)の条件の一覧の案（§3）まで。その途中で、方針に関わる2つの決定が見つかり、方針を言い直した（§3.4。2026-12-07承認）。広げた条件探しは終えた（§3.5・§3.6）。満たせない条件は見つかっていないが、実装には、新しい候補の段階と系列の動かし直しが要る見込みである。費用を見積もり、LM03を旧試験の切替の実装と同じ候補にまとめて入れる前提で、設計を進めることにした（§3.7。2026-12-07承認。入れ方の正式な決定は、実装の承認の判定表で行う）。設計の本体（§4）は、まだない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルも、候補用のbranchも、作っていない。
+Version: release-b03-lm03-reshape-diff-design-draft-0.7 / Date: 2026-12-07。
+Status: **差分の設計の文書。進め方は2026-12-07に承認した（§1）。今は、進め方の(1)の条件の一覧の案（§3）まで。その途中で、方針に関わる2つの決定が見つかり、方針を言い直した（§3.4。2026-12-07承認）。広げた条件探しは終えた（§3.5・§3.6）。満たせない条件は見つかっていないが、実装には、新しい候補の段階と系列の動かし直しが要る見込みである。費用を見積もり、LM03を旧試験の切替の実装と同じ候補にまとめて入れる前提で、設計を進めることにした（§3.7。2026-12-07承認。入れ方の正式な決定は、実装の承認の判定表で行う）。設計の本体（§4）は、最初の区切り（§4.1 削る所と残す所）の案まで書いた（未承認）。残りの区切りは、まだない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルも、候補用のbranchも、作っていない。
+
+draft-0.7の作業記録：記録時のHEADは`5b8b1c6`。進め方の(2)（設計の案を書く）に入り、最初の区切りとして、§4.1（削る所と残す所）の案を書いた（未承認）。構文木を読むだけのスクリプトを2つ、scratchpadに置いて使った（/private/tmp/claude-501/-Users-bushidoyasu-Downloads-GitHub-ServiceNow-MCP/ec1c3a00-74ad-4ba9-a55a-817c68917132/scratchpad/ast1.cjs、/private/tmp/claude-501/-Users-bushidoyasu-Downloads-GitHub-ServiceNow-MCP/ec1c3a00-74ad-4ba9-a55a-817c68917132/scratchpad/ast2.cjs）。リポジトリのファイルは、この文書のほかは変えていない。§4の見出しと本文の「まだない」「進め方の(2)で書く。」は`aa86247`で書いた文で、案を書いた後の状態に改めた。Statusの「設計の本体（§4）は、まだない。」も`aa86247`で書いた文で、同じく改めた。§5の1つ目の箇条は`aa86247`で書いた文で、読んだ範囲に合わせて改めた。§1〜§3は変えていない。
 
 draft-0.6のレビュー修正：レビュー修正の基準HEADは`566ca1f`（修正時のHEADは`566ca1f`）。直前のcommitで足した§3.7を、その場で直した。(1) 「tarballが1バイトも変わらなくても、前の結果は引き継げない。候補の入場条件§2は、digestの一致が示すのは同じbytesまで、としている。」は、根拠の当て方が合っていなかった。元の文は、digestが合っても供給元や安全性の承認にはならない、という趣旨で、結果を引き継げないことの根拠ではない。tarballが同じ場合の扱いを決めた文は見つけていないこと、候補のcommitとtreeが変わるので「前の結果を引き継がない」が当たると読むこと（作業側の読み）に改めた。(2) 文書の呼び方「旧試験の回復の設計」は作業側が付けたもので、ほかの文書の呼び方に揃えて「G02（旧assertionの回復条件）」に改めた。入れ方ごとの費用、設計を進める前提、Status、決裁記録、§1〜§3.6、§4、§5は変えていない。
 
@@ -179,13 +181,58 @@ bridgeなしの注入は、候補から旧rootと一緒に外したうえで、B
 
 確かめていないこと：承認の数は、節の見出しから数えた目安で、1つずつの中身は読んでいない。LM03の実装そのものの手間（設計、ソースの変更、試験の読み替え）は、この見積もりに入っていない。取り込む前の検証と、正式の検証のやり直しの関係は、決まっていない。
 
-## 4 設計の本体（まだない）
+## 4 設計の本体（案。未承認。途中）
 
-進め方の(2)で書く。
+進め方の(2)の案である。区切りは4つで、§4.1だけを書いた。§4.2（`BoundedReadError` の外し方）、§4.3（条件ごとの表）、§4.4（試験の読み替えの一覧）は、まだない。
+
+### 4.1 削る所と残す所（案）
+
+**読み方**：HEAD `5b8b1c6` の旧root（1,717行）を対象に、TypeScriptの構文木を読むだけのスクリプトを2つ使った（scratchpadの `ast1.cjs` と `ast2.cjs`。リポジトリの `typescript` 5.9.3で構文木を作り、宣言と、プロパティの名前でない識別子の参照を、行で突き合わせる。ソースは変えていない。試験は動かしていない）。あわせて、削る境界の前後の行を読んだ。残す側の全部の行を、目で読み通してはいない。
+
+**削る所**（行は旧rootのもの）
+
+| # | 削るもの | 行 | 根拠 |
+|---|---|---|---|
+| D1 | 印のあるJRの区画 | 209〜244（JR-B-BASE）、315〜324（JR-B-SCAN-SCALARS・JR-B-PRECALL-SCALARS）、405〜1404（JR-AからJR-B-SCAN-VALUESまで） | 方針（JRの区画を含めない）。区画の印による |
+| D2 | probeの道 | 1648〜1704（friendの取得、typed arrayの補助の定数、`probeNativeStatusComposition`）。4行目のimportのうち、`takeNativeStatusCompositionProbe`・`NativeStatusProbeScope`・`ReadSnapshot`・`BoundedReadOptions` | 方針。構文木では、この4つのimportは、D2とD3を削ると、どこからも参照されない |
+| D3 | bridge | `bridge` の引数（263・1638・1639行）、`notifyStop` の中の分岐（269〜273行）と、そのための変数 `notifying`（265行の宣言の一部）、`guard` の分岐（1489行）、`consume` の分岐（1504〜1508行）、`execute` の分岐（1555行） | 方針。構文木では、`bridge` の参照はこの4つの関数と引数の受け渡しだけ、`notifying` の参照は269〜272行だけである |
+| D4 | JRの型と、回収の錨のJRの欄 | `RecoveryAnchor` の `runGeneration`・`cleanupGeneration`（206行）と、その初期値（1607〜1608行）。26〜199行の `Join…` の型 | 下の「分かったこと」の1 |
+| D5 | 純粋側の再export | 1717行 | 方針（exportは2つの入口だけ） |
+| D6 | 1行目のコメント | 1行（「the runtime friend stays only in this root」） | friendを持たなくなるので、文が合わなくなる。SL19の検査器が見る名前には当たらないが、文面を直す |
+
+**残す所**
+
+| 部分 | 行 | 中身 |
+|---|---|---|
+| moduleの直下 | 1〜25、200〜208、245〜262 | import（`node:util`、`node:stream/web`、純粋側の状態、値の判定）、`id`・`makeBinding`、入口とworkflowの型（`NativeInput` から `NativeFacade` まで）、`RecoveryAnchor`、`terminalBrand`、捕捉した `Promise` の操作（208行）、`pinned`（245行から）、`injectedResponses`・`injectedStreams`（251行）、`data`（252行から）、`NativeFault`（261行） |
+| 構築回収 | 263〜314、1603〜1637 | `refusal`・`notifyStop`・`failureCopy`・`failConstruction`・`initialize`、回収の錨の初期値、facade |
+| 空制御準備とworkflowの状態 | 325〜404 | `controlPreparation` から `controlDuty` まで、`sameControlOwner`、`// CF-PREP:` の印、入力の検査、workflowの変数 |
+| workflowの本体 | 1405〜1602 | `stop`・`fail`・`sample`・`observe`・`wait`・`clean`・`eligible`・`guard`・`consume`・`issue`・`snapshot`・`execute`・`close` と、`normal` |
+| 入口 | 1638〜1646、1705〜1716 | `constructInjectedNativeDiagnosticWorkflow`、`createInjectedNativeDiagnosticWorkflow`、`runNativeDiagnosticFaultFixture` |
+
+**分かったこと**
+
+1. **印のある区画を削るだけでは、JRの型と、区画の外の参照が残る。** D1とD2を削った後に、残す側から、削った名前への参照が残るかを、構文木で確かめた。残るのは `joinPromiseBasis`（213行。JR-B-BASE）の1つで、参照しているのは153行の型（`OwnerPromisePin`）である。この型は、`RecoveryAnchor` の `runGeneration`・`cleanupGeneration`（206行）の型 `RoleGenerationSlot` から、たどって届く。この2つの欄と初期値（D4）を削れば、26〜199行の `Join…` の型は、残す側から届かなくなり、`joinPromiseBasis` への参照も消える（D4を削った後の届き方は、まだスクリプトで確かめ直していない）。
+2. **`runPending`・`cleanupPending` は残す。** `RecoveryAnchor` の205行と、初期値の1606行にある。`native-construction-recovery` のモデルが、この2つが `null` であることを確かめている。構築回収の欄で、JRの区画のものではない。
+3. **JRの変数の区画（315〜324行）は、空制御準備の切り出しの中にある。** control-preparationのモデルの `preparationPrefix` は、`initializeLegacyWorkflow` の本文の始め（314行）から `// CF-PREP:` の印（386行）までを切り出す。315〜324行は、その中にある。さらに、`native-control-preparation` の試験の1件（一覧の#20。`keeps run/cleanup kinds, null work and empty duty narrow and readonly at the semantic type boundary`）は、moduleの直下に `JoinPrecallCheck` と `JoinGenerationFault` の2つの型があることを、期待している（`toHaveLength(2)`）。D1とD4で、この変数と型を削ると、この1件は、期待を変えない限り、通らなくなる。**「名前と印を保てば、試験を変えずに済む」は、この1件については成り立たない。**
+4. **`BoundedReadError` は、D1〜D4を削ると、266行（`refusal`）の1か所だけになる。** ほかの参照は、型（116行）で、D4で削る型の中にある。外し方は§4.2で比べる。
+5. **捕捉の順**：moduleの直下で、208行（`Promise` の操作の捕捉）と245行（`pinned`）のあいだにあるJR-B-BASE（209〜244行）を削る。残る捕捉の前後の順は変わらない。JR-B-BASEが行っていた捕捉（`jbGet` など）は、なくなる。これが引き継いだ条件（捕捉の順を変えない）に当たるかは、§4.3で確かめる。
+
+**決めていただく点が見えたもの**（§4の承認の判定表に出す）
+
+- 3の1件（#20）の扱い。案は、(a) D1とD4のとおりに削り、試験の期待を変える、(b) 315〜324行と2つの型だけを残す（使われない変数と型が、LM03に残る）、の2つである。
+- 3は、RV12の審査§4.5の論点4（文面の組8件は、読む先を替える）と、同§4.3の組ウの見立てに関わる。(a)なら、8件のうち1件は、読む先に加えて、期待も変わる。
+
+**まだ確かめていないこと**
+
+- bridgeの4つの分岐とJRの区画を削っても、bridgeなしの道の挙動が変わらないこと（§4.3で確かめる）。
+- D4を削った後の、型の届き方。
+- 残す側の全部の行の、目での読み通し。
+- SL19の検査器の全文。
 
 ## 5 確かめていないこと
 
-- 試験は動かしていない。ソースは、まだ設計のために読み直していない。
+- 試験は動かしていない。ソースは、§4.1に書いた範囲を、構文木のスクリプトと、境界の前後の行で読んだ。
 - §3.6の条件探しは、語で拾ったものである。4つの語のどれも使わずに、LM03に関わることを決めている記録は、拾えていない。SL19の検査器は、全文を読んでいない。
 - §3.2は、「LM03」という語のある文だけを拾った。「LM03」と書かずにLM03に当たることを述べている文（たとえば「無bridge注入」だけの文）は、拾えていない。
 - K1〜K3とK5は、文の形で種類を分けた。56の文を1つずつ、前後まで読んだのは、K4の6つと、代表の文だけである。
