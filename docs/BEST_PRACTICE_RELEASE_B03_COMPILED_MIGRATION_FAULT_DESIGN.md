@@ -1,9 +1,13 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.10 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.11 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
 
+draft-0.11のレビュー修正：レビュー修正の基準HEADは`5145763`（修正時のHEADは`5145763`）。Statusの「AP01〜06の非提供／保証低下／互換変更は未承認のまま」は`378d6c5`で書いた文で、直前のcommitで足した2026-12-06の決定と並べると、AP01の全部が未承認のように読めた。Statusは変えず、決裁記録の後（§1の前）に、日付のある追記の段落を足した。決裁記録、§1〜§10は変えていない。
+
 draft-0.10の決裁記録：記録時のHEADは`fd96059`。2026-12-06、ユーザーが台帳の外の556件の下ごしらえ（[下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)）の§6の論点3（旧rootの文面を読む474件）の判定表をおすすめ案で承認したことにより、§8の末尾の段落の後に、日付のある追記の段落を足した。Status、§8の表とチェック、ほかの節は変えていない。同じcommitで、下ごしらえの文書を変えた。
+
+2026-12-07の追記：Statusの「AP01〜06の非提供／保証低下／互換変更は未承認のまま」は、書いた時点のことである。その後、AP01のうちRV06〜RV11のlaneの票で処遇を決めた（[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15。RV12の部分は本書で扱い、まだ決まっていない）。AP03の互換方針（C05-B＋C07-B、C02〜04の案P、C06）を採用した（[AP02／03設計](BEST_PRACTICE_RELEASE_AP02_AP03_REMOVAL_COMPATIBILITY_DESIGN.md)のStatus）。AP04のうち、ED02・ED03・ED06の結果差を受け入れた（2026-11-27。[保証回復レビュー](BEST_PRACTICE_RELEASE_GUARANTEE_RECOVERY_SCOPE_REVIEW.md)§6のAP04のチェック欄の注記）。AP02の撤去は未承認である（AP02／03設計のStatus）。AP05の切替の実装・測定は行っていない（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)のStatus）。AP06の版・公開は未承認である（保証回復レビューのStatusと§6のAP06のチェック欄）。
 
 ## 1 基準・目的・現行の不足
 
