@@ -1,7 +1,9 @@
 # B-03：旧rootをLM03に作り替える差分の設計
 
-Version: release-b03-lm03-reshape-diff-design-draft-0.7 / Date: 2026-12-07。
+Version: release-b03-lm03-reshape-diff-design-draft-0.8 / Date: 2026-12-07。
 Status: **差分の設計の文書。進め方は2026-12-07に承認した（§1）。今は、進め方の(1)の条件の一覧の案（§3）まで。その途中で、方針に関わる2つの決定が見つかり、方針を言い直した（§3.4。2026-12-07承認）。広げた条件探しは終えた（§3.5・§3.6）。満たせない条件は見つかっていないが、実装には、新しい候補の段階と系列の動かし直しが要る見込みである。費用を見積もり、LM03を旧試験の切替の実装と同じ候補にまとめて入れる前提で、設計を進めることにした（§3.7。2026-12-07承認。入れ方の正式な決定は、実装の承認の判定表で行う）。設計の本体（§4）は、最初の区切り（§4.1 削る所と残す所）の案まで書いた（未承認）。残りの区切りは、まだない。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルも、候補用のbranchも、作っていない。
+
+draft-0.8のレビュー修正：レビュー修正の基準HEADは`5bf75ce`（修正時のHEADは`5bf75ce`）。直前のcommitで書いた§4.1を、その場で直した。(1) D4の「26〜199行の `Join…` の型」は、名前が `Join` で始まらない2つ（`OwnerPromisePin`・`RoleGenerationSlot`）が入らないように読めたので、「26〜199行の型の50個（…）」に改めた。(2) 「D4を削った後の、型の届き方」を、レビューの中で、スクリプトを1つ足して確かめた（/private/tmp/claude-501/-Users-bushidoyasu-Downloads-GitHub-ServiceNow-MCP/ec1c3a00-74ad-4ba9-a55a-817c68917132/scratchpad/ast3.cjs）。50個の型は、どれも残す側から届かなくなり、削る側に残す側から届くものは0だった。「分かったこと」の1の括弧書きを結果に改め、「まだ確かめていないこと」からこの箇条を除いた。読み方の文のスクリプトの数も、3つに改めた。削る所と残す所の表のほかの行、「分かったこと」の2〜5、決めていただく点、Status、§1〜§3、§5は変えていない。
 
 draft-0.7の作業記録：記録時のHEADは`5b8b1c6`。進め方の(2)（設計の案を書く）に入り、最初の区切りとして、§4.1（削る所と残す所）の案を書いた（未承認）。構文木を読むだけのスクリプトを2つ、scratchpadに置いて使った（/private/tmp/claude-501/-Users-bushidoyasu-Downloads-GitHub-ServiceNow-MCP/ec1c3a00-74ad-4ba9-a55a-817c68917132/scratchpad/ast1.cjs、/private/tmp/claude-501/-Users-bushidoyasu-Downloads-GitHub-ServiceNow-MCP/ec1c3a00-74ad-4ba9-a55a-817c68917132/scratchpad/ast2.cjs）。リポジトリのファイルは、この文書のほかは変えていない。§4の見出しと本文の「まだない」「進め方の(2)で書く。」は`aa86247`で書いた文で、案を書いた後の状態に改めた。Statusの「設計の本体（§4）は、まだない。」も`aa86247`で書いた文で、同じく改めた。§5の1つ目の箇条は`aa86247`で書いた文で、読んだ範囲に合わせて改めた。§1〜§3は変えていない。
 
@@ -187,7 +189,7 @@ bridgeなしの注入は、候補から旧rootと一緒に外したうえで、B
 
 ### 4.1 削る所と残す所（案）
 
-**読み方**：HEAD `5b8b1c6` の旧root（1,717行）を対象に、TypeScriptの構文木を読むだけのスクリプトを2つ使った（scratchpadの `ast1.cjs` と `ast2.cjs`。リポジトリの `typescript` 5.9.3で構文木を作り、宣言と、プロパティの名前でない識別子の参照を、行で突き合わせる。ソースは変えていない。試験は動かしていない）。あわせて、削る境界の前後の行を読んだ。残す側の全部の行を、目で読み通してはいない。
+**読み方**：HEAD `5b8b1c6` の旧root（1,717行）を対象に、TypeScriptの構文木を読むだけのスクリプトを3つ使った（scratchpadの `ast1.cjs`・`ast2.cjs`・`ast3.cjs`。リポジトリの `typescript` 5.9.3で構文木を作り、宣言と、プロパティの名前でない識別子の参照を、行で突き合わせる。ソースは変えていない。試験は動かしていない）。あわせて、削る境界の前後の行を読んだ。残す側の全部の行を、目で読み通してはいない。
 
 **削る所**（行は旧rootのもの）
 
@@ -196,7 +198,7 @@ bridgeなしの注入は、候補から旧rootと一緒に外したうえで、B
 | D1 | 印のあるJRの区画 | 209〜244（JR-B-BASE）、315〜324（JR-B-SCAN-SCALARS・JR-B-PRECALL-SCALARS）、405〜1404（JR-AからJR-B-SCAN-VALUESまで） | 方針（JRの区画を含めない）。区画の印による |
 | D2 | probeの道 | 1648〜1704（friendの取得、typed arrayの補助の定数、`probeNativeStatusComposition`）。4行目のimportのうち、`takeNativeStatusCompositionProbe`・`NativeStatusProbeScope`・`ReadSnapshot`・`BoundedReadOptions` | 方針。構文木では、この4つのimportは、D2とD3を削ると、どこからも参照されない |
 | D3 | bridge | `bridge` の引数（263・1638・1639行）、`notifyStop` の中の分岐（269〜273行）と、そのための変数 `notifying`（265行の宣言の一部）、`guard` の分岐（1489行）、`consume` の分岐（1504〜1508行）、`execute` の分岐（1555行） | 方針。構文木では、`bridge` の参照はこの4つの関数と引数の受け渡しだけ、`notifying` の参照は269〜272行だけである |
-| D4 | JRの型と、回収の錨のJRの欄 | `RecoveryAnchor` の `runGeneration`・`cleanupGeneration`（206行）と、その初期値（1607〜1608行）。26〜199行の `Join…` の型 | 下の「分かったこと」の1 |
+| D4 | JRの型と、回収の錨のJRの欄 | `RecoveryAnchor` の `runGeneration`・`cleanupGeneration`（206行）と、その初期値（1607〜1608行）。26〜199行の型の50個（`Join…` の48個と、`OwnerPromisePin`・`RoleGenerationSlot`） | 下の「分かったこと」の1 |
 | D5 | 純粋側の再export | 1717行 | 方針（exportは2つの入口だけ） |
 | D6 | 1行目のコメント | 1行（「the runtime friend stays only in this root」） | friendを持たなくなるので、文が合わなくなる。SL19の検査器が見る名前には当たらないが、文面を直す |
 
@@ -212,7 +214,7 @@ bridgeなしの注入は、候補から旧rootと一緒に外したうえで、B
 
 **分かったこと**
 
-1. **印のある区画を削るだけでは、JRの型と、区画の外の参照が残る。** D1とD2を削った後に、残す側から、削った名前への参照が残るかを、構文木で確かめた。残るのは `joinPromiseBasis`（213行。JR-B-BASE）の1つで、参照しているのは153行の型（`OwnerPromisePin`）である。この型は、`RecoveryAnchor` の `runGeneration`・`cleanupGeneration`（206行）の型 `RoleGenerationSlot` から、たどって届く。この2つの欄と初期値（D4）を削れば、26〜199行の `Join…` の型は、残す側から届かなくなり、`joinPromiseBasis` への参照も消える（D4を削った後の届き方は、まだスクリプトで確かめ直していない）。
+1. **印のある区画を削るだけでは、JRの型と、区画の外の参照が残る。** D1とD2を削った後に、残す側から、削った名前への参照が残るかを、構文木で確かめた。残るのは `joinPromiseBasis`（213行。JR-B-BASE）の1つで、参照しているのは153行の型（`OwnerPromisePin`）である。この型は、`RecoveryAnchor` の `runGeneration`・`cleanupGeneration`（206行）の型 `RoleGenerationSlot` から、たどって届く。この2つの欄と初期値（D4）を削れば、26〜199行の型の50個は、残す側から届かなくなり、`joinPromiseBasis` への参照も消える。これは、206行と1607〜1608行を削る側に入れたスクリプト（scratchpadの `ast3.cjs`）で確かめた。削る側に、残す側から届くものは0だった。
 2. **`runPending`・`cleanupPending` は残す。** `RecoveryAnchor` の205行と、初期値の1606行にある。`native-construction-recovery` のモデルが、この2つが `null` であることを確かめている。構築回収の欄で、JRの区画のものではない。
 3. **JRの変数の区画（315〜324行）は、空制御準備の切り出しの中にある。** control-preparationのモデルの `preparationPrefix` は、`initializeLegacyWorkflow` の本文の始め（314行）から `// CF-PREP:` の印（386行）までを切り出す。315〜324行は、その中にある。さらに、`native-control-preparation` の試験の1件（一覧の#20。`keeps run/cleanup kinds, null work and empty duty narrow and readonly at the semantic type boundary`）は、moduleの直下に `JoinPrecallCheck` と `JoinGenerationFault` の2つの型があることを、期待している（`toHaveLength(2)`）。D1とD4で、この変数と型を削ると、この1件は、期待を変えない限り、通らなくなる。**「名前と印を保てば、試験を変えずに済む」は、この1件については成り立たない。**
 4. **`BoundedReadError` は、D1〜D4を削ると、266行（`refusal`）の1か所だけになる。** ほかの参照は、型（116行）で、D4で削る型の中にある。外し方は§4.2で比べる。
@@ -226,7 +228,6 @@ bridgeなしの注入は、候補から旧rootと一緒に外したうえで、B
 **まだ確かめていないこと**
 
 - bridgeの4つの分岐とJRの区画を削っても、bridgeなしの道の挙動が変わらないこと（§4.3で確かめる）。
-- D4を削った後の、型の届き方。
 - 残す側の全部の行の、目での読み通し。
 - SL19の検査器の全文。
 
