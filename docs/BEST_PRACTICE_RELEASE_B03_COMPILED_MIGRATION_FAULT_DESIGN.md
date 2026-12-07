@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.22 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.23 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.23の決裁記録：記録時のHEADは`8388081`。2026-12-08、ユーザーが設計の承認の判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（8つ目）の後に、設計を承認したことの日付のある追記（9つ目）を足した。§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)と[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)を変えた。
 
 draft-0.22の決裁記録：記録時のHEADは`aa86247`。2026-12-07、ユーザーが迷うものの判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（7つ目）の後に、方針を言い直す日付のある追記（8つ目）を足した。追記（5つ目）の文は、書いた時点の記録として変えていない。§8の表とチェック、ほかの節は変えていない。同じcommitで、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)と[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)を変えた。
 
@@ -196,6 +198,8 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 2026-12-07の追記（7つ目）：作り替えの差分の設計は、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)に置く（進め方は2026-12-07承認）。範囲は作り替えの差分だけで、専用build（BG03・BG04）とFA01〜24の独立したoracleは扱わない。今は、条件の一覧の案までである。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
 
 2026-12-07の追記（8つ目）：追記（5つ目）の「候補で、旧rootを撤去する代わりに、…LM03に作り替える」は、誤りだった。候補では、旧rootは、2026-11-23の承認（[AP02の対象範囲の設計基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§5）のとおり撤去済みである。方針を、次のように言い直した（[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)§3.4。2026-12-07承認）。「候補では、旧rootは2026-11-23の承認のとおり撤去済みで、AP02の撤去は変えない。B-03の引き継ぎとして、mainの旧rootからbridgeの道（`probeNativeStatusComposition`、friendの取得、`bridge` の引数、4つの分岐）とJRの区画を除いたものを、LM03という新しいファイルとして、候補に足す。」方針の中身と、追記（6つ目）の条件の扱いは変わらない。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
+
+2026-12-08の追記（9つ目）：作り替えの差分の設計を、設計として承認した（[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)§4.5。2026-12-08承認）。承認は、3つの読みが残っている条件付きである。決まったのは設計だけで、ソースの変更、LM03の入口を開くこと、候補への入れ方、専用build（BG03・BG04）、FA01〜24の独立したoracle、処遇の書き換えは、実装の承認の判定表で、別に決める。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
