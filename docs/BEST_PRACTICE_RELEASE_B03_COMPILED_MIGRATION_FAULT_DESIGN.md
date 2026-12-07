@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.15 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.16 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.16のレビュー修正：レビュー修正の基準HEADは`0639aaa`（修正時のHEADは`0639aaa`）。直前のcommitで足した§8の2026-12-07の追記（3つ目）の「JRの区画（405〜1404行）」は、B-03準備の材料の文書での呼び方で、本書には説明がなかった。「旧rootのJR-AからJR-B-SCAN-VALUESまでの区画（405〜1404行）」に改めた。追記のほかの文、Status、§8の表とチェック、ほかの節は変えていない。同じcommitで、B-03準備の材料を直した。
 
 draft-0.15の決裁記録：記録時のHEADは`62950f9`。2026-12-07、ユーザーがB-03準備の仕分けの結果の判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（2つ目）の後に、日付のある追記の段落を足した。§8のチェックは付けていない。Status、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)を変えた。
 
@@ -169,7 +171,7 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 
 2026-12-07の追記（2つ目）：B-03準備の進め方を承認した（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§1。2026-12-07承認）。読むだけで、旧rootの準備の段のコードと2つの入口（`createInjectedNativeDiagnosticWorkflow`・`runNativeDiagnosticFaultFixture`）を、bridge分岐への依存で仕分ける（移せる／bridgeと分けられない／移す要がない）。範囲は474件に加え、LM03の入口を使う件（注入の組14件、facts-workflow #26〜29、UN-01〜62）とする。材料はその文書に置き、処遇は決めない。LM03のファイルは作らず、§2の実装前gateも、この追記では解かない。この追記も、上の表とチェックを変えない。
 
-2026-12-07の追記（3つ目）：B-03準備の仕分けの結果を、保証低下の審査（RV12のAP01の審査）の材料として承認した（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§6。2026-12-07承認）。`bridge` を読むのは `notifyStop`・`guard`・`consume`・`execute` の4つの関数だけで、JRの区画（405〜1404行）は `bridge` を読まず、bridgeに届く関数も呼ばないが、workflowの本体と変数を共有する。2つの入口は、bridgeなしでも4つの関数を必ず通る。依存の線、処遇、BG02の実接続を進めるかは決めていない。この結果は、どこを分ける要があるかの材料であり、上の「BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。」のチェックは付けない。この追記も、上の表とチェックを変えない。
+2026-12-07の追記（3つ目）：B-03準備の仕分けの結果を、保証低下の審査（RV12のAP01の審査）の材料として承認した（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§6。2026-12-07承認）。`bridge` を読むのは `notifyStop`・`guard`・`consume`・`execute` の4つの関数だけで、旧rootのJR-AからJR-B-SCAN-VALUESまでの区画（405〜1404行）は `bridge` を読まず、bridgeに届く関数も呼ばないが、workflowの本体と変数を共有する。2つの入口は、bridgeなしでも4つの関数を必ず通る。依存の線、処遇、BG02の実接続を進めるかは決めていない。この結果は、どこを分ける要があるかの材料であり、上の「BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。」のチェックは付けない。この追記も、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
