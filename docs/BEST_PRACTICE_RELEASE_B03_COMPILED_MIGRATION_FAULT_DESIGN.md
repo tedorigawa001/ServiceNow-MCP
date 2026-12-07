@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.17 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.18 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.18の決裁記録：記録時のHEADは`dfb9281`。2026-12-07、ユーザーがLM03を作るかの判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（4つ目）の後に、日付のある追記の段落を足した。§2の本文と§8のチェックは変えていない。Status、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)を変えた。
 
 draft-0.17の決裁記録：記録時のHEADは`c789a5a`。2026-12-07、ユーザーがBG02の実接続を進めるかの判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（3つ目）の後に、日付のある追記の段落を足した。§8のチェックは付けていない。Status、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)と[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)を変えた。
 
@@ -176,6 +178,8 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 2026-12-07の追記（3つ目）：B-03準備の仕分けの結果を、保証低下の審査（RV12のAP01の審査）の材料として承認した（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§6。2026-12-07承認）。`bridge` を読むのは `notifyStop`・`guard`・`consume`・`execute` の4つの関数だけで、旧rootのJR-AからJR-B-SCAN-VALUESまでの区画（405〜1404行）は `bridge` を読まず、bridgeに届く関数も呼ばないが、workflowの本体と変数を共有する。2つの入口は、bridgeなしでも4つの関数を必ず通る。依存の線、処遇、BG02の実接続を進めるかは決めていない。この結果は、どこを分ける要があるかの材料であり、上の「BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。」のチェックは付けない。この追記も、上の表とチェックを変えない。
 
 2026-12-07の追記（4つ目）：BG02の実接続（resource／制御継続の実接続）は、今は進めないと決めた（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§6.8。2026-12-07承認）。上の表のBG02の行の「resource／制御継続の実接続はgate維持」のままとし、旧rootのJR-AからJR-B-SCAN-VALUESまでの区画がworkflowにつながっていないことを前提に、保証低下の審査を行う。これらの区画を読む466件は、「移す要がない」の候補として審査にかける。処遇は審査で決める。再開には別の承認が要り、再開するときは466件の区分を見直す。旧rootのコードと試験は変えていない。この追記も、上の表とチェックを変えない。
+
+2026-12-07の追記（5つ目）：LM03を作る方針を決めた（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.5。2026-12-07承認。方針だけ）。§2の実装前gate（bridge分岐の切出し）は、切り出すのではなく、候補で、旧rootを撤去する代わりに、bridgeの道（`probeNativeStatusComposition`、friendの取得、`bridge` の引数、4つの分岐）を削ってLM03に作り替えることで解く方針とした。§2が不可とするoptional bridge引数と、進めないとする複製（mainでの併存）は採らない。旧rootのJR-AからJR-B-SCAN-VALUESまでの区画は、作り替えの時に落とす。LM03のexportは、2つの入口だけにする。次に、作り替えの差分の設計を文書として作り、レビューを受ける。ソースの変更、専用build（BG03・BG04）、FA01〜24の独立したoracle、処遇の書き換えは、その後で、別々に承認を受ける。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
