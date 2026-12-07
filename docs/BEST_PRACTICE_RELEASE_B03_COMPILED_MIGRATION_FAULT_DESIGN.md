@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.19 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.20 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.20の決裁記録：記録時のHEADは`4ac4d8c`。2026-12-07、ユーザーが方針の承認を生かすかの判定表をおすすめ案で承認したことにより、§2の「resource／private継続が未確定の間は新LM03入口を作らず…」の段落の後に日付のある追記を、§8の2026-12-07の追記（5つ目）の後に日付のある追記（6つ目）を足した。§2の元の段落、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)と[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)を変えた。
 
 draft-0.19のレビュー修正：レビュー修正の基準HEADは`4035865`（修正時のHEADは`4035865`）。直前のcommitで足した§8の2026-12-07の追記（5つ目）に、文を足した。この方針は、§2の「新LM03入口を作らず」の条件と、BG02境界設計の3つの条件を改める案でもあるのに、判定表の材料にそれらが入っていなかった。そのことと、承認を生かすかは改めて判断を受けることを書いた。§2の本文、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、RV12の審査を直した。
 
@@ -55,6 +57,8 @@ draft-0.10の決裁記録：記録時のHEADは`fd96059`。2026-12-06、ユー�
 **bridge分岐の切出しは未解決の実装前gate**である。現行`constructInjectedNativeDiagnosticWorkflow`はbridgeなし／ありで同じprivate関数を使い、停止・guard・acceptにbridge分岐がある。LM03へそのままoptional bridge引数をexportする案は不可。無bridge部分の抽出で旧bridge側の同じ状態機械を丸ごと複製する必要が生じた場合も、copyで進めず最小共通部分を再レビューする。まずLM01／02を先行できるが、これだけでLM03／B-03が完了したとは扱わない。
 
 BG01後の[BG02共有境界draft-0.1](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)で、4か所のbridge呼出し、旧ND-02／ND-03の共有realm、cleanup／sample／joinの結合を具体化した。先行候補は理由優先順・native factsの値判定だけで、同一性・権限・制御frameを旧rootに残す。resource／private継続が未確定の間は新LM03入口を作らず、BG02完了扱いもしない。
+
+2026-12-07の追記：上の段落の「resource／private継続が未確定の間は新LM03入口を作らず」は、bridge側を残す前提で、二重実装と権限の入口を避けるための条件だった。ED03の受容（2026-11-27）の後、候補にbridge側を残さない作り替えの方針をとることにしたので、この時期の条件は改めた（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.6。2026-12-07承認）。上の段落の文は、書いた時点の記録として変えていない。optional bridge引数を不可とすること、複製で進めないことは、そのまま守る。
 
 後続の[同draft-0.2 §9](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)でVK01／02だけを限定実装した。理由5,760・eligibility752通りの独立oracle、旧試験併存の計211件、compiled値／旧ND検査を確認した。bridge・private claim・制御frame・resource台帳は旧rootに保持し、新LM03とBG02全体の完了判定は保留する。
 
@@ -182,6 +186,8 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 2026-12-07の追記（4つ目）：BG02の実接続（resource／制御継続の実接続）は、今は進めないと決めた（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§6.8。2026-12-07承認）。上の表のBG02の行の「resource／制御継続の実接続はgate維持」のままとし、旧rootのJR-AからJR-B-SCAN-VALUESまでの区画がworkflowにつながっていないことを前提に、保証低下の審査を行う。これらの区画を読む466件は、「移す要がない」の候補として審査にかける。処遇は審査で決める。再開には別の承認が要り、再開するときは466件の区分を見直す。旧rootのコードと試験は変えていない。この追記も、上の表とチェックを変えない。
 
 2026-12-07の追記（5つ目）：LM03を作る方針を決めた（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.5。2026-12-07承認。方針だけ）。§2の実装前gate（bridge分岐の切出し）は、切り出すのではなく、候補で、旧rootを撤去する代わりに、bridgeの道（`probeNativeStatusComposition`、friendの取得、`bridge` の引数、4つの分岐）を削ってLM03に作り替えることで解く方針とした。§2が不可とするoptional bridge引数と、進めないとする複製（mainでの併存）は採らない。旧rootのJR-AからJR-B-SCAN-VALUESまでの区画は、作り替えの時に落とす。LM03のexportは、2つの入口だけにする。次に、作り替えの差分の設計を文書として作り、レビューを受ける。ソースの変更、専用build（BG03・BG04）、FA01〜24の独立したoracle、処遇の書き換えは、その後で、別々に承認を受ける。gateは、まだ解けていない。なお、この方針は、§2の「resource／private継続が未確定の間は新LM03入口を作らず、BG02完了扱いもしない。」と、[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)の「新LM03入口を実装しない」条件・AT06・§7の進め方を改める案でもあるが、判定表の材料にそれらが入っていなかった（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.5の末尾の追記）。承認を生かすかは、改めて判断を受ける。それまで、差分の設計には入らない。この追記も、上の表とチェックを変えない。
+
+2026-12-07の追記（6つ目）：追記（5つ目）の方針を、条件を1つずつ扱う形で生かすことを、改めて承認した（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.6。2026-12-07承認）。§2の「新LM03入口を作らず」の時期の条件は改めた（§2の2026-12-07の追記）。[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)のAT06（LM03は `bounded-read` などに到達しない）は改めず、差分の設計で `BoundedReadError` への依存を外す。CF01〜05の再レビューは、差分の設計のレビューで置き換え、新しい権限の入口がないこと、候補に二重実装がないこと、CF01〜05が挙げる処理の結び付きと順を変えないこと、捕捉の順を変えないことを確かめる。条件を1つでも満たせないと分かったら、実装には進まず、方針の判定表に戻る。追記（5つ目）の「それまで、差分の設計には入らない」は解けた。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
