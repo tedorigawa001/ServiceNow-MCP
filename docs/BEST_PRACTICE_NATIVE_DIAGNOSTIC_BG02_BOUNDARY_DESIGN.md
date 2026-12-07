@@ -1,11 +1,13 @@
 # BG02 無bridge注入workflowの共有境界設計
 
-Version: native-diagnostic-bg02-boundary-draft-0.6 / Date: 2026-11-16。
+Version: native-diagnostic-bg02-boundary-draft-0.7 / Date: 2026-11-16。
 Status: VK01／02（§9）、旧rootの空Link／duty／JoinCell準備（§10）とCP00〜05構築回収だけ限定実装・合成検証。resource／制御継続の実接続と新LM03は未実装。設計基準HEADは`a6dbe01`、VK限定実装基準は`02ed9f7`、空準備の基準は`02aac7c`。対象は[B-03設計](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)BG02で、[BG01](E2E_BEST_PRACTICE_NATIVE_DIAGNOSTIC_PURE_BG01_2026-11-16.md)の純粋state／43scenario抽出を前提にする。
 
 共有したのはcleanupの理由優先順とnative事実の値判定だけである。bridgeを含むworkflow全体の移動、任意policyの注入、旧workflowの複製は採用しない。resource／制御境界の未解決条件を満たすまで新LM03入口を実装しない。
 
 旧入口・旧試験・期待値・friend取得を維持する。通常経路未切替、正式発行口／C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択とAP01〜06未承認を維持する。実transport／worker接続・build設定変更・friend撤去・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは今回の範囲外。
+
+2026-12-07の追記：resource／制御継続の実接続は、今は進めないと決めた（[B-03準備の材料](BEST_PRACTICE_RELEASE_B03_PREP_LM03_MATERIAL.md)§6.8。2026-12-07承認。記録時のHEADは`c789a5a`）。Statusの「resource／制御継続の実接続と新LM03は未実装」は、そのままである。やめるという決定ではなく、再開には別の承認が要る。旧rootの準備のコード（JR-AからJR-B-SCAN-VALUESまでの区画）と、それを読む試験は変えていない。それらの試験の処遇は、B-03の保証低下の審査で決める。この追記は、Status、本書のほかの節を変えない。
 
 ## 1 現在の権限と生成元
 
