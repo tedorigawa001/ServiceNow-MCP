@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.12 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.13 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.13の決裁記録：記録時のHEADは`11f0c5d`。2026-12-07、ユーザーが[下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)の§6の論点4（`native-status-diagnostic` の54件）の判定表をおすすめ案で承認したことにより、§8の2026-12-06の追記の後に、日付のある追記の段落を足した。Status、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、下ごしらえの文書を変えた。
 
 draft-0.12のレビュー修正：レビュー修正の基準HEADは`06c6b8f`（修正時のHEADは`06c6b8f`）。直前のcommitで足した2026-12-07の追記を、その場で直した。AP05の項目が「切替の実装・測定は行っていない」だけで、AP05はまだ何も決まっていないように読めたので、その前に、族1〜5の対応表と族1〜4のうち決まった件の処遇を承認したこと（族4の610件と族5は①-保留）を、対応表のStatusを出どころとして足した。対応表へのリンクは足した文に移した。追記のほかの項目、Status、決裁記録、§1〜§10は変えていない。
 
@@ -158,6 +160,8 @@ fake budget／schedulerでphaseを進め、未解決cancel／closed・late settl
 BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化の未解決gate、保証低下・公開範囲の未承認、通常並列timeoutの未確定を保持する。
 
 2026-12-06の追記：族4の台帳の外のうち、旧rootの文面を読む474件（`native-join-*` の7ファイルの460件と、`native-join-generation`・`native-control-preparation`・`native-construction-recovery` の文面の組の14件）は、BG02の作業で足した試験で、旧rootの `.ts` を `readFileSync` で読む。処遇は、保証低下の審査（RV12のAP01の審査）で、ファイルごとの組で決める（[台帳の外の556件の下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)§6の論点3。2026-12-06承認）。B-03準備では、準備の段のコードをLM03へ移すかと、移すときの試験の形を、その審査の材料として出すだけにする。[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§7の論点3のとおり、撤去した旧rootを試験のために戻さない。決めるまでは、mainで動かし、処遇は①-保留のままとする。この追記は、BG02の完了条件、上の表とチェックを変えない。
+
+2026-12-07の追記：族4の台帳の外のうち、`native-status-diagnostic` の54件（旧rootから、純粋側の `runSyntheticNativeDiagnosticFixture` の再exportをimportして呼ぶ件）は、試験を動かさず、importも替えずに、純粋側の試験と読むだけで照らし合わせる（[台帳の外の556件の下ごしらえ](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_FAMILY4_OUT_OF_LEDGER_LANE_PREP.md)§6の論点4。2026-12-07承認）。結果は、処遇を決めずに、保証低下の審査（RV12のAP01の審査）の材料にする。この追記も、BG01・BG02の完了条件、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
