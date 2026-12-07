@@ -1,7 +1,9 @@
 # B-03準備：準備の段のコードをLM03へ移すかの材料
 
-Version: release-b03-prep-lm03-material-draft-0.8 / Date: 2026-12-07。
+Version: release-b03-prep-lm03-material-draft-0.9 / Date: 2026-12-07。
 Status: **B-03準備の材料の文書。進め方は2026-12-07に承認した（§1）。仕分けの区分の決め方は2026-12-07に承認した（§4）。仕分けの結果の案を§6に置いた（未承認）。** 処遇は決めない。試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+
+draft-0.9のレビュー修正：レビュー修正の基準HEADは`bdb97b5`（修正時のHEADは`bdb97b5`）。直前のcommitで足した§6を、その場で直した。(1) §6.1のJR-B-PREPの行の「書くのはJR-Aの `rejectJoinGeneration` を通してだけ」は合っていなかった。JR-B-PREPはJR-Aの `beginRunGeneration` も呼び、これは474行で `started` に書く。行にこの道を足し、§6.2の#6の欄にも「JR-Aを通して書く」と書いた。区分（案）は変わらない。(2) §6.1の空制御準備の行の「1413行」は、列の見出しの4つの関数ではなく `initializeLegacyWorkflow` の本文の文なので、そう書き分けた。(3) §6.3に、数の数え方（名前が現れる回数。importの行も含む）と、`native-status-diagnostic`・`native-diagnostic-pure` を表に入れていない理由を足した。Status、ほかの記録、§1〜§5、§6のほかの所は変えていない。
 
 draft-0.8の作業記録：記録時のHEADは`9edb8e8`。承認した進め方（§1）と区分の決め方（§4）に従って仕分けを行い、結果の案を§6として足した（未承認）。§6は§5の後に置いた。Statusの「仕分けはまだ行っていない。」は`ee36c67`で書いた文で、「仕分けの結果の案を§6に置いた（未承認）。」に改めた。§5の1つ目と2つ目の箇条は`d3dd148`で書いた文で、仕分けの後の状態に改め、モデルについての箇条を1つ足した。§3の#11・#12の内訳の読みは、§6.3で合わない所を書いたが、§3の表は変えていない。§1、§2、§4は変えていない。B-03設計は変えていない。
 
@@ -105,9 +107,9 @@ HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`test
 | JR-B-BASE | 209〜244 | なし | なし | なし（`allocateNativeDiagnosticConstruction` の外にある） |
 | 構築回収 | 263〜313、1603〜1637 | あり（`notifyStop` の269〜271行） | あり（`failConstruction`・`initialize` が `notifyStop` に届く） | あり |
 | JR-B-SCAN-SCALARS、JR-B-PRECALL-SCALARS | 315〜318、319〜324 | なし | なし | 変数の宣言だけ。4つの関数は読まない |
-| 空制御準備（印なし） | 325〜404 | なし | なし | あり（`execute` が `sameControlOwner` と `controlRoot` などを読む。1413行が `controlOwnerMatched` を読む） |
+| 空制御準備（印なし） | 325〜404 | なし | なし | あり（`execute` が `sameControlOwner` と `controlRoot` などを読む。4つの関数のほかに、`initializeLegacyWorkflow` の本文の1413行の文も `controlOwnerMatched` を読む） |
 | JR-A | 405〜489 | なし | なし | あり（`primary`・`revoked`・`started` に書く。`sealed`・`current`・`binding` を読む） |
-| JR-B-PREP | 490〜633 | なし | なし | あり（`primary`・`revoked`・`sealed`・`current`・`started` などを読む。書くのはJR-Aの `rejectJoinGeneration` を通してだけ） |
+| JR-B-PREP | 490〜633 | なし | なし | あり（`primary`・`revoked`・`sealed`・`current`・`started` などを読む。書くのは、JR-Aの `rejectJoinGeneration`（`primary`・`revoked`）と `beginRunGeneration`（`started`）を通してだけ） |
 | JR-B-HANDLERS | 634〜735 | なし | なし | あり（`current` を読む。書くのは `failPreparedJoin` から `rejectJoinGeneration` を通してだけ） |
 | JR-B-SEED | 736〜769 | なし | なし | 自分では読み書きしない。`rejectJoinGeneration` を通して書く |
 | JR-B-VALUES | 770〜862 | なし | なし | あり（`recovery` と `controlRoot` などを読むだけ） |
@@ -134,7 +136,7 @@ HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`test
 | 3 | `native-join-handlers` | 31 | JR-B-HANDLERS | なし | なし | あり | 同上 |
 | 4 | `native-join-live-state` | 68 | JR-B-LIVE | なし | なし | あり（書く） | 同上 |
 | 5 | `native-join-precall` | 37 | JR-B-PRECALL、JR-B-PRECALL-SCALARS | なし | なし | あり（書く） | 同上 |
-| 6 | `native-join-runtime-pin` | 33 | JR-B-BASE、JR-B-PREP | なし | なし | あり | 同上 |
+| 6 | `native-join-runtime-pin` | 33 | JR-B-BASE、JR-B-PREP | なし | なし | あり（JR-Aを通して書く） | 同上 |
 | 7 | `native-join-scan-values` | 181 | JR-B-SCAN-SCALARS、JR-B-SCAN-VALUES | なし | なし | 読むだけ | 同上 |
 | 8 | `native-join-generation` | 6 | JR-A | なし | なし | あり（書く） | 同上 |
 | 9 | `native-control-preparation` | 6 | 空制御準備 | なし | なし | あり | bridgeの面では移せる（変数の共有まで線を引くなら、bridgeと分けられない）。移す要はある。ただし、関数ではなく `initializeLegacyWorkflow` の本文なので、workflowの本体と一緒にしか動かせない |
@@ -149,7 +151,7 @@ HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`test
 
 ### 6.3 入口と件の結び付き
 
-§3の#11・#12の結び付きは作業側の読みだった。試験のファイルごとに入口の名前を数えると、次のとおりで、§3の読みとは合わない所がある。件ごとには確かめていない。
+§3の#11・#12の結び付きは作業側の読みだった。試験のファイルごとに入口の名前を数えると、次のとおりで、§3の読みとは合わない所がある。数は、ファイルの中に名前が現れる回数で、importの行も含む。件ごとには確かめていない。
 
 | 試験のファイル | `createInjectedNativeDiagnosticWorkflow` | `runNativeDiagnosticFaultFixture` | `probeNativeStatusComposition` |
 |---|---|---|---|
@@ -158,6 +160,8 @@ HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`test
 | `native-join-generation` | 3 | 0 | 0 |
 | `native-control-preparation` | 1 | 0 | 0 |
 | `native-construction-recovery` | 1 | 0 | 6 |
+
+`native-status-diagnostic` と `native-diagnostic-pure` も入口の名前を1回ずつ引くが、この文書の範囲の外（BG01の行）なので、表に入れていない。
 
 - UN-01〜62のファイルは、2つの入口の両方を引く。§3の#12の「UN-01〜62が使う」は、`runNativeDiagnosticFaultFixture` だけを使うという意味なら合わない。
 - facts-workflowのファイルも両方を引く。#26〜29がどちらを使うかは、件ごとに確かめていない。
