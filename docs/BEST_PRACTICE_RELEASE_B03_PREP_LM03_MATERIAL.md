@@ -1,7 +1,9 @@
 # B-03準備：準備の段のコードをLM03へ移すかの材料
 
-Version: release-b03-prep-lm03-material-draft-0.9 / Date: 2026-12-07。
-Status: **B-03準備の材料の文書。進め方は2026-12-07に承認した（§1）。仕分けの区分の決め方は2026-12-07に承認した（§4）。仕分けの結果の案を§6に置いた（未承認）。** 処遇は決めない。試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+Version: release-b03-prep-lm03-material-draft-0.10 / Date: 2026-12-07。
+Status: **B-03準備の材料の文書。進め方は2026-12-07に承認した（§1）。仕分けの区分の決め方は2026-12-07に承認した（§4）。仕分けの結果は、2026-12-07に審査の材料として承認した（§6。依存の線と区分は決めていない）。** 処遇は決めない。試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+
+draft-0.10の決裁記録：記録時のHEADは`62950f9`。2026-12-07、ユーザーが仕分けの結果の判定表をおすすめ案で承認した。(1) §6の結果を、§5の確かめていないことを付けたまま、審査の材料として承認する。(2) 依存の線はここでは引かず、3つの段を書いたまま審査に渡す。(3) #1〜#8（466件）は「決めきれない」のまま審査に渡し、BG02の実接続を進めるかの決定を、別の論点として残す。(4) 試験の形は、3つを条件を付けたまま渡す。(5) 審査の前に、モデルが旧rootの形に頼っている所だけを読んで足す（読むだけ）。入口と件の結び付きは足さない。(6) B-03設計§8のチェックは付けず、結果を参照する日付のある追記だけを足す。(7) 変えるのは、この文書とB-03設計§8の追記だけとする。(8) 記録の見出し「作業記録」はこのまま残し、旧rootの487行のコメントを§6.1の裏付けとして足す。これにより、Statusの「仕分けの結果の案を§6に置いた（未承認）。」、§6の見出し、§6の前置きを改めた。3つとも`bdb97b5`で書いた文である。§6.1に箇条を1つ足し、§6.6と§6.7を足した。§6.1〜§6.5の表とほかの箇条、§6.2の「区分（案）」の欄、§1〜§5は変えていない。同じcommitで、B-03設計を変えた。
 
 draft-0.9のレビュー修正：レビュー修正の基準HEADは`bdb97b5`（修正時のHEADは`bdb97b5`）。直前のcommitで足した§6を、その場で直した。(1) §6.1のJR-B-PREPの行の「書くのはJR-Aの `rejectJoinGeneration` を通してだけ」は合っていなかった。JR-B-PREPはJR-Aの `beginRunGeneration` も呼び、これは474行で `started` に書く。行にこの道を足し、§6.2の#6の欄にも「JR-Aを通して書く」と書いた。区分（案）は変わらない。(2) §6.1の空制御準備の行の「1413行」は、列の見出しの4つの関数ではなく `initializeLegacyWorkflow` の本文の文なので、そう書き分けた。(3) §6.3に、数の数え方（名前が現れる回数。importの行も含む）と、`native-status-diagnostic`・`native-diagnostic-pure` を表に入れていない理由を足した。Status、ほかの記録、§1〜§5、§6のほかの所は変えていない。
 
@@ -94,9 +96,9 @@ draft-0.1の決裁記録：記録時のHEADは`71ef210`。2026-12-07、ユーザ
 - モデル（`fixtures/*-model.mjs`）は、区画の切り出し方と名前の並びを見ただけで、全部は読んでいない。
 - この文書で、474件などの処遇、RV12のAP01の審査、BG02の実装前gate、B-03の承認、LM03の実装、AP02の取り込みの時期は決まらない。
 
-## 6 仕分けの結果（案。未承認）
+## 6 仕分けの結果（2026-12-07に審査の材料として承認）
 
-HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`tests/review/fixtures/*-model.mjs`）を読んだ結果である。処遇は決めていない。行番号は旧rootのものである。
+HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`tests/review/fixtures/*-model.mjs`）を読んだ結果である。処遇は決めていない。行番号は旧rootのものである。2026-12-07に、§5の確かめていないことを付けたまま、保証低下の審査（RV12のAP01の審査）の材料として承認した。依存の線は引いておらず、§6.2の区分は案のまま審査に渡す（§6.7）。
 
 ### 6.1 旧rootの区画と、bridge分岐への依存
 
@@ -123,6 +125,7 @@ HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`test
 - `bridge` を読むのは `notifyStop`・`guard`・`consume`・`execute` の4つの関数だけで、[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)の「bridge呼出しは上記4か所」と合う。bridgeだけのための変数は `bridge` と `notifying` で、`notifying` は `notifyStop` の中でしか読み書きされない。
 - JR-AからJR-B-SCAN-VALUESまでの区画（405〜1404行）には、区画の直下に定義された関数が45個ある。どれも、workflowの本体と構築回収からは呼ばれない。区画の入口に当たる関数（`prepareRunShell`・`prepareCleanupShell`・`prepareJoinHandlers`・`requestJoinExecution`・`requestJoinPrecall`・`joinScanGuardPost` など）は、定義のほかには `void prepareRunShell;` の形の文（488〜1403行に11行）でしか現れない。
 - これらの区画が共有する変数（`primary`・`revoked`・`sealed`・`started`・`current` など）は、bridgeだけのための変数ではなく、workflowの本体の状態である。4つの関数のうち `guard` は `primary`・`revoked`・`current` を読み、`execute` は `revoked`・`sealed`・`started`・`current` を読み書きし、`notifyStop` は `primary` を読む。
+- 旧rootの487行（JR-Aの区画の中）には「Keep these private continuations uncalled by legacy execute/clean; scratch-only probes exercise the same code.」というコメントがあり、上の「workflowの本体からは呼ばれない」と合う（2026-12-07の追記）。
 - 空制御準備は、関数ではなく、`initializeLegacyWorkflow`（314行から）の本文に並んだ文である。そこで作った `controlRoot` などは、`execute`（1533行）と1597行の検査が `sameControlOwner` で読む。
 
 ### 6.2 単位ごとの仕分け
@@ -180,3 +183,23 @@ HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`test
 ### 6.5 範囲の外
 
 probeの4件（#5〜7・9）と、`bridge` を渡す道（`probeNativeStatusComposition` の1674行）は、仕分けていない。bridge分岐を見るために、`notifyStop`・`guard`・`consume`・`execute` の中の分岐だけを読んだ。
+
+### 6.6 モデルが旧rootの形に頼っている所（2026-12-07の追記）
+
+承認した進め方（draft-0.10の決裁記録の(5)）に従い、モデルが旧rootの形に頼っている所だけを読んだ。読んだのは、区画の切り出しと名前の照合の所で、モデルの全部ではない。
+
+- 8つの `native-join-*` のモデルは、どれも `native-join-generation` のモデルの `generationParts` を呼ぶ。`generationParts` は、`native-control-preparation` のモデルの `preparationPrefix` を呼ぶ。
+- `preparationPrefix` は、変換した文面の中から `initializeLegacyWorkflow` という名前の関数宣言を探し、その本文の始めから `// CF-PREP:` の印（旧rootの386行）までを切り出す。印は1回だけ現れることを確かめる。
+- `generationParts` は、文面の全体で、`recovery` という名前への代入が1つだけであることを確かめる（旧rootでは構築回収の1603行）。
+- 区画の印（`// JR-A-BEGIN` など）は、それぞれ1回だけ現れることを確かめる。
+- `native-construction-recovery` のモデルは、`allocateNativeDiagnosticConstruction`・`failConstruction` などを名前で探す。
+- `native-join-generation` のモデルには、JR-Aの区画に現れてはならない名前の集まり（`forbidden`）があり、`bridge`・`notifyStop`・`failConstruction` が入っている。§6.4で作業側の読みとした点は、このモデルについては確かめた。
+
+作業側の読み：「新しいファイルの文面を読む」形は、JRの区画だけを別のファイルへ移すと、モデルを変えない限り成り立たない。8つのモデルが、`initializeLegacyWorkflow`、`// CF-PREP:` の印、`recovery` への代入が同じ文面にあることを前提にしており、これらはworkflowの本体と構築回収の側にあるからである。モデルを変えずに読む先だけを替えられるのは、`allocateNativeDiagnosticConstruction` の全体を、名前と印を保ったまま1つのファイルに移す場合である。
+
+### 6.7 審査に残す論点（2026-12-07）
+
+- **依存の線**：直接・呼び出し・変数の共有のどこに線を引くかは、ここでは決めていない。3つの段を書いたまま、審査に渡す。
+- **#1〜#8（466件）の「決めきれない」**：足りないのは、BG02の実接続を進めるかの決定である。これは、この準備の範囲の外で、別に承認が要る。
+- **試験の形**：§6.4の3つの形を、条件を付けたまま渡す。1つには絞っていない。
+- **B-03設計§8のチェック**：「BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する」には、チェックを付けていない。この結果は、分離できることの確認ではなく、どこを分ける要があるかの材料である。
