@@ -1,7 +1,9 @@
 # B-03準備：準備の段のコードをLM03へ移すかの材料
 
-Version: release-b03-prep-lm03-material-draft-0.7 / Date: 2026-12-07。
-Status: **B-03準備の材料の文書。進め方は2026-12-07に承認した（§1）。仕分けの区分の決め方は2026-12-07に承認した（§4）。仕分けはまだ行っていない。** 処遇は決めない。試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+Version: release-b03-prep-lm03-material-draft-0.8 / Date: 2026-12-07。
+Status: **B-03準備の材料の文書。進め方は2026-12-07に承認した（§1）。仕分けの区分の決め方は2026-12-07に承認した（§4）。仕分けの結果の案を§6に置いた（未承認）。** 処遇は決めない。試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルは作っていない。
+
+draft-0.8の作業記録：記録時のHEADは`9edb8e8`。承認した進め方（§1）と区分の決め方（§4）に従って仕分けを行い、結果の案を§6として足した（未承認）。§6は§5の後に置いた。Statusの「仕分けはまだ行っていない。」は`ee36c67`で書いた文で、「仕分けの結果の案を§6に置いた（未承認）。」に改めた。§5の1つ目と2つ目の箇条は`d3dd148`で書いた文で、仕分けの後の状態に改め、モデルについての箇条を1つ足した。§3の#11・#12の内訳の読みは、§6.3で合わない所を書いたが、§3の表は変えていない。§1、§2、§4は変えていない。B-03設計は変えていない。
 
 draft-0.7のレビュー修正：レビュー修正の基準HEADは`8001be2`（修正時のHEADは`8001be2`）。直前のcommitで足したdraft-0.6の記録の(2)を、その場で直した。「準備の段でない型（`NativeInput`、`Anchor`・`Record` など）」は、本文の「どの型が準備の段に当たるかは、仕分けで決める」より先に決めているように読めたので、「準備の段に当たらないかもしれない型（作業側の読み。…）」に改めた。本文、Status、ほかの記録、§1〜§5は変えていない。
 
@@ -85,6 +87,92 @@ draft-0.1の決裁記録：記録時のHEADは`71ef210`。2026-12-07、ユーザ
 
 ## 5 確かめていないこと
 
-- 試験は動かしていない。旧rootの準備の段のコードは、まだ仕分けのために読んでいない。
-- 11・12の入口と件の結び付きは、作業側の読みである。
+- 試験は動かしていない。仕分け（§6）は、旧rootと、試験・モデルの文面を、名前の照合（正規表現）で読んだ結果で、構文木での解析ではない。
+- 11・12の入口と件の結び付きは、ファイルごとにしか見ていない（§6.3）。件ごとには確かめていない。
+- モデル（`fixtures/*-model.mjs`）は、区画の切り出し方と名前の並びを見ただけで、全部は読んでいない。
 - この文書で、474件などの処遇、RV12のAP01の審査、BG02の実装前gate、B-03の承認、LM03の実装、AP02の取り込みの時期は決まらない。
+
+## 6 仕分けの結果（案。未承認）
+
+HEAD `9edb8e8` の旧rootと、10ファイルの試験とそのモデル（`tests/review/fixtures/*-model.mjs`）を読んだ結果である。処遇は決めていない。行番号は旧rootのものである。
+
+### 6.1 旧rootの区画と、bridge分岐への依存
+
+旧rootには、区画の始めと終わりを示すコメント（`// JR-A-BEGIN` など）がある。印のない所は、作業側が名前を付けた（「構築回収」「空制御準備」「workflowの本体」）。
+
+| 区画 | 行 | 直接（`bridge` を読む） | 呼び出し（bridgeに届く関数を呼ぶ） | 変数の共有（bridge分岐のある4つの関数と） |
+|---|---|---|---|---|
+| JR-B-BASE | 209〜244 | なし | なし | なし（`allocateNativeDiagnosticConstruction` の外にある） |
+| 構築回収 | 263〜313、1603〜1637 | あり（`notifyStop` の269〜271行） | あり（`failConstruction`・`initialize` が `notifyStop` に届く） | あり |
+| JR-B-SCAN-SCALARS、JR-B-PRECALL-SCALARS | 315〜318、319〜324 | なし | なし | 変数の宣言だけ。4つの関数は読まない |
+| 空制御準備（印なし） | 325〜404 | なし | なし | あり（`execute` が `sameControlOwner` と `controlRoot` などを読む。1413行が `controlOwnerMatched` を読む） |
+| JR-A | 405〜489 | なし | なし | あり（`primary`・`revoked`・`started` に書く。`sealed`・`current`・`binding` を読む） |
+| JR-B-PREP | 490〜633 | なし | なし | あり（`primary`・`revoked`・`sealed`・`current`・`started` などを読む。書くのはJR-Aの `rejectJoinGeneration` を通してだけ） |
+| JR-B-HANDLERS | 634〜735 | なし | なし | あり（`current` を読む。書くのは `failPreparedJoin` から `rejectJoinGeneration` を通してだけ） |
+| JR-B-SEED | 736〜769 | なし | なし | 自分では読み書きしない。`rejectJoinGeneration` を通して書く |
+| JR-B-VALUES | 770〜862 | なし | なし | あり（`recovery` と `controlRoot` などを読むだけ） |
+| JR-B-LIVE | 863〜972 | なし | なし | あり（`primary`・`revoked` に書く） |
+| JR-B-PRECALL | 973〜1027 | なし | なし | あり（`primary`・`revoked` に書く） |
+| JR-B-SCAN-VALUES | 1028〜1404 | なし | なし | あり（`primary`・`revoked`・`sealed`・`current`・`started` を読むだけ） |
+| workflowの本体（印なし） | 1405〜1602 | あり（`guard` 1489行、`consume` 1504〜1505行、`execute` 1555行） | あり（`stop`・`fail`・`sample`・`wait`・`clean`・`issue`・`close` が `notifyStop` などに届く） | あり |
+
+確かめたことは次のとおりである。
+
+- `bridge` を読むのは `notifyStop`・`guard`・`consume`・`execute` の4つの関数だけで、[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)の「bridge呼出しは上記4か所」と合う。bridgeだけのための変数は `bridge` と `notifying` で、`notifying` は `notifyStop` の中でしか読み書きされない。
+- JR-AからJR-B-SCAN-VALUESまでの区画（405〜1404行）には、区画の直下に定義された関数が45個ある。どれも、workflowの本体と構築回収からは呼ばれない。区画の入口に当たる関数（`prepareRunShell`・`prepareCleanupShell`・`prepareJoinHandlers`・`requestJoinExecution`・`requestJoinPrecall`・`joinScanGuardPost` など）は、定義のほかには `void prepareRunShell;` の形の文（488〜1403行に11行）でしか現れない。
+- これらの区画が共有する変数（`primary`・`revoked`・`sealed`・`started`・`current` など）は、bridgeだけのための変数ではなく、workflowの本体の状態である。4つの関数のうち `guard` は `primary`・`revoked`・`current` を読み、`execute` は `revoked`・`sealed`・`started`・`current` を読み書きし、`notifyStop` は `primary` を読む。
+- 空制御準備は、関数ではなく、`initializeLegacyWorkflow`（314行から）の本文に並んだ文である。そこで作った `controlRoot` などは、`execute`（1533行）と1597行の検査が `sameControlOwner` で読む。
+
+### 6.2 単位ごとの仕分け
+
+「引く区画」は、モデルが区画の印で切り出している区画である。#9・#10のモデルは印を使わず、関数の名前（`initializeLegacyWorkflow`、`failConstruction` など）で切り出す。#8〜#10は、文面の組と注入の組を分けずに、ファイルの全体で名前を見た。
+
+| # | 単位 | 件数 | 引く区画 | 直接 | 呼び出し | 変数の共有 | 区分（案） |
+|---|---|---|---|---|---|---|---|
+| 1 | `native-join-execution-seed` | 75 | JR-B-SEED | なし | なし | 間接にあり | bridgeの面では移せる（変数の共有まで線を引くなら、bridgeと分けられない）。移す要があるかは、決めきれない（表の下の3つ目の箇条） |
+| 2 | `native-join-execution-values` | 35 | JR-B-VALUES | なし | なし | 読むだけ | 同上 |
+| 3 | `native-join-handlers` | 31 | JR-B-HANDLERS | なし | なし | あり | 同上 |
+| 4 | `native-join-live-state` | 68 | JR-B-LIVE | なし | なし | あり（書く） | 同上 |
+| 5 | `native-join-precall` | 37 | JR-B-PRECALL、JR-B-PRECALL-SCALARS | なし | なし | あり（書く） | 同上 |
+| 6 | `native-join-runtime-pin` | 33 | JR-B-BASE、JR-B-PREP | なし | なし | あり | 同上 |
+| 7 | `native-join-scan-values` | 181 | JR-B-SCAN-SCALARS、JR-B-SCAN-VALUES | なし | なし | 読むだけ | 同上 |
+| 8 | `native-join-generation` | 6 | JR-A | なし | なし | あり（書く） | 同上 |
+| 9 | `native-control-preparation` | 6 | 空制御準備 | なし | なし | あり | bridgeの面では移せる（変数の共有まで線を引くなら、bridgeと分けられない）。移す要はある。ただし、関数ではなく `initializeLegacyWorkflow` の本文なので、workflowの本体と一緒にしか動かせない |
+| 10 | `native-construction-recovery` | 2 | 構築回収 | あり | あり | あり | bridgeと分けられない（`failConstruction` が `notifyStop` を呼び、`notifyStop` が `bridge.stop` を呼ぶ） |
+| 11 | 入口 `createInjectedNativeDiagnosticWorkflow` | 18 | bridgeなしで通る道の全部 | あり | あり | あり | bridgeと分けられない |
+| 12 | 入口 `runNativeDiagnosticFaultFixture` | — | 同上 | あり | あり | あり | bridgeと分けられない |
+
+- #1〜#8の各モデルは、切り出した区画のほかに、ほかの区画の名前（JR-A・JR-B-PREP・JR-B-HANDLERSなど）も引く。区画は互いに呼び合うので（たとえばJR-B-SEEDはJR-AとJR-B-HANDLERSの関数を呼ぶ）、1つの区画だけを移すことはできず、JR-Aから先の区画をまとめて移すことになる。
+- #11・#12の2つの入口は、どちらも `bridge` を渡さずに同じ道を通る。その道は、構築回収、空制御準備、workflowの本体の全部で、`bridge` を読む4つの関数を必ず通る。`bridge` が渡されないので分岐には入らないが、関数は同じである。これは、B-03設計§2が実装前gateとしている形そのものである。
+- **「移す要がない」に当たるか（作業側の読み）**：#1〜#8が引くJR-A〜JR-B-SCAN-VALUESの関数は、今はworkflowの本体から呼ばれず、B-03設計§2のLM03の責務（「同reader・元window／floor、issue／consume・cleanup／sealを所有」）のどれも、今は担っていない。この点では「移す要がない」に当たる。一方、BG02の設計は、これらを後でworkflowにつなぐ準備として作っている（B-03設計§8のBG02は「resource／制御継続の実接続はgate維持」）。つなぐなら、LM03に要る。**どちらになるかは、BG02の実接続を進めるかで決まるので、#1〜#8は「決めきれない」とする。** 足りないのは、BG02の実接続を進めるかの決定である。
+- #9（空制御準備）と#10（構築回収）は、今のworkflowが使っている（`execute` が `sameControlOwner` を呼び、`initialize` が `failConstruction` を呼ぶ）。「移す要がない」には当たらない。
+
+### 6.3 入口と件の結び付き
+
+§3の#11・#12の結び付きは作業側の読みだった。試験のファイルごとに入口の名前を数えると、次のとおりで、§3の読みとは合わない所がある。件ごとには確かめていない。
+
+| 試験のファイル | `createInjectedNativeDiagnosticWorkflow` | `runNativeDiagnosticFaultFixture` | `probeNativeStatusComposition` |
+|---|---|---|---|
+| `native-diagnostic-workflow`（UN-01〜62） | 10 | 4 | 0 |
+| `native-diagnostic-facts-workflow` | 1 | 2 | 1 |
+| `native-join-generation` | 3 | 0 | 0 |
+| `native-control-preparation` | 1 | 0 | 0 |
+| `native-construction-recovery` | 1 | 0 | 6 |
+
+- UN-01〜62のファイルは、2つの入口の両方を引く。§3の#12の「UN-01〜62が使う」は、`runNativeDiagnosticFaultFixture` だけを使うという意味なら合わない。
+- facts-workflowのファイルも両方を引く。#26〜29がどちらを使うかは、件ごとに確かめていない。
+- 2つの入口は同じ道を通るので、§6.2の区分は、この結び付きによって変わらない。
+
+### 6.4 試験の形
+
+10ファイルの試験は、旧rootの `.ts` を読み、`typescript` で変換し、モデルに渡す。モデルは、区画を印（または関数の名前）で切り出し、切り出したコードを動かして確かめる（#1〜#7のモデルは `node:vm`、#8〜#10のモデルは `Function(` を使う）。`native-join-precall`・`native-join-runtime-pin`・`native-join-generation` のモデルには、`bridge`・`notifyStop` を含む名前の並びがある（作業側の読みでは、区画に現れてはならない名前の並びである。全部のモデルでは確かめていない）。
+
+| 形 | 当てはまる単位と件数 | 条件・確かめていないこと |
+|---|---|---|
+| 新しいファイルの文面を読む | #1〜#10の474件 | 区画の印と関数の名前を保ったままLM03へ移せば、試験の側で変わるのは読む先（各ファイルに1か所以上の `readFileSync`）である。モデルが旧rootの形（`initializeLegacyWorkflow` の名前、区画の並びなど）にどこまで頼っているかは、全部は読んでいない |
+| 挙動の試験に替える | #9の6件と#10の2件は、できるかもしれない。#1〜#8の466件は、今はできない | #1〜#8が引く関数は、workflowから呼ばれず、exportもないので、入口からの挙動として確かめる道がない。#9・#10は、workflowが使うので道はあるが、同じファイルの注入の組（5件・4件）が何を確かめているかとの重なりは見ていない |
+| 移さない | #1〜#10の474件 | 旧rootを撤去すると、読む先がなくなる。下ごしらえ§6の論点3の「旧rootを戻さない限り、そのままでは動かない」のとおりである |
+
+### 6.5 範囲の外
+
+probeの4件（#5〜7・9）と、`bridge` を渡す道（`probeNativeStatusComposition` の1674行）は、仕分けていない。bridge分岐を見るために、`notifyStop`・`guard`・`consume`・`execute` の中の分岐だけを読んだ。
