@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.20 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.21 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.21の決裁記録：記録時のHEADは`dab85b1`。2026-12-07、ユーザーが作り替えの差分の設計の判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（6つ目）の後に、設計の文書を参照する日付のある追記（7つ目）を足した。§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)を作り、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)に追記を足した。
 
 draft-0.20の決裁記録：記録時のHEADは`4ac4d8c`。2026-12-07、ユーザーが方針の承認を生かすかの判定表をおすすめ案で承認したことにより、§2の「resource／private継続が未確定の間は新LM03入口を作らず…」の段落の後に日付のある追記を、§8の2026-12-07の追記（5つ目）の後に日付のある追記（6つ目）を足した。§2の元の段落、§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)と[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)を変えた。
 
@@ -188,6 +190,8 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 2026-12-07の追記（5つ目）：LM03を作る方針を決めた（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.5。2026-12-07承認。方針だけ）。§2の実装前gate（bridge分岐の切出し）は、切り出すのではなく、候補で、旧rootを撤去する代わりに、bridgeの道（`probeNativeStatusComposition`、friendの取得、`bridge` の引数、4つの分岐）を削ってLM03に作り替えることで解く方針とした。§2が不可とするoptional bridge引数と、進めないとする複製（mainでの併存）は採らない。旧rootのJR-AからJR-B-SCAN-VALUESまでの区画は、作り替えの時に落とす。LM03のexportは、2つの入口だけにする。次に、作り替えの差分の設計を文書として作り、レビューを受ける。ソースの変更、専用build（BG03・BG04）、FA01〜24の独立したoracle、処遇の書き換えは、その後で、別々に承認を受ける。gateは、まだ解けていない。なお、この方針は、§2の「resource／private継続が未確定の間は新LM03入口を作らず、BG02完了扱いもしない。」と、[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)の「新LM03入口を実装しない」条件・AT06・§7の進め方を改める案でもあるが、判定表の材料にそれらが入っていなかった（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.5の末尾の追記）。承認を生かすかは、改めて判断を受ける。それまで、差分の設計には入らない。この追記も、上の表とチェックを変えない。
 
 2026-12-07の追記（6つ目）：追記（5つ目）の方針を、条件を1つずつ扱う形で生かすことを、改めて承認した（[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.6。2026-12-07承認）。§2の「新LM03入口を作らず」の時期の条件は改めた（§2の2026-12-07の追記）。[BG02境界設計](BEST_PRACTICE_NATIVE_DIAGNOSTIC_BG02_BOUNDARY_DESIGN.md)のAT06（LM03は `bounded-read` などに到達しない）は改めず、差分の設計で `BoundedReadError` への依存を外す。CF01〜05の再レビューは、差分の設計のレビューで置き換え、新しい権限の入口がないこと、候補に二重実装がないこと、CF01〜05が挙げる処理の結び付きと順を変えないこと、捕捉の順を変えないことを確かめる。条件を1つでも満たせないと分かったら、実装には進まず、方針の判定表に戻る。追記（5つ目）の「それまで、差分の設計には入らない」は解けた。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
+
+2026-12-07の追記（7つ目）：作り替えの差分の設計は、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)に置く（進め方は2026-12-07承認）。範囲は作り替えの差分だけで、専用build（BG03・BG04）とFA01〜24の独立したoracleは扱わない。今は、条件の一覧の案までである。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
 
 ## 9 今回の静的確認
 
