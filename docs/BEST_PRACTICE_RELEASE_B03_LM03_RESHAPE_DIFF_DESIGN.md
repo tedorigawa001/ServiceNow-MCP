@@ -1,7 +1,9 @@
 # B-03：旧rootをLM03に作り替える差分の設計
 
-Version: release-b03-lm03-reshape-diff-design-draft-0.12 / Date: 2026-12-07。
+Version: release-b03-lm03-reshape-diff-design-draft-0.13 / Date: 2026-12-07。
 Status: **差分の設計の文書。進め方は2026-12-07に承認した（§1）。今は、進め方の(1)の条件の一覧の案（§3）まで。その途中で、方針に関わる2つの決定が見つかり、方針を言い直した（§3.4。2026-12-07承認）。広げた条件探しは終えた（§3.5・§3.6）。満たせない条件は見つかっていないが、実装には、新しい候補の段階と系列の動かし直しが要る見込みである。費用を見積もり、LM03を旧試験の切替の実装と同じ候補にまとめて入れる前提で、設計を進めることにした（§3.7。2026-12-07承認。入れ方の正式な決定は、実装の承認の判定表で行う）。設計の本体（§4）は、§4.1〜§4.4の4つの区切りの案を書いた（未承認）。次は、レビューと、設計の承認の判定表である。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルも、候補用のbranchも、作っていない。
+
+draft-0.13のレビュー修正：レビュー修正の基準HEADは`b143fea`（修正時のHEADは`b143fea`）。直前のcommitで書いた§4.4のN4の「旧rootの `dist` を読む15個」は、数え間違いだった。`tests/review/fixtures/` の `compiled-native-*.mjs` は18個で、そのうち旧rootの `dist` を読むものは13個である（読まない5個は、`compiled-native-body`・`-diagnostic-pure`・`-diagnostic-facts`・`-ownership-contract`・`-reader-adapter`）。「（18個）のうち、…13個」に改めた。扱い（族5で決める）と、ほかの行、Status、§1〜§3、§4.1〜§4.3、§5は変えていない。
 
 draft-0.12の作業記録：記録時のHEADは`c3536dc`。設計の案の4つ目の区切りとして、§4.4（試験の読み替えの一覧）の案を書いた（未承認）。これで、§4の4つの区切りの案が揃った。Statusと§4の前置きは`f9db4be`で書いた文で、§4.4を書いた後の状態に改めた。§1〜§3、§4.1〜§4.3、§5は変えていない。リポジトリのファイルは、この文書のほかは変えていない。
 
@@ -323,7 +325,7 @@ HEAD `c3536dc` の `tests/` で、旧rootのファイルの名前（`abort-scope
 | N1 | `native-session-composition.test.ts` | ND-01〜30。`probeNativeStatusComposition` だけを使う | 入口（ED03）が、候補にない。RV12の部分は、36件の読みで扱う（RV12の審査§4.5の論点7） |
 | N2 | `native-session-boundary.test.ts` | NDB-01〜08。`probeNativeStatusComposition` を使う | 同上。RV06・RV08の処遇は、決まっている |
 | N3 | `native-join-*` の7つの試験（generationを除く）と、8つのモデル | JRの区画の文面を読む | 466件と一緒に外れる（RV12の審査§4.2）。モデルとfixtureの扱いは、族5で決める |
-| N4 | `tests/review/fixtures/` の `compiled-native-*.mjs` のうち、旧rootの `dist` を読む15個 | compiledの確かめ | 族5で決める（§3.6の9）。この一覧には含めない |
+| N4 | `tests/review/fixtures/` の `compiled-native-*.mjs` （18個）のうち、旧rootの `dist` を読む13個 | compiledの確かめ | 族5で決める（§3.6の9）。この一覧には含めない |
 | N5 | `tests/candidate/mutate.mjs`・`mutate-selftest.mjs` | 旧rootの名前を、文字列で持つ（変異の行が、旧rootを戻す形を作るため） | 候補の検査の道具で、変えない |
 
 **決めていただく点が見えたもの**（§4の承認の判定表に出す）
