@@ -1,7 +1,9 @@
 # B-03：旧rootをLM03に作り替える差分の設計
 
-Version: release-b03-lm03-reshape-diff-design-draft-0.13 / Date: 2026-12-07。
+Version: release-b03-lm03-reshape-diff-design-draft-0.14 / Date: 2026-12-08。
 Status: **差分の設計の文書。進め方は2026-12-07に承認した（§1）。今は、進め方の(1)の条件の一覧の案（§3）まで。その途中で、方針に関わる2つの決定が見つかり、方針を言い直した（§3.4。2026-12-07承認）。広げた条件探しは終えた（§3.5・§3.6）。満たせない条件は見つかっていないが、実装には、新しい候補の段階と系列の動かし直しが要る見込みである。費用を見積もり、LM03を旧試験の切替の実装と同じ候補にまとめて入れる前提で、設計を進めることにした（§3.7。2026-12-07承認。入れ方の正式な決定は、実装の承認の判定表で行う）。設計の本体（§4）は、§4.1〜§4.4の4つの区切りの案を書いた（未承認）。次は、レビューと、設計の承認の判定表である。** 試験は動かしていない。mainの旧試験・fixture・期待値・ソース・buildの設定は変えていない。LM03のファイルも、候補用のbranchも、作っていない。
+
+draft-0.14の作業記録：記録時のHEADは`8a2e6fd`。2026-12-08、recoveryのモデル（`native-construction-recovery-model.mjs`）を全文読み、結果を、§4.4の末尾に「recoveryのモデルの読み（2026-12-08追記）」として足した。§4.4は`b143fea`で書いた文で、消さずに、3か所に日付つきの追記を足した（T4の行の「未確認」、決めていただく点の4つ目の「筋が1つ減る」、確かめていないことの2つ目）。分かったことは、`bridge` の引数を渡す確かめが、`scenarios` の24の外にあり、外しても期待の `scenarios:24` は変わらないこと、である。試験とモデルは動かしていない。Status、§1〜§3、§4.1〜§4.3、§5は変えていない。リポジトリのファイルは、この文書のほかは変えていない。
 
 draft-0.13のレビュー修正：レビュー修正の基準HEADは`b143fea`（修正時のHEADは`b143fea`）。直前のcommitで書いた§4.4のN4の「旧rootの `dist` を読む15個」は、数え間違いだった。`tests/review/fixtures/` の `compiled-native-*.mjs` は18個で、そのうち旧rootの `dist` を読むものは13個である（読まない5個は、`compiled-native-body`・`-diagnostic-pure`・`-diagnostic-facts`・`-ownership-contract`・`-reader-adapter`）。「（18個）のうち、…13個」に改めた。扱い（族5で決める）と、ほかの行、Status、§1〜§3、§4.1〜§4.3、§5は変えていない。
 
@@ -311,7 +313,7 @@ HEAD `c3536dc` の `tests/` で、旧rootのファイルの名前（`abort-scope
 | T1 | `native-diagnostic-workflow.test.ts` | UN-01〜62（62件） | 静的なimportが1つ（2つの入口）、動的なimportが2つ（99行・111行。`vi.resetModules()` の後に、prototypeに故障を入れてから読み込む。UN-21とUN-22〜25） | importの先を、3か所ともLM03にする | 済む見込み。このファイルは、`probeNativeStatusComposition` も `bounded-read` も使わない |
 | T2 | `native-diagnostic-facts-workflow.test.ts` | #26〜29（4件） | 静的なimportが1つ（入口2つと `probeNativeStatusComposition`） | importの先をLM03にし、`probeNativeStatusComposition` のimportを外す。同じファイルの#22〜25（probeを使う4件）を、このファイルから外す | #26〜29は、済む見込み（`runNativeDiagnosticFaultFixture` と、値の判定だけを使う）。ただし、#22〜25を外す編集が要る |
 | T3 | `native-control-preparation.test.ts` | #11〜21（11件） | 静的なimportが1つ（入口）、旧rootの `.ts` の読みが4か所 | importの先と、読む先の4か所をLM03にする。#20は、JRの2つの型があるという期待を変える（§4.1の3。(a)の場合） | #20のほかの10件は、済む見込み。モデル（`native-control-preparation-model.mjs`）は、`initializeLegacyWorkflow` という名前と `// CF-PREP:` の印を探し、JRの名前は持たないので、変えずに済む見込み |
-| T4 | `native-construction-recovery.test.ts` | #1〜4・8・10（6件） | 静的なimportが1つ（入口と `probeNativeStatusComposition`）、旧rootの `.ts` の読みが2か所。ほかに、`bounded-read` から `BoundedReadError` と `BoundedReadSession` をimportする | importの先と、読む先の2か所をLM03にし、`probeNativeStatusComposition` のimportを外す。同じファイルの#5〜7・9（probeを使う4件）を外す。`BoundedReadSession` は、#9だけが使うので、一緒に外れる。`BoundedReadError` の扱いは、§4.2の案による。モデル（`native-construction-recovery-model.mjs`）は、`bridge` の引数を渡す筋を直し、§4.2が案Bなら、`Function(…)` の引数の名前も変える | #1・4・8・10は、済む見込み。#2・#3は、モデルが変わるので、済まない。`verifyRecovery` の期待（`scenarios:24` など）の数が変わるかは、未確認 |
+| T4 | `native-construction-recovery.test.ts` | #1〜4・8・10（6件） | 静的なimportが1つ（入口と `probeNativeStatusComposition`）、旧rootの `.ts` の読みが2か所。ほかに、`bounded-read` から `BoundedReadError` と `BoundedReadSession` をimportする | importの先と、読む先の2か所をLM03にし、`probeNativeStatusComposition` のimportを外す。同じファイルの#5〜7・9（probeを使う4件）を外す。`BoundedReadSession` は、#9だけが使うので、一緒に外れる。`BoundedReadError` の扱いは、§4.2の案による。モデル（`native-construction-recovery-model.mjs`）は、`bridge` の引数を渡す筋を直し、§4.2が案Bなら、`Function(…)` の引数の名前も変える | #1・4・8・10は、済む見込み。#2・#3は、モデルが変わるので、済まない。`verifyRecovery` の期待（`scenarios:24` など）の数が変わるかは、未確認（2026-12-08追記：読んだ範囲では、変わらない。下の「recoveryのモデルの読み」） |
 | T5 | `native-join-generation.test.ts` | #209〜213（5件） | 静的なimportが1つ（入口）、旧rootの `.ts` の読みが1か所 | #209〜212は、importの先をLM03にする。#213は、JR-Aの文面の確かめ（`generationParts` と、呼び出し元の構文木）が、JRの区画を含めないLM03では成り立たないので、その部分を外し、入口の面の確かめだけにするか、#15と重なるので外すかを決める。このファイルのほかの試験（JRの文面の組）は、466件と一緒に外れる | #209〜212は、済む見込み。#213は、済まない |
 | T6 | `native-status-diagnostic.test.ts` | #636（1件） | 静的なimportが2つ | exportの面の確かめを、LM03の2つの入口（`createInjectedNativeDiagnosticWorkflow`・`runNativeDiagnosticFaultFixture`）に改めて、移す。置き場所は、T1のファイルか、新しい試験のファイルかを決める。このファイルのほかの54件は、RV12の審査§4.1で①-削除（条件付き）である | 済まない（期待が、4つから2つに変わる） |
 | T7 | `native-diagnostic-pure.test.ts` | #30（1件） | 動的なimportが1つ（56行） | #30を外す（RV12の審査§4.5の論点6の候補）。このファイルのほかの試験は、旧rootを使わない | — |
@@ -333,14 +335,84 @@ HEAD `c3536dc` の `tests/` で、旧rootのファイルの名前（`abort-scope
 - #20の期待の扱い（§4.1の3）。
 - #213を、入口の面の確かめだけにするか、外すか。
 - #636の移し先（T1のファイルか、新しい試験のファイルか）。
-- #2・#3のモデルの直し方。`bridge` の引数を渡す筋は、`notifyStop` の中の分岐（止める通知）を確かめるためのものである。LM03には、その分岐がない。筋を外すと、`verifyRecovery` が確かめる筋が1つ減る。
+- #2・#3のモデルの直し方。`bridge` の引数を渡す筋は、`notifyStop` の中の分岐（止める通知）を確かめるためのものである。LM03には、その分岐がない。筋を外すと、`verifyRecovery` が確かめる筋が1つ減る。（2026-12-08追記：減るのは、`scenarios` が数える24の筋ではなく、24の外にある確かめの一部である。直し方の案は、下の「recoveryのモデルの読み」に書いた。）
 
 **確かめていないこと**
 
 - 試験とモデルを動かしていない。「済む見込み」は、importと、読む先と、モデルが探す名前を読んだ範囲のものである。
-- `verifyRecovery` の24の筋の中身と、`bridge` の筋を外したときの数。
+- `verifyRecovery` の24の筋の中身と、`bridge` の筋を外したときの数。（2026-12-08追記：読んで確かめた。下の「recoveryのモデルの読み」。動かしては、いない。）
 - T3のモデルが、切り出した範囲の中の、315〜324行（JRの変数の区画）に頼っているか。名前の出現は0だが、切り出したコードを動かす所は読んでいない。
 - 試験の一覧を持つ設定やスクリプト（`package.json`、vitestの設定、梱包の確かめ）に、これらの試験の名前があるか。`package.json` とvitestの設定を、試験の名前で探した範囲では、見つかっていない。
+
+**recoveryのモデルの読み（2026-12-08追記）**
+
+HEAD `8a2e6fd` の `tests/review/fixtures/native-construction-recovery-model.mjs`（11,293バイト、114行。`deriveRecovery`・`verifyRecovery`・`verifyRecoveryMutants` と、その補助）を、全文読んだ。試験（#2・#3）は、旧rootの `.ts` を読み、`ts.transpileModule` で変換した文面を、モデルに渡す。モデルも試験も、動かしていない。
+
+*24の筋の内訳*
+
+`verifyRecovery` は、筋を1つ終えるごとに `scenarios` を1つ増やす。増やす所は2つで、`recoveryCases` の19個を回す所（81行）と、入力の余分なkeyの5個を回す所（85行）である。19＋5＝24。
+
+| まとまり | 数 | 中身 |
+|---|---|---|
+| 組み立ての初めの故障 | 5 | `anchor`・`state`・`bind`・`writer`・`facade`。それぞれの文の手前で例外を投げ、組み立てが、渡されたclassのerror（`code` は `internal_review_error`）を投げることを見る |
+| 空制御準備の途中の故障 | 6 | `controlOrigin`〜`controlDuty`。6つの凍結の手前で例外を投げ、そこまでに作った物だけが残っていることを見る |
+| そのほか | 8 | `normal`・`identity`・`reject`・`stop`・`seal`・`copy`・`reenter_stop`・`reenter_close` |
+| 入力の余分なkey | 5 | `recovery`・`failureCopy`・`initialize`・`bridge`・`joinRuntime` という名前のkeyを入力に足し、`invalid_input` になることを見る |
+
+期待の `bootstrap:5` と `partial:6` は、モデルが返す物の中に、決まった値として書いてある（98行）。
+
+*`bridge` の引数を渡す確かめは、24の外にある*
+
+- 3つ目の引数を渡すのは、91〜94行の1か所だけである（`mixed.allocate(raw(),undefined,{stop(){notices++;target.owner.stop();throw Error(secret);}})`）。24を数え終えた後にあり、`scenarios` を増やさない。
+- この確かめは、`controlDuty` で故障を入れた上で、(a) 渡した物の `stop` が1回だけ呼ばれること（`notices` が1。`stop` の中で、もう一度 `stop` を呼び、例外も投げている）、(b) 回収の錨の `notified` が `true` であること、(c) 失敗の写しの理由が `internal_review_error` であること、(d) `close` が同じ写しを返すこと、を見る。
+- **この確かめを直しても、外しても、期待の `scenarios:24`・`bootstrap:5`・`partial:6` は変わらない。**
+- 24の外には、ほかに、故障のない組み立て（87〜89行）、2つ目のowner（90行）、`final_identity`（95〜96行）の確かめがある。どれも、3つ目の引数を使わない。
+
+*LM03にすると*
+
+- そのままでは、(a)が落ちる。LM03の組み立ての関数は引数が2つで、3つ目は捨てられ、`notices` は0のままになる。
+- (a)は、`notifyStop` の中の `bridge` の分岐（269〜273行）と、再入を止める `notifying` の確かめである。LM03にない分岐なので、外すことになる。なくなる確かめは、「通知が1回だけであること」と「通知の中の再入と例外に耐えること」である。
+- (b)〜(d)は、残せる見込みである。`notifyStop` は、分岐を削った後も、`recovery.notified = true` の1文（268行）が残る。
+- 入力の余分なkeyの `bridge`（24のうちの1つ）は、入力のkeyの名前の確かめで、引数とは別である。そのまま成り立つ見込みである。
+
+*6つの誤った実装（#3）*
+
+- `verifyRecoveryMutants` は、5つの置き換えと、止まったかの検査を全部消したもの1つの、6つを作り、どれも `verifyRecovery` が失敗することを見る。期待は6である。
+- 5つ目は、`if (!a.notified)` を `if (false)` にして、失敗の時に `notifyStop` を呼ばないようにしたものである。(a)を外しても、(b)を残せば、見つけられる見込みである（作業側の読み。動かしていない）。
+- ほかの5つは、3つ目の引数に関わらない。
+
+*モデルが探す文は、どれも残す側にある*
+
+モデルは、変換した文面の中の決まった文を探して、故障や誤りを入れる。旧rootの `.ts` で、同じ文が、§4.1の削る範囲（209〜244行、315〜324行、405〜1404行、1648〜1704行）にあるかを見た。変換した文面そのものは、見ていない。
+
+| 探す文 | 残す側の行 | 削る側の行 |
+|---|---|---|
+| `recovery = {`、`recovery.state = createNativeDiagnosticState();`、`recovery.state.owner.bind(recovery.state.binding);`、`recovery.writer = recovery.state.owner.writers('release');` | 1603、1609、1610、1611 | なし |
+| `Object.freeze(facade);`、`Object.freeze(normal);` | 1631、1595 | なし |
+| `Object.freeze(controlOrigin);` など6つ | 342、346、351、356、361、366 | なし |
+| `const controlOwnerMatched = sameControlOwner(…);` | 385 | なし |
+| `a.copy = Object.freeze({`、`if (a.copyPhase !== 'unused')`、`if (!a.notified)` | 296、284、290 | なし |
+| `recovery.preparation = {`（`.ts` では `recovery!.preparation = {`） | 337 | なし |
+| `upper.seal();` と `a.sealRecorded = true;` の並び | 292 | なし |
+| `upper.reject(primary, stage);` | 288 | なし |
+| `upper.stop(primary, stage);` | 289、1407 | なし |
+| 止まったかの検査（`.ts` では `if (recovery!.status !== 'building') throw 'construction_stopped';`。モデルは8か所を期待する） | 339、343、347、352、357、362、367、1596（8か所） | なし |
+| `primary ??= code;` | 280、1407 | 462（JR-A） |
+
+- `upper.stop(primary, stage);` と `primary ??= code;` は、2か所以上にあるが、モデルは、`failConstruction` の中（279行から）だけを見て置き換える。ほかの行の有無には、左右されない見込みである。
+- モデルが名前で探す関数（`allocateNativeDiagnosticConstruction`・`data`・`failConstruction`）は、263行・252行・279行にあり、残す側である。
+- `recovery = {…}` は、§4.1のD4で、中の2行（1607〜1608行）を削る。探す文そのものと、その代入が `try` の中にあるという形は、残る。
+
+*モデルで変える所（案）*
+
+| 変える所 | 中身 |
+|---|---|
+| 91〜94行の確かめ | 3つ目の引数と、`notices` の確かめを外す。(b)〜(d)と、`joins()` が0であることの確かめは、残す |
+| `Function(…)` の引数の名前（45行） | §4.2が案Bのときだけ、`BoundedReadError` の1か所を変える。案Aなら、変えない |
+
+- 期待（`scenarios:24` など）と、誤った実装の数（6）は、変わらない見込みである。
+- 試験の側（#2・#3）は、読む先をLM03にする。期待の値は、変えない見込みである。
+- **確かめていないこと**：モデルと試験を動かしていない。(a)を外した後も6つの誤った実装が全部見つかるかは、読みである。変換した文面で、探す文がそれぞれ1回だけ現れるかは、`.ts` の行から見た見込みである。
 
 ## 5 確かめていないこと
 
