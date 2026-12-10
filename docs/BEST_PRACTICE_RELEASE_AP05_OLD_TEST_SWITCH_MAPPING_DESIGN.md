@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.36 / Date: 2026-11-28。
+Version: release-ap05-old-test-switch-mapping-draft-0.37 / Date: 2026-11-28。
 Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件すべての処遇を決めた（RV07の32件、RV09の24件、RV10の20件、RV11の6件。NS02§9〜§12、NS04§7〜§9、NS05§8〜§10、NS06§9〜§11））。族3（SAのprobe）の対応表を同日に承認した（§6。35件すべての処遇を決めた（RV06・RV08。NS01§9））。族4（ND旧root）の対応表を同日に承認した（§7。655件のうち、ND-01〜29・NDB-01〜08の37件と、台帳の外の8件（2026-12-06）はRV06・RV08の処遇を決めた（NS01§10・§12）。台帳の外の520件（2026-12-07）はRV12の処遇を決めた（RV12の審査§4.1・§4.2）。ほかの90件と、ND-02〜29の28件・台帳の外の8件のRV12の部分（2026-12-10）も、RV12の処遇を決めた（RV12の審査§4.8）。族4に①-保留は残っていない。一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。族5の進め方は、2026-12-10に承認した（§8の末尾の追記。範囲を30に広げ、3つの組に分けて、組ごとに照らし合わせと判定表を出す。処遇は、まだ決めていない）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.37のレビュー修正：レビュー修正の基準HEADは`c63b6bb`（修正時のHEADは`c63b6bb`）。直したのは、`c63b6bb`で書いた§8の「族5の進め方」の項の、材料の2つの箇条と、足した表の30の行である。(1) 差分設計の数を引いたかぎ括弧の中が、もとの文のとおりではなかった。もとの文のとおりに引いた。(2) `native-construction-recovery-model.mjs` の扱いを、どの文書も決めていないと書いていたのは、言い過ぎだった。差分設計§4.4のT4の行と、§4.5の論点5が、このモデルを残して直す形を書いている。文書を探したときに、このモデルの名前を入れていなかった。箇条を改め、30の行の使われ方の欄に、直し方が決まっていることを足した。承認した10の論点の表、組の分け方、数、処遇の欄、Status、ほかの節は変えていない。試験は動かしていない。
 
 draft-0.36の決裁記録：記録時のHEADは`81214a0`。2026-12-10、ユーザーが族5の進め方の判定表をおすすめ案で承認したことにより、§8の末尾に「族5の進め方（2026-12-10承認）」の項を足し、Statusに1文を足した。範囲を21から30に広げ（モデルの9つ）、3つの組（ア20・イ2・ウ8）に分け、組ごとに照らし合わせと判定表を出す。§8の承認した2つの表は変えていない。処遇は決めていない。ほかの節は変えていない。試験は動かしていない。
 
@@ -407,8 +409,8 @@ RV12の処遇の書き写し：族4の残りの90件と、36件のRV12の部分�
 
 - 上の論点1は、族5の全部を①-保留とし、B-03の別の承認で決めるとしている。上の論点2は、呼ばれない12について「動かしていないものを①とは書かない」としている。
 - [B-03設計](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)§4は「FX03〜06はAP01〜05の承認後に最終切替する」としている。専用buildと独立した正解（同設計§8のBG03・BG04）は、承認されていない。
-- 同じ日に、読むだけで、fixtureの数を突き合わせた（候補 `9ad7d6d` とmainの `tests/review/fixtures/` は、どちらも171個で、中身の違いはない）。上の表の19は、旧rootの `dist` を読む13、`synthetic_io` の2、SAのprobeの1、モデルの1、名前の部分一致で入った2である。[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)の「18個のうち13個」と、上の「12のうち10」と、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.2の8つと8つは、母数が違うだけで、食い違いはない。
-- モデル（`-model.mjs`）は10個あり、上の表にあるのは1つだけである。joinのモデルの8つは、RV12の審査§4.2が「処遇は族5で決める」としている。`native-construction-recovery-model.mjs` の扱いは、どの文書も決めていない。
+- 同じ日に、読むだけで、fixtureの数を突き合わせた（候補 `9ad7d6d` とmainの `tests/review/fixtures/` は、どちらも171個で、中身の違いはない）。上の表の19は、旧rootの `dist` を読む13、`synthetic_io` の2、SAのprobeの1、モデルの1、名前の部分一致で入った2である。[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)の「（18個）のうち、旧rootの `dist` を読む13個」と、上の「12のうち10」と、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.2の8つと8つは、母数が違うだけで、食い違いはない。
+- モデル（`-model.mjs`）は10個あり、上の表にあるのは1つだけである。joinのモデルの8つは、RV12の審査§4.2が「処遇は族5で決める」としている。`native-construction-recovery-model.mjs` は、差分設計§4.5の論点5（2026-12-08承認）が、#2・#3のモデルの直し方を「3つ目の引数と、通知の回数の確かめだけを外す。」と決めている。残して直す形である。族5の対象としての処遇は、どの文書にも書かれていない。
 - 族4では、`native-control-preparation` の11件は①-移行、joinの文面の466件は①-削除（条件付き）に決まっている（族4の一覧）。
 
 | # | 論点 | 承認した案 |
@@ -436,7 +438,7 @@ RV12の処遇の書き写し：族4の残りの90件と、36件のRV12の部分�
 | 27 | モデル | `tests/review/fixtures/native-join-precall-model.mjs` | 撤去した名前を含まない。同じ名前の試験（`native-join-*.test.ts`）と、同じ名前のcompiledの確かめと、ほかのjoinのモデルから読まれる | ①-保留（組ア） |
 | 28 | モデル | `tests/review/fixtures/native-join-runtime-pin-model.mjs` | 撤去した名前を含まない。同じ名前の試験（`native-join-*.test.ts`）と、同じ名前のcompiledの確かめと、ほかのjoinのモデルから読まれる | ①-保留（組ア） |
 | 29 | モデル | `tests/review/fixtures/native-join-scan-values-model.mjs` | 撤去した名前を含まない。同じ名前の試験（`native-join-*.test.ts`）と、同じ名前のcompiledの確かめから読まれる（ほかのモデルからは読まれない） | ①-保留（組ア） |
-| 30 | モデル | `tests/review/fixtures/native-construction-recovery-model.mjs` | 撤去した名前を含まない。`native-construction-recovery.test.ts` と `compiled-native-construction-recovery.mjs` から読まれる | ①-保留（組ア） |
+| 30 | モデル | `tests/review/fixtures/native-construction-recovery-model.mjs` | 撤去した名前を含まない。`native-construction-recovery.test.ts` と `compiled-native-construction-recovery.mjs` から読まれる。直し方は、差分設計§4.5の論点5で決まっている | ①-保留（組ア） |
 
 - 30の内訳は、組アが20、組イが2、組ウが8である。上の表の21の処遇の欄は、変えていない。
 - 「読まれる」は、`tests`・`scripts`・`package.json` を、ファイルの名前の文字列で探した範囲である。名前を組み立てて読む所があるかは、見ていない。
