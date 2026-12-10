@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.23 / Date: 2026-11-19。
+Version: release-b03-compiled-migration-fault-draft-0.24 / Date: 2026-11-19。
 Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.24の決裁記録：記録時のHEADは`ddb0096`。2026-12-10、ユーザーが実装の承認の判定表をおすすめ案で承認したことにより、§8の2026-12-08の追記（9つ目）の後に、日付のある追記（10個目）を足し、§8のチェックを1つ付けた（「BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。」。`378d6c5`で書いた行である）。§8の表、ほかの3つのチェック、ほかの追記、ほかの節、Statusは変えていない。同じcommitで、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)と[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)を変えた。
 
 draft-0.23の決裁記録：記録時のHEADは`8388081`。2026-12-08、ユーザーが設計の承認の判定表をおすすめ案で承認したことにより、§8の2026-12-07の追記（8つ目）の後に、設計を承認したことの日付のある追記（9つ目）を足した。§8の表とチェック、ほかの追記、ほかの節は変えていない。同じcommitで、[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)と[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)を変えた。
 
@@ -174,7 +176,7 @@ fake budget／schedulerでphaseを進め、未解決cancel／closed・late settl
 | BG05 | AP01〜05承認後の旧入口／fixture切替とEF-03C／D | 旧ID→新artifact→残差→承認を一つずつ確認。P正対照・NC03〜08、実tarballを満たすまで撤去完了・公開可としない |
 
 - [x] BG01の最小純粋抽出範囲・固定export surfaceを限定実装し、旧試験併存で検証する（§10）。
-- [ ] BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。
+- [x] BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。
 - [ ] U/D/Iの専用build・入力manifest・固定entryを承認する。
 - [ ] child上限・外側時間枠・stdio／終了確認・記録の有限保持を承認する。
 - [ ] AP01〜05と旧case／fixture切替の順序を個別承認する。
@@ -200,6 +202,8 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 2026-12-07の追記（8つ目）：追記（5つ目）の「候補で、旧rootを撤去する代わりに、…LM03に作り替える」は、誤りだった。候補では、旧rootは、2026-11-23の承認（[AP02の対象範囲の設計基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)§5）のとおり撤去済みである。方針を、次のように言い直した（[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)§3.4。2026-12-07承認）。「候補では、旧rootは2026-11-23の承認のとおり撤去済みで、AP02の撤去は変えない。B-03の引き継ぎとして、mainの旧rootからbridgeの道（`probeNativeStatusComposition`、friendの取得、`bridge` の引数、4つの分岐）とJRの区画を除いたものを、LM03という新しいファイルとして、候補に足す。」方針の中身と、追記（6つ目）の条件の扱いは変わらない。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
 
 2026-12-08の追記（9つ目）：作り替えの差分の設計を、設計として承認した（[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)§4.5。2026-12-08承認）。承認は、3つの読みが残っている条件付きである。決まったのは設計だけで、ソースの変更、LM03の入口を開くこと、候補への入れ方、専用build（BG03・BG04）、FA01〜24の独立したoracle、処遇の書き換えは、実装の承認の判定表で、別に決める。gateは、まだ解けていない。この追記も、上の表とチェックを変えない。
+
+2026-12-10の追記（10個目）：実装の範囲と処遇を承認した（[LM03の作り替えの差分設計](BEST_PRACTICE_RELEASE_B03_LM03_RESHAPE_DIFF_DESIGN.md)§4.6。2026-12-10承認）。LM03の入口は、開く。候補だけに置き、exportは2つの入口だけにし、mainには足さない。ファイルの名前は、§2のLM03の行の案のとおり、`src/review/abort-scope-evidence-native-diagnostic-injected.ts` とする。候補へは、旧試験の切替の実装と同じ新しい段階に入れる。ソースの変更は、族1の実装と同じ時で、まだ行っていない。上のチェックのうち、「BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。」は、この承認で解けたとして、チェックを付けた。根拠は、読んで確かめた範囲で（同設計§4.3の1・3と、§4.5の追記の(i)）、試験では確かめていない。専用build（BG03・BG04）と、FA01〜24の独立したoracleは、UNの処遇の条件にせず、後の作業で別に決める。そのため、ほかの3つのチェックは付けていない。UNの期待は、今の試験のままで、§5の「expectedは旧runnerの出力copyではなく、…独立に作る。」は、まだ満たしていない。処遇は、[RV12の審査](BEST_PRACTICE_RELEASE_AP01_RV12_GUARANTEE_REVIEW.md)§4.8に書いた。この追記は、上の表と、ほかの3つのチェックを変えない。
 
 ## 9 今回の静的確認
 
