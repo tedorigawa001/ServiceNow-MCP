@@ -1,7 +1,9 @@
 # AP05：PK02／FX03・04の旧compiled保証とfriend不在・開発補完
 
-Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.3 / Date: 2026-11-19。
-Status: **試験分離の設計案。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.4 / Date: 2026-11-19。
+Status: **試験分離の設計案。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+
+draft-0.4の決裁記録：記録時のHEADは`78cc696`。2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認したことにより、§6（切替の形）を足し、Statusに1文を足した。Statusの「旧試験の変更・撤去・移行は未承認」は、残した。決めたのは、切替の形と、実装の前に揃える条件で、切替の実施ではない。H・P・N・Dの各行と、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.3のレビュー修正：レビュー修正の基準HEADは`ea16456`（修正時のHEADは`ea16456`）。§5の照合範囲「EF3-N01〜07」は、本文が参照しない・照合していないEF3-N05を含む表記だったため、実際の参照どおり「EF3-N01〜04・06・07」に訂正した。件数・各行・承認状態は変更しない。
 
@@ -55,3 +57,13 @@ Dは本番と別brand／別台帳・別buildとし、旧friendを取得したり
 ## 5 静的確認
 
 基準`8b6e464`で、[SA compiled](../tests/review/fixtures/compiled-source-status-binding.mjs)・[ND compiled](../tests/review/fixtures/compiled-native-session-composition.mjs)の各assertion（H01〜04）、現行PK02のpack dry-runによるtests／wrapper除外と明示timeoutのないchild起動、Dの403／404 no_body・bodyあり・401＋cancel拒否の対照（D02）と、D01の候補試験の存在、NC03〜05・EF3-N01〜04・06・07の参照先を静的に照合した。本書のID13行（H4／P3／N4／D2）、表4・ローカル参照13・明示anchor0、参照先・表列数・末尾改行・差分空白を確認し、変更は本書1件のみ、stage0、製品・試験・設定の差分はない。製品module import・試験再実行・build／pack・実展開は行っていない。
+
+## 6 切替の形（2026-12-10承認）
+
+2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の「3つの試験分離設計の切替の形」の項）。本書の対象について決まったのは、次のとおりである。スクリプトの名前は、対応表の呼び方（`package-http-classification.mjs` をPK03と呼ぶ）による。
+
+- FX03とFX04は、`package-http-classification.mjs` から、実行の行（354行目と351行目）を外す。根拠は、ED03とED02の確定（個別承認票§9）である。本体はそのままで、処遇は①-保留のままである。
+- D（§4）は、切替の条件にしない。残差として書き、専用buildの票で扱う。
+- 子processの終了確認と時間枠は、この切替では足さない。B-03の票で判定し、その判定を、実装の条件に入れる。
+- 実装の前に、読むだけの照らし合わせを2つ行う。AP04の判断と、本書の行（PKF2-P01〜P03、PKF2-N01〜N04）ごとの、候補検証のslotとの対応表である。
+- 切替の実施、候補の木の変更、処遇の決め直し、Dの行き先、専用buildと独立した正解（B-03設計§8のBG03・BG04）は、決まっていない。ソース、試験、fixture、期待値は、変えていない。

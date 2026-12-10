@@ -1,7 +1,9 @@
 # AP05：PK03／FX06の値kernel・旧実session経路・配布物検査の分離
 
-Version: release-ap05-pk03-fx06-verification-split-draft-0.5 / Date: 2026-11-19。
-Status: **試験分離の設計案。旧時刻の引渡し・取消の旧保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは `8b6e464`。[AP02撤去範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のAP02-S04、AP02-K03／04（旧K04〜06）、[B-03のFX06](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP01のNS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)、[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)、旧UN62／新LM03は変更しない。
+Version: release-ap05-pk03-fx06-verification-split-draft-0.6 / Date: 2026-11-19。
+Status: **試験分離の設計案。旧時刻の引渡し・取消の旧保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは `8b6e464`。[AP02撤去範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のAP02-S04、AP02-K03／04（旧K04〜06）、[B-03のFX06](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP01のNS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)、[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)、旧UN62／新LM03は変更しない。
+
+draft-0.6の決裁記録：記録時のHEADは`78cc696`。2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認したことにより、§6（切替の形）を足し、Statusに1文を足した。Statusの「旧試験の変更・撤去・移行は未承認」は、残した。決めたのは、切替の形と、実装の前に揃える条件で、切替の実施ではない。H・P・N・Dの各行と、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.5のレビュー修正：レビュー修正の基準HEADは`72bad35`（修正時のHEADは`72bad35`）。Statusに、U2の4項目が「未記入」のまま残り、2026-11-22にNS06§8へ方針を記入したことと食い違っていたため改めた。H・P・Nの各検査の設計は変更していない。
 
@@ -61,3 +63,15 @@ Dは旧friendを取得せず、Pのsession／Permit／私有受領物を流用�
 ## 5 静的確認
 
 基準`e4da77f`で、PK03（package-http-classification）のpack dry-run一覧とリポジトリ`dist`の検査、release系6moduleのJS・宣言・両map同梱と依存許可・時計／I/O／timer禁止、session宣言の私有名9件の非公開と`stop`から`#clearReleaseComparison`への直接呼出し、release比較契約・上位owner・FX06の別child起動と明示timeoutの不在（H01）、FX06 fixtureの先頭import・前半の移譲／discard／再handoff拒否と後半の`prepareNewReviewComposition`の各assertion（H02／03）、H04の参照3ファイルとNS06のTH01〜06、N01の旧接続名と`synthetic_io`分岐、AP02-K04の通常準備経路（P02）を静的に照合した。本書のID13行（H4／P4／N3／D2）、表4・ローカル参照12・明示anchor0、参照先・表列数・末尾改行・差分空白を確認した。製品・試験・設定の差分はなく、製品module import・試験再実行・build／pack・実展開は行っていない。
+
+## 6 切替の形（2026-12-10承認）
+
+2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の「3つの試験分離設計の切替の形」の項）。本書の対象について決まったのは、次のとおりである。
+
+- PK03は、直して残す。298行目（`stop` から `#clearReleaseComparison` への直結の確かめ）を外す。根拠は、U2の確定（NS06§10）である。不在は、候補の検査器（SL20）が外から見る。
+- 299〜343行目は、残す。実装の前に、候補で通るかを、読むだけで1行ずつ照らし合わせる。
+- FX06は、前半（値の確かめ）と後半（`synthetic_io`）に分ける。前半を残し、後半を外す。分けるときは、もとのassertionとの対応を書く。
+- D（§4）は、切替の条件にしない。残差として書き、専用buildの票で扱う。
+- 子processの終了確認と時間枠は、この切替では足さない。B-03の票で判定し、その判定を、実装の条件に入れる（§4の、B-03で隔離・終了確認を判定することに当たる）。
+- 実装の前に、AP04の判断を、読むだけで照らし合わせる。
+- 切替の実施、候補の木の変更、処遇の決め直し、Dの行き先、専用buildと独立した正解（B-03設計§8のBG03・BG04）は、決まっていない。ソース、試験、fixture、期待値は、変えていない。
