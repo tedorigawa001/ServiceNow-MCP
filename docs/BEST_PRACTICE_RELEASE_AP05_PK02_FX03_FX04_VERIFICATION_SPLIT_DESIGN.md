@@ -1,7 +1,9 @@
 # AP05：PK02／FX03・04の旧compiled保証とfriend不在・開発補完
 
-Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.4 / Date: 2026-11-19。
+Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.5 / Date: 2026-11-19。
 Status: **試験分離の設計案。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+
+draft-0.5のレビュー修正：レビュー修正の基準HEADは`b8b9768`（修正時のHEADは`b8b9768`）。直したのは、`b8b9768`で書いた§6の、FX03・FX04の箇条である。実行の行を外す根拠を、ED03とED02の確定だけとしていたのは、狭すぎた。§1のH01〜H04のうち、ED02・ED03の票が受けるのは、取得口の部分だけである。根拠を分けて書き、残りの部分の照らし合わせを、実装の前の条件に足した。決まった形、Status、H・P・N・Dの各行、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.4の決裁記録：記録時のHEADは`78cc696`。2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認したことにより、§6（切替の形）を足し、Statusに1文を足した。Statusの「旧試験の変更・撤去・移行は未承認」は、残した。決めたのは、切替の形と、実装の前に揃える条件で、切替の実施ではない。H・P・N・Dの各行と、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
@@ -62,8 +64,8 @@ Dは本番と別brand／別台帳・別buildとし、旧friendを取得したり
 
 2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の「3つの試験分離設計の切替の形」の項）。本書の対象について決まったのは、次のとおりである。スクリプトの名前は、対応表の呼び方（`package-http-classification.mjs` をPK03と呼ぶ）による。
 
-- FX03とFX04は、`package-http-classification.mjs` から、実行の行（354行目と351行目）を外す。根拠は、ED03とED02の確定（個別承認票§9）である。本体はそのままで、処遇は①-保留のままである。
+- FX03とFX04は、`package-http-classification.mjs` から、実行の行（354行目と351行目）を外す。取得口の部分（PKF2-H02・PKF2-H04のうち、classの名前の不在と再取得の拒否）の根拠は、ED02とED03の確定（個別承認票§9）である。正常・拒否・故障の部分（PKF2-H01・PKF2-H03と、PKF2-H02・PKF2-H04の残り）は、ED02・ED03の票の外で、RV06・RV08の票が受けているかを、実装の前に、読むだけで照らし合わせる。実行の行を外すのは、その後である。本体はそのままで、処遇は①-保留のままである。
 - D（§4）は、切替の条件にしない。残差として書き、専用buildの票で扱う。
 - 子processの終了確認と時間枠は、この切替では足さない。B-03の票で判定し、その判定を、実装の条件に入れる。
-- 実装の前に、読むだけの照らし合わせを2つ行う。AP04の判断と、本書の行（PKF2-P01〜P03、PKF2-N01〜N04）ごとの、候補検証のslotとの対応表である。
+- 実装の前に、上のほかに、読むだけの照らし合わせを2つ行う。AP04の判断と、本書の行（PKF2-P01〜P03、PKF2-N01〜N04）ごとの、候補検証のslotとの対応表である。
 - 切替の実施、候補の木の変更、処遇の決め直し、Dの行き先、専用buildと独立した正解（B-03設計§8のBG03・BG04）は、決まっていない。ソース、試験、fixture、期待値は、変えていない。
