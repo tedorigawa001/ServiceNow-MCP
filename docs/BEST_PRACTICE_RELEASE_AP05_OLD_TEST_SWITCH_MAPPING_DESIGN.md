@@ -1,7 +1,9 @@
 # AP05：旧試験切替の対応表
 
-Version: release-ap05-old-test-switch-mapping-draft-0.40 / Date: 2026-11-28。
+Version: release-ap05-old-test-switch-mapping-draft-0.41 / Date: 2026-11-28。
 Status: **枠だけ。進め方（範囲・単位・区分・証拠・順番・場所・確かめ・記録）を2026-11-28に承認した。族1（ED01〜07の旧ID）の対応表を2026-11-28に承認した（§4）。族2（`synthetic_io`・旧creation）の対応表を同日に承認した（§5。82件すべての処遇を決めた（RV07の32件、RV09の24件、RV10の20件、RV11の6件。NS02§9〜§12、NS04§7〜§9、NS05§8〜§10、NS06§9〜§11））。族3（SAのprobe）の対応表を同日に承認した（§6。35件すべての処遇を決めた（RV06・RV08。NS01§9））。族4（ND旧root）の対応表を同日に承認した（§7。655件のうち、ND-01〜29・NDB-01〜08の37件と、台帳の外の8件（2026-12-06）はRV06・RV08の処遇を決めた（NS01§10・§12）。台帳の外の520件（2026-12-07）はRV12の処遇を決めた（RV12の審査§4.1・§4.2）。ほかの90件と、ND-02〜29の28件・台帳の外の8件のRV12の部分（2026-12-10）も、RV12の処遇を決めた（RV12の審査§4.8）。族4に①-保留は残っていない。一覧は付属の文書）。族5（PK01・PK03とfixture）の対応表を同日に承認した（§8。全部を①-保留とし、B-03で決める）。族5の進め方は、2026-12-10に承認した（§8の末尾の追記。範囲を30に広げ、3つの組に分けて、組ごとに照らし合わせと判定表を出す。処遇は、まだ決めていない）。組アの20の処遇は、同じ日に決めた（§8の末尾の「組ア」の項。①-削除（条件付き）が16、①-移行が2、①-保留のままが2。前の文の「まだ決めていない」は、書いた時点のことである。組イと組ウは、まだ決めていない）。組イの2つは、同じ日に、変えない（切替の範囲の外。測っていない）と決めた（§8の末尾の「組イ」の項。前の文の「組イと組ウは、まだ決めていない」は、書いた時点のことである。組ウは、まだ決めていない）。これで族1〜5の対応表が揃った。残りの進め方（次のリリースの目的を先に決め、保留はlaneごとの審査とB-03で解く）は同日に承認した（§9）。次のリリースの目的も同日に承認した（§9。棚卸しの後に判断し直し、v1.16.2の線からrelease用のbranchで出すことにした。先に試し当てをする）。候補用branchでの実装、切替の測定、AP02の撤去のmainへの取り込みは、どれも行っていない。** mainの旧試験・fixture・期待値は変えていない。H（固定版の経路 `32a24ae`）は維持する。
+
+draft-0.41のレビュー修正：レビュー修正の基準HEADは`433bdc8`（修正時のHEADは`433bdc8`）。直したのは、`433bdc8`で書いた§8の「組イ」の項の、2つのfixtureの行数だけである。24行と60行と書いていたが、数え直すと、23行と59行である。文末の改行のあとの空の1行まで数えていた。処遇、数、承認した8つの論点の表、Status、ほかの節は変えていない。試験は動かしていない。
 
 draft-0.40の決裁記録：記録時のHEADは`22a8fe2`。2026-12-10、ユーザーが組イの判定表をおすすめ案で承認したことにより、§8の末尾に「組イ：撤去したファイルを読まない2（2026-12-10承認）」の項を足し、Statusに1文を足した。処遇は、2つとも、変えない（切替の範囲の外。測っていない）である。Statusの前の文の「組イと組ウは、まだ決めていない」（`46757ae`で書いた文）は、残した。§8の承認した表と、組アの項は変えていない。ほかの節は変えていない。試験は動かしていない。
 
@@ -513,7 +515,7 @@ RV12の処遇の書き写し：族4の残りの90件と、36件のRV12の部分�
 
 2026-12-10、ユーザーが組イの判定表をおすすめ案で承認した。材料は、読むだけの照らし合わせである（HEAD `22a8fe2`。2つのcompiledの確かめの全文、3つの補助、読む先の `dist` のもとになるソース3つ、族4の一覧、[B-03設計](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)§4・§10）。fixtureは、動かしていない。
 
-- `compiled-native-diagnostic-facts.mjs`（24行）は、`dist` の `abort-scope-evidence-native-diagnostic-facts.js` を読む。`compiled-native-diagnostic-pure.mjs`（60行）は、`dist` の `abort-scope-evidence-native-diagnostic-state.js` と `abort-scope-evidence-native-diagnostic-pure-fixture.js` を読む。
+- `compiled-native-diagnostic-facts.mjs`（23行）は、`dist` の `abort-scope-evidence-native-diagnostic-facts.js` を読む。`compiled-native-diagnostic-pure.mjs`（59行）は、`dist` の `abort-scope-evidence-native-diagnostic-state.js` と `abort-scope-evidence-native-diagnostic-pure-fixture.js` を読む。
 - もとのソース3つは、候補 `9ad7d6d` にあり、mainとの違いは0である。3つのimportは、旧rootに届かない。2つのfixtureは、旧rootを読まない。上の21の表も、この2つを「撤去したファイルは読まない（見込みの一覧には、残したhelperの名前の部分一致で入った）」としている。
 - 補助は3つ（`native-diagnostic-facts-oracle.mjs`・`native-diagnostic-facts-audit.mjs`・`native-diagnostic-pure-oracle.mjs`）で、撤去した名前を含まない。`native-diagnostic-facts.test.ts` と `native-diagnostic-pure.test.ts` も使う。
 - 対になる試験は、族4の一覧に、`native-diagnostic-pure` の1行（#30。旧rootのexportの面で、①-削除）しかない。`native-diagnostic-facts` の行は、ない。
