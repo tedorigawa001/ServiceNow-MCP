@@ -1,7 +1,9 @@
 # AP05：PK03／FX06の値kernel・旧実session経路・配布物検査の分離
 
-Version: release-ap05-pk03-fx06-verification-split-draft-0.12 / Date: 2026-11-19。
+Version: release-ap05-pk03-fx06-verification-split-draft-0.13 / Date: 2026-11-19。
 Status: **試験分離の設計案。旧時刻の引渡し・取消の旧保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは `8b6e464`。[AP02撤去範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のAP02-S04、AP02-K03／04（旧K04〜06）、[B-03のFX06](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP01のNS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)、[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)、旧UN62／新LM03は変更しない。
+
+draft-0.13の決裁記録：記録時のHEADは`17b96a1`。2026-12-11、ユーザーがB-03の隔離・終了確認の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記（B-03の隔離・終了確認）を足した。§6の箇条、前の追記、Status、ほかの節は変えていない。何も動かしていない。同じcommitで、B-03設計と、旧試験切替の対応表を変えた。
 
 draft-0.12のレビュー修正：レビュー修正の基準HEADは`bf6184b`（修正時のHEADは`bf6184b`）。直したのは、`bf6184b`で書いた、§6の2026-12-11の追記（FX06の分け方）と、draft-0.11の決裁記録の、引用の2か所である。箇条の言葉を『前半と後半に分ける』と引いていたが、箇条の文は、かっこ書きを挟んでいて、この文字列は、本書にない。箇条の言葉どおりに引き直した。ほかの文、2つの表、§6の箇条、Status、ほかの節は変えていない。試験は動かしていない。ほかの文書は変えていない。
 
@@ -134,3 +136,5 @@ FX06の行と、§1のHの行：
 - 候補での確かめ（論点10）：値kernelのソースは、候補 `9ad7d6d` と `32a24ae` で同じで、直接のimportは、同じ場所の2つのmodule（`release-comparison-receipt`、`release-time-owner`）だけである。前半は、候補でも通る見込みである（ソースの読みによる）。動かしての確かめは、実装の段で、PK03を、`dist` を消してbuildした上で動かすときに、一緒に行う。
 - B-03設計§4のFX06の行（論点11）：「class側はD補完＋本番未確認として記録」は、変えていない。Dは、切替の条件にしない（上の箇条）。
 - この承認で、新しいファイルを作ること、PK03を直すことの実施、名前と表示の文、FX06の処遇（①-保留のまま）、もとのFX06の行き先、検査器と変異の一覧の変更、ほかの条件は、決まらない。§1のH04の旧対照の本文と、SL11の `time_scope`、SL12の本文は、読んでいない。後半の5つの語が、候補の用意の結果に出るかどうかは、確かめていない。
+
+2026-12-11の追記（B-03の隔離・終了確認）：上の箇条の、B-03の票での判定が済んだ（[B-03設計](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)§8の、追記（15個目）。2026-12-11承認）。切替の後のPK01・PK03は、スクリプトの外側の契約（旧版の正式の再実行r2と同じ方式）で動かし、スクリプトにtimeoutは足さない。時間枠の値の確定と、動かす許可は、決まっていない。
