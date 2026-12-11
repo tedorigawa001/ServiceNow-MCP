@@ -1,7 +1,9 @@
 # AP05：PK02／FX03・04の旧compiled保証とfriend不在・開発補完
 
-Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.7 / Date: 2026-11-19。
+Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.8 / Date: 2026-11-19。
 Status: **試験分離の設計案。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+
+draft-0.8のレビュー修正：レビュー修正の基準HEADは`f54256f`（修正時のHEADは`f54256f`）。直したのは、`f54256f`で書いた§6の2026-12-11の追記（行ごとの対応表）の、2か所である。1つ目は、変異の行のない理由の数である。SAの5つに `unresolved_dynamic_edge` を入れ、NDの7つには入れていなかった。この理由は、SL18とSL19の両方にある。SAを4つ、NDを7つとし、共通の1つを別に書いた。数えから外した理由（必要なものが欠けていることを言う理由）も書いた。2つ目は、残差の表の5番である。「Unknownという判定は、ない」は、言い過ぎだった。検査器は、deep importの解決の判定を、Unknownと記録することがある。動的な辺に限った文に改めた。対応表の7行、承認した扱い、Status、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.7の決裁記録：記録時のHEADは`ef018d0`。2026-12-11、ユーザーがPK02／FX03・04の行ごとの対応表の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記（行ごとの対応表）と、2つの表を足した。§2の表の見出しの「維持する正対照（未実施）」（`8b6e464`で書いた文）は、変えず、今の状態を追記に書いた。§6の箇条、前の追記、Status、H・P・N・Dの各行、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
@@ -101,10 +103,10 @@ Dは本番と別brand／別台帳・別buildとし、旧friendを取得したり
 | 2 | PKF2-P01 | 既存fetch・signal・limits | SL09の検査器には、`signal` と `limits` の語がない（`fetch` は、合成のfetchを渡す所にある）。SL12の検査器（`sl11-sl12-pk03.mjs`）には、`signal` が13か所、`limits` が5か所ある。SL12が何を確かめているかは、読んでいない。照合は、実装の段に回す |
 | 3 | PKF2-P01 | construction／source値kernelの解決 | SL09が、名前を挙げて、在ることを確かめるのは、`source-values.js`、`client.js`、`bounded-source.js` の3つである。constructionのkernelは、名前を挙げていない |
 | 4 | PKF2-N01 | 旧named importのlink時の失敗と、wrapperへのdeep importの解決の失敗を、区別する | SL18・SL19は、残るsessionのmoduleをloadする。旧い名前のnamed importと、廃止したwrapperのimportは、行わない。deep importの解決は、配布物だけから判定し、記録するが、理由にはしない（検査器の先頭の説明） |
-| 5 | PKF2-N02 | 未解決動的辺はUnknown | SL18・SL19は、解決できない動的な辺を、`unresolved_dynamic_edge` という理由で、不合格にする。Unknownという判定は、ない |
+| 5 | PKF2-N02 | 未解決動的辺はUnknown | SL18・SL19は、解決できない動的な辺を、`unresolved_dynamic_edge` という理由で、不合格にする。動的な辺については、Unknownにしない。Unknownと記録するのは、deep importの解決の判定だけである（`package.json` に `exports` があるとき、`unknown_package_exports`） |
 | 6 | PKF2-N02 | 名前を変えた入口 | 検査器は、決まった名前で探す（作業側の読み）。名前を変えた入口は、変異の行にもない |
 | 7 | PKF2-N02・N03 | mapの辺と、埋込みsource | SL18・SL19が見るのは、wrapperのmapのファイル（`.js.map` と `.d.ts.map`）が在るかである。mapの中身は、読まない。`tsconfig.json` に、`inlineSources` の指定はない |
 
-検査器に理由の名前があって、変異の行がないものは、SAに5つ（`sa_accessor_import_edge`、`sa_wrapper_edge`、`sa_named_declaration_present`、`sa_class_surface_present`、`unresolved_dynamic_edge`）、NDに7つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_class_surface_present`、`nd_named_declaration_present`、`nd_wrapper_edge`、`nd_friend_reexport_edge`）ある。今のままとする。「検出できること」が `f1` で示されているのは、変異の行のある理由だけである。NDの3つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`）は、変異の行なしで、2026-11-22に、SL19の範囲として承認されている（SL19の検査器の先頭の説明による）。再exportの行はSAだけ（MT29）、動的な辺と型の行はNDだけ（MT30・MT31）である。変異の行を足すことは、変異の一覧の変更で、別の票である。
+検査器に理由の名前があって、変異の行がないものは、SAに4つ（`sa_accessor_import_edge`、`sa_wrapper_edge`、`sa_named_declaration_present`、`sa_class_surface_present`）、NDに7つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_class_surface_present`、`nd_named_declaration_present`、`nd_wrapper_edge`、`nd_friend_reexport_edge`）ある。ほかに、SL18とSL19の両方にある `unresolved_dynamic_edge` も、変異の行がない。数えたのは、旧い部品が残っていることを言う理由である。必要なものが欠けていることを言う理由（`required_session_missing`、`required_session_load_failed`）は、数えていない。この2つにも、SL18・SL19に当たる変異の行はない（`required_session_load_failed` は、MT29の許容一覧に出る）。今のままとする。「検出できること」が `f1` で示されているのは、変異の行のある理由だけである。NDの3つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`）は、変異の行なしで、2026-11-22に、SL19の範囲として承認されている（SL19の検査器の先頭の説明による）。再exportの行はSAだけ（MT29）、動的な辺と型の行はNDだけ（MT30・MT31）である。変異の行を足すことは、変異の一覧の変更で、別の票である。
 
 この承認で、検査器と変異の一覧の変更、AP04の判断の照らし合わせ、切替の実施、候補の木の変更、ほかの条件は、決まらない。処遇は、①-保留のままである。
