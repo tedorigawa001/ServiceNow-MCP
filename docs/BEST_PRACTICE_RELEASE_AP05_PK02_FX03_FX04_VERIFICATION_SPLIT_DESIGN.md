@@ -1,7 +1,9 @@
 # AP05：PK02／FX03・04の旧compiled保証とfriend不在・開発補完
 
-Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.9 / Date: 2026-11-19。
+Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.10 / Date: 2026-11-19。
 Status: **試験分離の設計案。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+
+draft-0.10の決裁記録：記録時のHEADは`cfacc22`。2026-12-11、ユーザーがAP04の判断の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記（AP04の判断）を足した。§6の箇条、前の追記、Status、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表と、個別承認票を変えた。
 
 draft-0.9のレビュー修正：レビュー修正の基準HEADは`1ac745a`（修正時のHEADは`1ac745a`）。直したのは、`1ac745a`で書いた§6の2026-12-11の追記（行ごとの対応表）の、`unresolved_dynamic_edge` についての1文である。「変異の行がない」は、範囲を書いていなかった。変異manifestには、同じ名前の理由を期待する行が、SL23に1つある（MT97）。ないのは、SL18・SL19に当たる行である。そう書き直した。数（SAに4つ、NDに7つ、共通が1つ）、対応表の7行、承認した扱い、Status、ほかの節は変えていない。試験は動かしていない。旧試験切替の対応表は、変えていない。
 
@@ -112,3 +114,5 @@ Dは本番と別brand／別台帳・別buildとし、旧friendを取得したり
 検査器に理由の名前があって、変異の行がないものは、SAに4つ（`sa_accessor_import_edge`、`sa_wrapper_edge`、`sa_named_declaration_present`、`sa_class_surface_present`）、NDに7つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_class_surface_present`、`nd_named_declaration_present`、`nd_wrapper_edge`、`nd_friend_reexport_edge`）ある。ほかに、SL18とSL19の両方にある `unresolved_dynamic_edge` も、SL18・SL19に当たる変異の行がない（同じ名前の理由を期待する行は、SL23にはある。MT97）。数えたのは、旧い部品が残っていることを言う理由である。必要なものが欠けていることを言う理由（`required_session_missing`、`required_session_load_failed`）は、数えていない。この2つにも、SL18・SL19に当たる変異の行はない（`required_session_load_failed` は、MT29の許容一覧に出る）。今のままとする。「検出できること」が `f1` で示されているのは、変異の行のある理由だけである。NDの3つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`）は、変異の行なしで、2026-11-22に、SL19の範囲として承認されている（SL19の検査器の先頭の説明による）。再exportの行はSAだけ（MT29）、動的な辺と型の行はNDだけ（MT30・MT31）である。変異の行を足すことは、変異の一覧の変更で、別の票である。
 
 この承認で、検査器と変異の一覧の変更、AP04の判断の照らし合わせ、切替の実施、候補の木の変更、ほかの条件は、決まらない。処遇は、①-保留のままである。
+
+2026-12-11の追記（AP04の判断）：上の箇条の、AP04の判断の照らし合わせを行い、ユーザーが、その判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-11の追記（AP04の判断）。表は、そこにある）。切替の形は、AP04の3つの定め（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§10）と、ぶつかっていない。FX04とFX03の取得口の部分は、受け入れた結果差（ED02・ED03）の中である。FX03とFX04にある、値のdraftを昇格しないことに当たる確かめは、実行の行を外すとなくなり、候補では、draftがないことの確かめに置き換わる（作業側の読み）。残差として書いた。これで、対応表§8の条件(3)は、済みである。§4の「未承認の間は」の前提のうち、切替に要るAP04の部分は、済んでいるとする。「旧試験の期待値を緩めない」は、切替の後は、固定版の経路 `32a24ae` で旧試験が変わっていないことで確かめる。承認した処遇に基づく切替は、緩めることには数えない（今回の承認）。AP04全体の承認ではない。切替の実施は、決まっていない。上の箇条の「照らし合わせる」は、書いた時点のことである。

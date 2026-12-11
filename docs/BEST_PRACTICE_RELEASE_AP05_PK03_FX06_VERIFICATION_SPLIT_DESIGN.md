@@ -1,7 +1,9 @@
 # AP05：PK03／FX06の値kernel・旧実session経路・配布物検査の分離
 
-Version: release-ap05-pk03-fx06-verification-split-draft-0.8 / Date: 2026-11-19。
+Version: release-ap05-pk03-fx06-verification-split-draft-0.9 / Date: 2026-11-19。
 Status: **試験分離の設計案。旧時刻の引渡し・取消の旧保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは `8b6e464`。[AP02撤去範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のAP02-S04、AP02-K03／04（旧K04〜06）、[B-03のFX06](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP01のNS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)、[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)、旧UN62／新LM03は変更しない。
+
+draft-0.9の決裁記録：記録時のHEADは`cfacc22`。2026-12-11、ユーザーがAP04の判断の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記（AP04の判断）を足した。§6の箇条、前の追記、Status、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表と、個別承認票を変えた。
 
 draft-0.8のレビュー修正：レビュー修正の基準HEADは`6cb6d7c`（修正時のHEADは`6cb6d7c`）。直したのは、`6cb6d7c`で書いた§6の末尾の追記である。295行目を使うのが296行目だけであることと、295行目の扱いを、実装の票で決め直すことを足した。296〜297行目の説明も、classを取り出す行を含む形に改めた。Status、H・P・N・Dの各行、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
@@ -81,3 +83,5 @@ Dは旧friendを取得せず、Pのsession／Permit／私有受領物を流用�
 - 切替の実施、候補の木の変更、処遇の決め直し、Dの行き先、専用buildと独立した正解（B-03設計§8のBG03・BG04）は、決まっていない。ソース、試験、fixture、期待値は、変えていない。
 
 2026-12-11の追記：上の299〜343行目の箇条の、読むだけの照らし合わせを行い、ユーザーが、その判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-11の追記（PK03の299〜343行目）。行ごとの表は、そこにある）。読んだ範囲では、299〜343行目は、どれも、候補で通る見込みである。見たのはソースで、buildした `dist` ではない。動かしての確かめは、実装の段に残る。そのときは、`dist` を消してからbuildし、その `dist` でPK03を動かす。§1のPKF3-H01の確かめのうち、候補で外すのは、旧 `stop` の直結だけで、296〜297行目（classと、`stop` の本体を取り出す行）も、298行目と一緒に外す。295行目（sessionの構文の木を読む行）を使うのは、296行目だけである。承認した案は、295行目を残すとしているが、一緒に外すかどうかは、PK03を直す実装の票で、決め直す（残しても、PK03は落ちない）。宣言に旧い私有の名前が出ないこと（299〜300行目）と、値kernelの同梱と依存の境界（301〜320行目）は、変えずに残す。上の箇条の「298行目」は、この追記で、「296〜298行目」に改まる。§1のPKF3-H01の行は、変えていない。
+
+2026-12-11の追記（AP04の判断）：上の箇条の、AP04の判断の照らし合わせを行い、ユーザーが、その判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-11の追記（AP04の判断）。表は、そこにある）。切替の形は、AP04の3つの定め（[個別承認票](BEST_PRACTICE_RELEASE_AP05_G02_ED_INDIVIDUAL_DISPOSITION_APPROVAL_DESIGN.md)§10）と、ぶつかっていない。FX06の後半を外すことは、受け入れた結果差（ED06）の中である。298行目の根拠のU2は、§10の表に名前がないが、§10の条件が指す文案（個別承認票§5）に入っている。「旧試験の期待値を緩めない」は、切替の後は、固定版の経路 `32a24ae` で旧試験が変わっていないことで確かめる。承認した処遇に基づく切替は、緩めることには数えない（今回の承認）。AP04全体の承認ではない。切替の実施は、決まっていない。上の箇条の「照らし合わせる」は、書いた時点のことである。
