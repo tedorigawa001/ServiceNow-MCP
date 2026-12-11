@@ -1,7 +1,9 @@
 # AP05：PK03／FX06の値kernel・旧実session経路・配布物検査の分離
 
-Version: release-ap05-pk03-fx06-verification-split-draft-0.6 / Date: 2026-11-19。
+Version: release-ap05-pk03-fx06-verification-split-draft-0.7 / Date: 2026-11-19。
 Status: **試験分離の設計案。旧時刻の引渡し・取消の旧保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは `8b6e464`。[AP02撤去範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のAP02-S04、AP02-K03／04（旧K04〜06）、[B-03のFX06](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP01のNS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)、[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)、旧UN62／新LM03は変更しない。
+
+draft-0.7の決裁記録：記録時のHEADは`50a41f8`。2026-12-11、ユーザーがPK03の299〜343行目の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記を足した。§6の箇条（`b8b9768`で書いた文）、Status、H・P・N・Dの各行、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.6の決裁記録：記録時のHEADは`78cc696`。2026-12-10、ユーザーが3つの試験分離設計の切替の判定表をおすすめ案で承認したことにより、§6（切替の形）を足し、Statusに1文を足した。Statusの「旧試験の変更・撤去・移行は未承認」は、残した。決めたのは、切替の形と、実装の前に揃える条件で、切替の実施ではない。H・P・N・Dの各行と、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
@@ -75,3 +77,5 @@ Dは旧friendを取得せず、Pのsession／Permit／私有受領物を流用�
 - 子processの終了確認と時間枠は、この切替では足さない。B-03の票で判定し、その判定を、実装の条件に入れる（§4の、B-03で隔離・終了確認を判定することに当たる）。
 - 実装の前に、AP04の判断を、読むだけで照らし合わせる。
 - 切替の実施、候補の木の変更、処遇の決め直し、Dの行き先、専用buildと独立した正解（B-03設計§8のBG03・BG04）は、決まっていない。ソース、試験、fixture、期待値は、変えていない。
+
+2026-12-11の追記：上の299〜343行目の箇条の、読むだけの照らし合わせを行い、ユーザーが、その判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-11の追記（PK03の299〜343行目）。行ごとの表は、そこにある）。読んだ範囲では、299〜343行目は、どれも、候補で通る見込みである。見たのはソースで、buildした `dist` ではない。動かしての確かめは、実装の段に残る。そのときは、`dist` を消してからbuildし、その `dist` でPK03を動かす。§1のPKF3-H01の確かめのうち、候補で外すのは、旧 `stop` の直結だけで、296〜297行目（`stop` の本体を取り出す行）も、298行目と一緒に外す。宣言に旧い私有の名前が出ないこと（299〜300行目）と、値kernelの同梱と依存の境界（301〜320行目）は、変えずに残す。上の箇条の「298行目」は、この追記で、「296〜298行目」に改まる。§1のPKF3-H01の行は、変えていない。
