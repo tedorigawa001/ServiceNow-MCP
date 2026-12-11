@@ -1,7 +1,9 @@
 # AP05：PK02／FX03・04の旧compiled保証とfriend不在・開発補完
 
-Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.8 / Date: 2026-11-19。
+Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.9 / Date: 2026-11-19。
 Status: **試験分離の設計案。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+
+draft-0.9のレビュー修正：レビュー修正の基準HEADは`1ac745a`（修正時のHEADは`1ac745a`）。直したのは、`1ac745a`で書いた§6の2026-12-11の追記（行ごとの対応表）の、`unresolved_dynamic_edge` についての1文である。「変異の行がない」は、範囲を書いていなかった。変異manifestには、同じ名前の理由を期待する行が、SL23に1つある（MT97）。ないのは、SL18・SL19に当たる行である。そう書き直した。数（SAに4つ、NDに7つ、共通が1つ）、対応表の7行、承認した扱い、Status、ほかの節は変えていない。試験は動かしていない。旧試験切替の対応表は、変えていない。
 
 draft-0.8のレビュー修正：レビュー修正の基準HEADは`f54256f`（修正時のHEADは`f54256f`）。直したのは、`f54256f`で書いた§6の2026-12-11の追記（行ごとの対応表）の、2か所である。1つ目は、変異の行のない理由の数である。SAの5つに `unresolved_dynamic_edge` を入れ、NDの7つには入れていなかった。この理由は、SL18とSL19の両方にある。SAを4つ、NDを7つとし、共通の1つを別に書いた。数えから外した理由（必要なものが欠けていることを言う理由）も書いた。2つ目は、残差の表の5番である。「Unknownという判定は、ない」は、言い過ぎだった。検査器は、deep importの解決の判定を、Unknownと記録することがある。動的な辺に限った文に改めた。対応表の7行、承認した扱い、Status、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
@@ -107,6 +109,6 @@ Dは本番と別brand／別台帳・別buildとし、旧friendを取得したり
 | 6 | PKF2-N02 | 名前を変えた入口 | 検査器は、決まった名前で探す（作業側の読み）。名前を変えた入口は、変異の行にもない |
 | 7 | PKF2-N02・N03 | mapの辺と、埋込みsource | SL18・SL19が見るのは、wrapperのmapのファイル（`.js.map` と `.d.ts.map`）が在るかである。mapの中身は、読まない。`tsconfig.json` に、`inlineSources` の指定はない |
 
-検査器に理由の名前があって、変異の行がないものは、SAに4つ（`sa_accessor_import_edge`、`sa_wrapper_edge`、`sa_named_declaration_present`、`sa_class_surface_present`）、NDに7つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_class_surface_present`、`nd_named_declaration_present`、`nd_wrapper_edge`、`nd_friend_reexport_edge`）ある。ほかに、SL18とSL19の両方にある `unresolved_dynamic_edge` も、変異の行がない。数えたのは、旧い部品が残っていることを言う理由である。必要なものが欠けていることを言う理由（`required_session_missing`、`required_session_load_failed`）は、数えていない。この2つにも、SL18・SL19に当たる変異の行はない（`required_session_load_failed` は、MT29の許容一覧に出る）。今のままとする。「検出できること」が `f1` で示されているのは、変異の行のある理由だけである。NDの3つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`）は、変異の行なしで、2026-11-22に、SL19の範囲として承認されている（SL19の検査器の先頭の説明による）。再exportの行はSAだけ（MT29）、動的な辺と型の行はNDだけ（MT30・MT31）である。変異の行を足すことは、変異の一覧の変更で、別の票である。
+検査器に理由の名前があって、変異の行がないものは、SAに4つ（`sa_accessor_import_edge`、`sa_wrapper_edge`、`sa_named_declaration_present`、`sa_class_surface_present`）、NDに7つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_class_surface_present`、`nd_named_declaration_present`、`nd_wrapper_edge`、`nd_friend_reexport_edge`）ある。ほかに、SL18とSL19の両方にある `unresolved_dynamic_edge` も、SL18・SL19に当たる変異の行がない（同じ名前の理由を期待する行は、SL23にはある。MT97）。数えたのは、旧い部品が残っていることを言う理由である。必要なものが欠けていることを言う理由（`required_session_missing`、`required_session_load_failed`）は、数えていない。この2つにも、SL18・SL19に当たる変異の行はない（`required_session_load_failed` は、MT29の許容一覧に出る）。今のままとする。「検出できること」が `f1` で示されているのは、変異の行のある理由だけである。NDの3つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`）は、変異の行なしで、2026-11-22に、SL19の範囲として承認されている（SL19の検査器の先頭の説明による）。再exportの行はSAだけ（MT29）、動的な辺と型の行はNDだけ（MT30・MT31）である。変異の行を足すことは、変異の一覧の変更で、別の票である。
 
 この承認で、検査器と変異の一覧の変更、AP04の判断の照らし合わせ、切替の実施、候補の木の変更、ほかの条件は、決まらない。処遇は、①-保留のままである。
