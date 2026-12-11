@@ -1,7 +1,9 @@
 # AP05：PK02／FX03・04の旧compiled保証とfriend不在・開発補完
 
-Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.6 / Date: 2026-11-19。
+Version: release-ap05-pk02-fx03-fx04-verification-split-draft-0.7 / Date: 2026-11-19。
 Status: **試験分離の設計案。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは`06e8d34`。[PK02の保証レビュー](BEST_PRACTICE_RELEASE_FRIEND_TEST_GUARANTEE_REVIEW.md)、[B-03のFX03／04](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP02の範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のS01／02／06／07、K01〜04を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)は参照のみ。PK02 scriptに共存するPK03／FX06、旧ND単体UN62・LM03、既存値kernelの梱包／移行判定は対象外。
+
+draft-0.7の決裁記録：記録時のHEADは`ef018d0`。2026-12-11、ユーザーがPK02／FX03・04の行ごとの対応表の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記（行ごとの対応表）と、2つの表を足した。§2の表の見出しの「維持する正対照（未実施）」（`8b6e464`で書いた文）は、変えず、今の状態を追記に書いた。§6の箇条、前の追記、Status、H・P・N・Dの各行、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.6の決裁記録：記録時のHEADは`a4b01c8`。2026-12-11、ユーザーがRV06・RV08とFX03・FX04の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-11の追記を足した。§6の箇条（`b8b9768`で書き、`9262d8f`で直した文）、Status、H・P・N・Dの各行、ほかの節は変えていない。試験は動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
@@ -73,3 +75,36 @@ Dは本番と別brand／別台帳・別buildとし、旧friendを取得したり
 - 切替の実施、候補の木の変更、処遇の決め直し、Dの行き先、専用buildと独立した正解（B-03設計§8のBG03・BG04）は、決まっていない。ソース、試験、fixture、期待値は、変えていない。
 
 2026-12-11の追記：上のFX03・FX04の箇条の、RV06・RV08の票との照らし合わせを行い、ユーザーが、その判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-11の追記。部分ごとの表は、そこにある）。動きの面では、§1のH01〜H04の部分は、どれも、処遇の決まった旧caseに当たる（H01はSA-01、H02の前半はSA-05、H03はND-02〜06、H04の前半はND-07。取得口はSA-26・ND-30）。buildした `dist` で確かめる層は、票の対象の外である。閉じたlaneだけの部分は、同じ受け入れで外せるとし、明示した差分として書いた。`dist` での404と401の通常の動きの確かめは、行き先のない残差として書き、行き先の候補を、専用buildの票に載せる。実行の行を外すのは、条件付きの確かめ（根拠の試験が、候補で合格すること）の後である。上の箇条の「その後である」は、書いた時点のことである。処遇は、①-保留のままである。突き合わせは、名前と入力によるもので、確かめ1つずつの照合は、実装の段で行う。
+
+2026-12-11の追記（行ごとの対応表）：2026-12-11、ユーザーが、PK02／FX03・04の行ごとの対応表の判定表をおすすめ案で承認した。上の箇条の、読むだけの照らし合わせ2つのうち、本書の行（PKF2-P01〜P03、PKF2-N01〜N04）ごとの対応表は、下のとおりである。これで、対応表の半分は、満たしたとする（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の条件(3)）。残りの半分（AP04の判断の照らし合わせ）は、行っていない。材料は、読むだけの照らし合わせである（HEAD `ef018d0`。本書の§2・§3、[変異manifest](BEST_PRACTICE_RELEASE_AP05_FIXED_SLOT_MUTATION_MANIFEST_DESIGN.md)の表のMT13〜MT32の行、`tests/candidate/` の検査器、[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§25・§26）。表の欄は、[PK01／FX05の設計](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)§6の、項目1の記入の表にそろえた。試験、build、スクリプトは、動かしていない。封印した原記録は、読んでいない。検査器、変異の一覧、§1〜§5、上の箇条は、変えていない。
+
+| 証拠の行 | 対応するslot | 結果 | 対応するPΔの行 | 結果 |
+|---|---|---|---|---|
+| PKF2-P01 通常のimportと、sourceを結ぶこと | SL09 | 合格 | — | — |
+| PKF2-P02 `synthetic_io` を省いたときの用意 | SL08 | 合格 | — | — |
+| PKF2-P03 禁止入力の拒否と、通常2引数の受入 | SL17、SL10 | どちらも合格 | — | — |
+| PKF2-N01 旧named取得口の不在 | SL18、SL19 | どちらも合格 | MT13（SL18）、MT14（SL19） | 2行とも検出 |
+| PKF2-N02 定義・登録・runnerと、到達辺 | SL18、SL19 | どちらも合格 | MT15・MT17・MT19・MT29（SL18）、MT16・MT18・MT20・MT30・MT31（SL19） | 9行とも検出（MT29は、許容した理由を伴う） |
+| PKF2-N03 wrapperと、その宣言とmap | SL18、SL19、SL21 | 3つとも合格 | MT21〜MT24（SL18）、MT25〜MT28（SL19） | 8行とも検出 |
+| PKF2-N04 必要なkernel | SL09、SL08 | どちらも合格 | MT32（SL09） | 検出 |
+
+- 結果の欄は、正式のAP05候補検証の系列 `f1`（候補 `9ad7d6d`、検査器 `1850515`、段階 `full`）の記録による（[G03](BEST_PRACTICE_RELEASE_AP05_G03_CANDIDATE_PIN_DESIGN.md)§26）。slotの「合格」は、「18本とも `pass`・理由なし」を指す。PΔの「検出」は、「115行すべてで意図した失敗を検出」を指す。行ごとの理由は、封印した原記録では確かめていない。
+- G03§25の入力manifestの許容一覧は14行で、上の20行（MT13〜MT32）のうち、入っているのはMT29だけである。G03§26は「101行は期待した1つの理由ちょうど」とするので、残りの19行は、その101行に入ると読める（作業側の読み）。MT29とSL17は、G03§26の抜き取りの13件に入っていて、原記録と一致している。
+- §2の表の見出しの「維持する正対照（未実施）」は、`8b6e464`（2026-11-19）で書いた、設計の時点の文である。表は変えない。今は、P01〜P03に当たるslotがあり、上のとおり、`f1` で動いている。
+- 突き合わせの粒度：SL18は、検査器の本文を読んだ。SL08、SL09、SL10、SL17、SL19、SL21は、検査器の先頭の説明と理由の名前、それに、下の表に書いた語の数えによる。本書の行の文と、検査器の確かめ1つずつとの照合は、していない（作業側の読みによる対応である）。
+
+行の文にあって、検査器に見当たらなかった細かい条件は、次の7つである。どれも、残差として書く。検査器は、変えない。
+
+| # | 行 | 行の文にある条件 | 検査器で見たこと |
+|---|---|---|---|
+| 1 | PKF2-P02 | auth=false | SL08の検査器（`sl05-sl08-pk01.mjs`）で `auth` を含む語は、入力の `authMode` と `oauth` だけである。auth=falseに当たる確かめは、見当たらない |
+| 2 | PKF2-P01 | 既存fetch・signal・limits | SL09の検査器には、`signal` と `limits` の語がない（`fetch` は、合成のfetchを渡す所にある）。SL12の検査器（`sl11-sl12-pk03.mjs`）には、`signal` が13か所、`limits` が5か所ある。SL12が何を確かめているかは、読んでいない。照合は、実装の段に回す |
+| 3 | PKF2-P01 | construction／source値kernelの解決 | SL09が、名前を挙げて、在ることを確かめるのは、`source-values.js`、`client.js`、`bounded-source.js` の3つである。constructionのkernelは、名前を挙げていない |
+| 4 | PKF2-N01 | 旧named importのlink時の失敗と、wrapperへのdeep importの解決の失敗を、区別する | SL18・SL19は、残るsessionのmoduleをloadする。旧い名前のnamed importと、廃止したwrapperのimportは、行わない。deep importの解決は、配布物だけから判定し、記録するが、理由にはしない（検査器の先頭の説明） |
+| 5 | PKF2-N02 | 未解決動的辺はUnknown | SL18・SL19は、解決できない動的な辺を、`unresolved_dynamic_edge` という理由で、不合格にする。Unknownという判定は、ない |
+| 6 | PKF2-N02 | 名前を変えた入口 | 検査器は、決まった名前で探す（作業側の読み）。名前を変えた入口は、変異の行にもない |
+| 7 | PKF2-N02・N03 | mapの辺と、埋込みsource | SL18・SL19が見るのは、wrapperのmapのファイル（`.js.map` と `.d.ts.map`）が在るかである。mapの中身は、読まない。`tsconfig.json` に、`inlineSources` の指定はない |
+
+検査器に理由の名前があって、変異の行がないものは、SAに5つ（`sa_accessor_import_edge`、`sa_wrapper_edge`、`sa_named_declaration_present`、`sa_class_surface_present`、`unresolved_dynamic_edge`）、NDに7つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`、`nd_class_surface_present`、`nd_named_declaration_present`、`nd_wrapper_edge`、`nd_friend_reexport_edge`）ある。今のままとする。「検出できること」が `f1` で示されているのは、変異の行のある理由だけである。NDの3つ（`nd_accessor_import_edge`、`nd_driver_probe_retained`、`nd_driver_type_present`）は、変異の行なしで、2026-11-22に、SL19の範囲として承認されている（SL19の検査器の先頭の説明による）。再exportの行はSAだけ（MT29）、動的な辺と型の行はNDだけ（MT30・MT31）である。変異の行を足すことは、変異の一覧の変更で、別の票である。
+
+この承認で、検査器と変異の一覧の変更、AP04の判断の照らし合わせ、切替の実施、候補の木の変更、ほかの条件は、決まらない。処遇は、①-保留のままである。
