@@ -1,7 +1,9 @@
 # AP05：PK03／FX06の値kernel・旧実session経路・配布物検査の分離
 
-Version: release-ap05-pk03-fx06-verification-split-draft-0.14 / Date: 2026-11-19。
+Version: release-ap05-pk03-fx06-verification-split-draft-0.15 / Date: 2026-11-19。
 Status: **試験分離の設計案。旧時刻の引渡し・取消の旧保証（U2）は非提供案で承認（2026-11-21）。通常経路との分離の説明・責務先・外部説明・将来の回復条件は[NS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)§8に方針を記入済み（2026-11-22、切り離しの説明は候補検証の結果待ち）。2026-12-10、切替の形を決めた（§6。決めたのは、形と、実装の前に揃える条件で、切替の実施ではない）。旧試験の変更・撤去・移行は未承認。** 静的基準HEADは `8b6e464`。[AP02撤去範囲基準](BEST_PRACTICE_RELEASE_AP02_REMOVAL_SCOPE_BASELINE_DESIGN.md)のAP02-S04、AP02-K03／04（旧K04〜06）、[B-03のFX06](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)、[AP01のNS06](BEST_PRACTICE_RELEASE_AP01_NS06_TIME_HANDOFF_GUARANTEE_REVIEW.md)を接続する。[PK01／FX05](BEST_PRACTICE_RELEASE_AP05_PK01_FX05_VERIFICATION_SPLIT_DESIGN.md)、[PK02／FX03・04](BEST_PRACTICE_RELEASE_AP05_PK02_FX03_FX04_VERIFICATION_SPLIT_DESIGN.md)、旧UN62／新LM03は変更しない。
+
+draft-0.15のレビュー修正：レビュー修正の基準HEADは`f2bacc1`（修正時のHEADは`f2bacc1`）。直したのは、`f2bacc1`で書いた§6の2026-12-12の追記の、1文である。『PK03から外す行は、295〜298行目』と書いていたが、PK03からは、351・352・354行目も外す。旧 `stop` の直結の確かめとして外す行、と書き直した。決まった中身、ほかの文、Status、ほかの節は変えていない。何も動かしていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.14の決裁記録：記録時のHEADは`8611dd0`。2026-12-12、ユーザーが、切替の実装の前の5つの点の判定表をおすすめ案で承認したことにより、§6の末尾に、2026-12-12の追記（名前と、295行目）を足した。§6の箇条、前の追記、Status、ほかの節は変えていない。何も動かしていない。同じcommitで、旧試験切替の対応表、LM03の作り替えの差分設計、B-03設計を変えた。
 
@@ -141,4 +143,4 @@ FX06の行と、§1のHの行：
 
 2026-12-11の追記（B-03の隔離・終了確認）：上の箇条の、B-03の票での判定が済んだ（[B-03設計](BEST_PRACTICE_RELEASE_B03_COMPILED_MIGRATION_FAULT_DESIGN.md)§8の、追記（15個目）。2026-12-11承認）。切替の後のPK01・PK03は、スクリプトの外側の契約（旧版の正式の再実行r2と同じ方式）で動かし、スクリプトにtimeoutは足さない。時間枠の値の確定と、動かす許可は、決まっていない。
 
-2026-12-12の追記（名前と、295行目）：ユーザーが、切替の実装の前の5つの点の判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-12の追記。表は、そこにある）。本書の対象について決まったのは、次のとおりである。FX06の前半を写す新しいファイルの名前は、`compiled-release-time-handoff-kernel.mjs` とする。表示の文は、`TB-B compiled fixed handoff: normal cleanup/discard PASS` とする（もとの文から、後半を言う部分を除いたもの）。PK03の295行目は、296〜298行目と一緒に外す。上の2026-12-11の追記が、PK03を直す実装の票で決め直すとしていた点を、この票で決めた。PK03から外す行は、295〜298行目になる。294行目は、300行目が使うので、残す。PK03の9行目の一覧に、LM03の名前は、足さない。ファイルは、作っていない。PK03は、直していない。
+2026-12-12の追記（名前と、295行目）：ユーザーが、切替の実装の前の5つの点の判定表をおすすめ案で承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-12の追記。表は、そこにある）。本書の対象について決まったのは、次のとおりである。FX06の前半を写す新しいファイルの名前は、`compiled-release-time-handoff-kernel.mjs` とする。表示の文は、`TB-B compiled fixed handoff: normal cleanup/discard PASS` とする（もとの文から、後半を言う部分を除いたもの）。PK03の295行目は、296〜298行目と一緒に外す。上の2026-12-11の追記が、PK03を直す実装の票で決め直すとしていた点を、この票で決めた。旧 `stop` の直結の確かめとして外す行は、295〜298行目になる。294行目は、300行目が使うので、残す。PK03の9行目の一覧に、LM03の名前は、足さない。ファイルは、作っていない。PK03は、直していない。
