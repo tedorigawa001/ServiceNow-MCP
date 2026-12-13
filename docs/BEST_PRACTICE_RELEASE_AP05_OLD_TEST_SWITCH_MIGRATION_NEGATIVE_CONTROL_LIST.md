@@ -1,7 +1,9 @@
 # AP05：①-移行の負の対照の一覧
 
-Version: release-ap05-old-test-switch-migration-negative-control-list-draft-0.10 / Date: 2026-12-12。
-Status: **一覧の作り方（単位、仕組み、順番）を2026-12-12に承認した（§2）。族1（ED01・ED04）の表を2026-12-13に承認した（§3.1）。形「あ」のうち、RV07の17件の、一覧の枠を、同じ日に承認した（§3.2）。RV07の2つの主題（OAuthの応答、parentの厳しい検査）の、変異の行の表を、同じ日に承認した（§3.3。5行。動かしていない）。ほかの主題と、ほかの形の、変異の行の表は、まだない。主題ごと、形ごとの票で決める。** 変異は、動かしていない。道具も、作っていない。ソース、試験、fixture、期待値、検査器、PΔの行の表は、変えていない。
+Version: release-ap05-old-test-switch-migration-negative-control-list-draft-0.11 / Date: 2026-12-12。
+Status: **一覧の作り方（単位、仕組み、順番）を2026-12-12に承認した（§2）。族1（ED01・ED04）の表を2026-12-13に承認した（§3.1）。形「あ」のうち、RV07の17件の、一覧の枠を、同じ日に承認した（§3.2）。RV07の3つの主題（OAuthの応答、parentの厳しい検査、releaseの行）の、変異の行の表を、同じ日に承認した（§3.3と§3.4。9行。動かしていない）。ほかの主題と、ほかの形の、変異の行の表は、まだない。主題ごと、形ごとの票で決める。** 変異は、動かしていない。道具も、作っていない。ソース、試験、fixture、期待値、検査器、PΔの行の表は、変えていない。
+
+draft-0.11の決裁記録：記録時のHEADは`df024fa`。2026-12-13、ユーザーがreleaseの行の判定表をおすすめ案で承認したことにより、§3に、§3.4（releaseの行の、行の表）を足し、Statusと、§3の初めの文を改めた。この2つは、`05e207a`で書いた文で、主題と行の数を、今の状態に改めた。§1・§2・§3.1〜§3.3・§4は変えていない。何も動かしていない。同じcommitで、NS02を変えた。
 
 draft-0.10のレビュー修正：レビュー修正の基準HEADは`9756a30`（修正時のHEADは`9756a30`）。直したのは、`9756a30`で直した§3.3の、確かめていないことの箇条の、言い方である。18を、試験のファイルの数と書いていたが、18は、`.ts` のファイルの数で、試験そのもののファイル（`.test.ts`）は15である。そう書き分けた。数、承認した表、ほかの箇条、ほかの節は変えていない。何も動かしていない。ほかの文書は変えていない。
 
@@ -73,7 +75,7 @@ draft-0.1の決裁記録：記録時のHEADは`2d701d2`。2026-12-12、ユーザ
 
 ## 3 一覧
 
-§2の論点13の順に、形ごとの表を、ここに足す。変異の行の表があるのは、族1（§3.1）と、RV07の2つの主題（§3.3）である。RV07のほかの4つの主題は、枠だけが、§3.2にある。
+§2の論点13の順に、形ごとの表を、ここに足す。変異の行の表があるのは、族1（§3.1）と、RV07の3つの主題（§3.3、§3.4）である。RV07のほかの3つの主題は、枠だけが、§3.2にある。
 
 ### 3.1 族1：ED01とED04（2026-12-13承認）
 
@@ -210,6 +212,48 @@ RV07の17件と、6つの主題（NS02§11の一覧による。主題への割�
 - 行が動くまでの状態（論点13）：行の表は、承認済みである。試験も、道具も、まだない。意図どおりに落ちることの証拠は、まだない。
 - 確かめていないこと：行が、意図どおりに試験を落とすか。A・B行で、`false` に置き換えた式が、型の検査とlintを通るか。D行で、不正な1バイトを含むJSONが、parentの型の検査まで通るか（文字列の値の中に置けば、通る見込みである）。通常経路で、OAuthの応答の後に、parentの読み取りまで進める試験の書き方。`bounded-source.test.ts` の217・305行（`invalid_response` を期待する行）の本文。`oauth_token` という文字列を含む、`tests` の下の `.ts` のファイル（18。うち `tests/review` の下に12。18のうち、名前が `.test.ts` で終わる試験のファイルは15で、残りの3つは、試験が使う補助のファイル）の本文。これらが、通常経路で、差し込んだ `fetch` で、OAuthの応答を返す試験かどうかも、読んでいない。読んだのは、`run-owner-lifecycle.test.ts` の40〜54行だけである。
 - この承認で、ソースの段の変異の道具と隔離の値、C行の書き換えの形の確定、行を動かす許可、新しい試験を書くこと、ほかの4つの主題の票、SA-18とND-17は、決まらない。ソース、試験、fixture、期待値は、変えていない。
+
+### 3.4 RV07の主題「releaseの行」：行の表（2026-12-13承認）
+
+2026-12-13、ユーザーがreleaseの行の判定表をおすすめ案で承認した。決めたのは、変異の行の表と、新しい試験の中身である。行は、動かしていない。試験も、書いていない。材料は、読むだけの照らし合わせである（HEAD `df024fa`。候補 `9ad7d6d` の `src/review/bounded-source.ts` の75〜80行と102〜150行、`source-values.ts` の18〜26行、`private-composition-ack.test.ts` の34〜46行と71〜73行、`operator-release-fallback.test.ts` の18〜68行と110〜125行、`release-gate.test.ts` の28〜56行、`bounded-source.test.ts` の268〜284行、SL12の通常の判定の本文、[NS02](BEST_PRACTICE_RELEASE_AP01_NS02_ACK_RELEASE_GUARANTEE_REVIEW.md)§10・§11）。変異の対象の文字列が、候補のファイルの中に何か所あるかは、スクリプトで数えた。
+
+| # | 論点 | 承認した案 |
+|---|---|---|
+| 1 | 変異の行 | 案A。下の表の4行（F〜I）とする |
+| 2 | ACK-10の試験 | 案A。`null` だけの1行で、`unknown`、Permitなし、理由が `observation_unavailable` であることを確かめる（表明なし） |
+| 3 | ACK-29の試験 | 案A。`result` のない応答で、2つの場合を確かめる。表明なし：`unknown`、Permitなし、理由が `observation_incomplete`。表明あり：`unknown` のまま、Permitなし（表明に落ちない） |
+| 4 | ACK-14の試験 | 案A。` australia ` と、余分な2つの列の1行で、`family` が `Australia`、`raw_buildname` が `australia`、余分な列の値が結果に出ないこと、を確かめる |
+| 5 | ACK-15の試験 | 案A。空の200と表明で、`matched`、`operator_config`・`asserted`、limitationsに `release_config_may_be_stale` が入ること、を確かめる |
+| 6 | Permitが出ないことの確かめ方（ACK-10・29） | 案A。`release_match`、結果に `permit` がないこと、その後のmetadataの読み取りが `release_not_admitted` で拒まれること、`fetch` の回数が増えないこと、の4つ |
+| 7 | 落ちるはずの試験の書き方 | 案A。新しい試験と、読んだ範囲で落ちる既存の試験を、両方書く。既存の試験は、読んだ範囲のもの、と断る |
+| 8 | ACK-29の限界 | 案A。書く（下の箇条） |
+| 9 | 新しい試験のファイルと名前 | 案A。1ファイル。`tests/review/normal-release-rows.test.ts` |
+| 10 | SL12の補い | 案A。書く。同じ関数の、隣の道を見ている、と範囲を限る |
+| 11 | 行が動くまでの状態 | 案A。明示して書く |
+| 12 | 置き場所 | 案A。本節。NS02§11に、短い追記を置く |
+
+変異の行の表（入れる先は、候補 `9ad7d6d` の `src/review/bounded-source.ts`。対象の文字列は、どれも、このファイルの中に、ちょうど1か所）：
+
+| 行 | 行の番号 | 置き換える前 | 置き換えた後 | 落ちるはずの試験 | 受けるもの |
+|---|---|---|---|---|---|
+| F | 132 | `rows.every(row => !row.build_name?.trim())` | `false` | 新：`null` だけの1行の試験（理由が `observation_incomplete` に変わる）。既存：`operator-release-fallback.test.ts` の110〜125行の、2つ目の入力 | ACK-10 |
+| G | 148 | `rows[0].build_name!.trim()` | `rows[0].build_name!` | 新：` australia ` の試験（`raw_buildname` に空白が残る）。既存：見当たらない | ACK-14 |
+| H | 119 | `'release_config_may_be_stale', ` | （空） | 新：空の200と表明の試験。既存：`operator-release-fallback.test.ts` の22〜35行 | ACK-15 |
+| I | 126 | `if (error.code === 'invalid_response') return unknown('observation_incomplete');` | `if (error.code === 'invalid_response') return fallback();` | 新：`result` のない応答の試験（表明なしは、理由が変わる。表明ありは、`matched` になり、Permitが出る）。既存：`operator-release-fallback.test.ts` の61〜68行と、110〜125行の、最後の入力 | ACK-29 |
+
+- F行は、132行の2つの条件のうち、全部の行が空であることを見る条件だけを、`false` にする。行が0であることを見る条件は、残る。空の200の試験（ACK-15）は、F行では、合格のままのはずである。
+- I行の対象は、126行の文の全体である。`return unknown('observation_incomplete');` だけでは、133行にもあり、2か所になる。
+- 落ちるはずの試験のうち、既存の試験は、3つのファイル（`operator-release-fallback.test.ts`、`release-gate.test.ts`、`bounded-source.test.ts`）の、読んだ行の範囲である。この3つのファイルは、候補 `9ad7d6d` とmainで、同じである（差がない）。ほかの試験が落ちるかは、読んでいない。
+- 候補での道（読んだ範囲）：行を取り出す `rows()`（75〜80行）は、応答に `result` の配列がないと、`invalid_response` にする。`#observeRelease` は、それを、126行で、`unknown`（理由は `observation_incomplete`）にする。132行は、行が0か、全部の行の `build_name` が空なら、`fallback()` に進む。`fallback()`（116〜120行）は、表明があれば、4つのlimitationsで完了し、なければ、`unknown`（理由は `observation_unavailable`）にする。148行は、`raw_buildname` を、1行目の `build_name` の前後の空白を除いた値にする。
+- 理由まで確かめること（論点2・3）：表明がないとき、ACK-10とACK-29の入力は、条件を1つ壊しても、`unknown` のままで、Permitは出ない。132行を壊すと、133行で、126行を壊すと、`fallback()` の中で、`unknown` になる。変わるのは、理由だけである。新しい試験は、理由まで確かめる。旧い試験が見ていたのは、拒むことだけなので、確かめは、もとより細かくなる。
+- ACK-29の、表明ありの場合（論点3）：126行を `fallback()` に変えると、`result` のない応答でも、表明に落ちて、`matched` になり、Permitが出る。表明ありの場合を試験に入れることで、Permitが出ないことそのものが、I行で落ちる。126行の決まり（形の崩れた行は、表明に落とさない）は、既存の試験（`operator-release-fallback.test.ts` の61〜68行。行が `null` の入力）が、もう確かめている。`result` のない応答の入力は、既存の試験に、ない。
+- ACK-29の限界（論点8）：表明なしの場合、Permitが出ないことは、1か所の変異では壊れない（`rows()` の条件と、126行で、二重になっている）。応答の本文に偽装したPermitを採らないことは、決定を、取り出した行だけから作る、というソースの作りによる。この点は、変異では示せない。
+- 旧い期待との違い（論点6）：旧い試験は、fake I/Oの経路で、`release_not_admitted` のrejectを期待していた。通常経路では、認められないreleaseは、rejectにならず、`unknown` になって、Permitが出ない（NS02§10）。新しい試験は、その後のmetadataの読み取りが `release_not_admitted` で拒まれることを確かめ、同じcodeを見る。既存の試験（`release-gate.test.ts` の41〜55行）と、同じ形である。
+- `null` の行と、表明：表明があるとき、`build_name` が `null` の行だけの応答は、表明に落ちて、`matched` になる（`operator-release-fallback.test.ts` の110〜125行の、2つ目の入力）。ACK-10の旧い試験と、新しい試験は、表明のない場合である。
+- SL12の補い（論点10。負の対照の数には、入れない）：SL12の `incomplete` は、正しい行に、`build_name` が空文字の行を足した入力で、133行の道を見る。ACK-10は、132行の道で、別の道である。SL12の `fallback` は、403の入力で、`release_not_observed` を見る。ACK-15は、空の200で、`release_config_may_be_stale` を見る。同じ `fallback()` を通るが、入力も、見るlimitationsも、違う。
+- 行が動くまでの状態（論点11）：行の表は、承認済みである。試験も、道具も、まだない。意図どおりに落ちることの証拠は、まだない。
+- 確かめていないこと：行が、意図どおりに試験を落とすか。`releaseMatchForEvidence` と、Permitを出す所（`#completeRelease` の本文）。G行で、`rows[0].build_name!` にした式が、型の検査を通るか。開発側の試験（`development-release-*` など）が、行で落ちるか。
+- この承認で、ソースの段の変異の道具と隔離の値、行を動かす許可、新しい試験を書くこと、ほかの3つの主題の票は、決まらない。ソース、試験、fixture、期待値は、変えていない。
 
 ## 4 確かめていないこと
 

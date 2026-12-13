@@ -1,7 +1,9 @@
 # AP01 NS02：同bytes課金・private ack・legacy release判断とPermit結合の保証レビュー
 
-Version: release-ap01-ns02-ack-release-guarantee-draft-0.21 / Date: 2026-11-18。
+Version: release-ap01-ns02-ack-release-guarantee-draft-0.22 / Date: 2026-11-18。
 Status: **承認前整理として始めた文書。限定リリースの公開方針は採用済み。2026-11-29、RV07の票の進め方・判定・1件ごとの一覧を承認した（§9〜§11）。2026-11-30、release notesの制限の文の案を承認した（§12）。32件のうち①-削除が15件（うち同等の8件は、実装の段で通常経路の試験が候補で合格することを確かめてから）、①-移行が17件。CHANGELOGに載せる時期と版、新しい試験の中身は決まっていない。§9のとおり、RV07の票はAP01のlaneごとの審査で、RV07の32件の処遇はAP01の個別の承認に当たる。§7と§12の末尾にある、まだ決まっていないとしたAP01の保証低下の受容は、それぞれを書いた時点のことで、RV06〜RV11のlaneの票は2026-12-02までに揃った（[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)§15）。** 基準HEADは`a5687ba`。[AP01詳細](BEST_PRACTICE_RELEASE_AP01_LIMITED_SCOPE_DESIGN.md)NS02／RV07の非提供範囲・未代替保証・将来回復条件を旧caseへ対応付ける。台帳の移行の分類（部分対応・未対応）は変えず、新しい試験成功は追加しない。§10の「同等」は、通常経路の既存の試験との、読むだけの照らし合わせである。
+
+draft-0.22の決裁記録：記録時のHEADは`df024fa`。2026-12-13、ユーザーがreleaseの行の判定表をおすすめ案で承認したことにより、§11の末尾に、2026-12-13の追記（releaseの行の、行の表）を足した。§10・§11の表、17件の処遇、Status、ほかの節は変えていない。何も動かしていない。同じcommitで、①-移行の負の対照の一覧を変えた。
 
 draft-0.21の決裁記録：記録時のHEADは`c2c869c`。2026-12-13、ユーザーがOAuthとparentの判定表をおすすめ案で承認したことにより、§11の末尾に、2026-12-13の追記（OAuthの応答と、parentの厳しい検査の、行の表）を足した。§10・§11の表、17件の処遇、Status、ほかの節は変えていない。何も動かしていない。同じcommitで、①-移行の負の対照の一覧と、NS01を変えた。
 
@@ -269,6 +271,8 @@ AP01の保証低下受容、AP02のfriend撤去、AP03のsynthetic overload／�
 2026-12-13の追記（負の対照の一覧の枠）：上の「新しい試験の中身と変異の入れ方・置き場所」のうち、変異の入れ方の枠を、2026-12-13に承認した（[①-移行の負の対照の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MIGRATION_NEGATIVE_CONTROL_LIST.md)§3.2）。一覧は、6つの主題ごとに作り、負の対照は、ソースの段の変異を主にする。新しい試験のファイルは、主題ごとに1ファイルを、出発点とする。試験の中身、変異の行、ファイルの名前は、主題ごとの票で決める。上の表と、17件の処遇は、変えていない。上の表の行の番号（`bounded-read.ts` の814・816・757行など）は、mainのものである。候補 `9ad7d6d` では、番号が違う。
 
 2026-12-13の追記（OAuthの応答と、parentの厳しい検査の、行の表）：2つの主題（ACK-05・07と、ACK-17〜20）の、変異の行の表と、新しい試験の中身を、2026-12-13に承認した（[①-移行の負の対照の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MIGRATION_NEGATIVE_CONTROL_LIST.md)§3.3）。行は5つで、新しい試験は、`normal-oauth-response.test.ts` と `normal-parent-strict.test.ts` の2ファイルである。ACK-20の旧い入力（`c3 28`）は、JSONとしても読めないので、`fatal: true` の負の対照にならない。新しい入力を足し、旧い入力は、正の対照として残す。上の表と、17件の処遇は、変えていない。行は、動かしていない。試験も、書いていない。
+
+2026-12-13の追記（releaseの行の、行の表）：主題「releaseの行」（ACK-10・14・15・29）の、変異の行の表と、新しい試験の中身を、2026-12-13に承認した（[①-移行の負の対照の一覧](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MIGRATION_NEGATIVE_CONTROL_LIST.md)§3.4）。行は4つで、新しい試験は、`normal-release-rows.test.ts` の1ファイルである。ACK-10とACK-29は、表明がないとき、条件を1つ壊しても、Permitは出ない。新しい試験は、理由（`observation_unavailable`、`observation_incomplete`）まで確かめる。ACK-29は、表明のある場合も確かめる。上の表と、17件の処遇は、変えていない。行は、動かしていない。試験も、書いていない。
 
 ## 12 RV07のrelease notesの制限の文（2026-11-30承認）
 
