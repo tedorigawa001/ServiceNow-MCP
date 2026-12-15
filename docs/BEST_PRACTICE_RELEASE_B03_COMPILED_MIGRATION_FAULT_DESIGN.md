@@ -1,7 +1,9 @@
 # B-03：compiled移行・import分離・故障条件表
 
-Version: release-b03-compiled-migration-fault-draft-0.34 / Date: 2026-11-19。
-Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。LM03・専用artifact・切替は未実装。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+Version: release-b03-compiled-migration-fault-draft-0.35 / Date: 2026-11-19。
+Status: **BG01のLM01／02、BG02のVK01／02と旧rootの空制御準備だけ限定実装・検証。専用artifactは未実装。LM03と切替は、候補用のbranch `candidate/switch-ap05-stage-g` だけに実装し、2026-12-15に確かめた（mainには入れていない）。** 旧試験・期待値を維持し、AP01〜06の非提供／保証低下／互換変更は未承認のまま。通常経路未切替、正式発行口閉鎖、C実行入口／body起動閉鎖、全体受付無効、Unknown、VM／監視／telemetry調査保留、LOAD6／LOAD7選択未承認を維持する。friend撤去・build設定変更・負荷採取・実process対照・実接続・実通信・実機操作・設定変更・公開・Pushは行わない。
+
+draft-0.35の決裁記録：記録時のHEADは`defa221`。2026-12-15、ユーザーが、族5の①-保留の10件と本書§8のチェックの判定表をおすすめ案で承認したことにより、§8の末尾に、追記（19個目）を足し、「AP01〜05と旧case／fixture切替の順序を個別承認する。」にチェックを付けた。Statusの、LM03と切替を未実装とした文（`4189d33`で書いた文）を、候補に実装した文に改めた。§4の表、§8の表、ほかの2つのチェック、前の追記、ほかの節は変えていない。同じcommitで、旧試験切替の対応表を変えた。
 
 draft-0.34の決裁記録：記録時のHEADは`8611dd0`。2026-12-12、ユーザーが、切替の実装の前の5つの点の判定表をおすすめ案で承認したことにより、§8の末尾に、追記（18個目）を足した。§8の表とチェック、前の追記、ほかの節は変えていない。何も動かしていない。同じcommitで、旧試験切替の対応表、PK03／FX06の設計、LM03の作り替えの差分設計を変えた。
 
@@ -199,7 +201,7 @@ fake budget／schedulerでphaseを進め、未解決cancel／closed・late settl
 - [x] BG02のbridge分岐を新しい権限受付口なしで分離できることを確認する。
 - [ ] U/D/Iの専用build・入力manifest・固定entryを承認する。
 - [ ] child上限・外側時間枠・stdio／終了確認・記録の有限保持を承認する。
-- [ ] AP01〜05と旧case／fixture切替の順序を個別承認する。
+- [x] AP01〜05と旧case／fixture切替の順序を個別承認する。（2026-12-15。追記（19個目））
 
 BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化の未解決gate、保証低下・公開範囲の未承認、通常並列timeoutの未確定を保持する。
 
@@ -263,6 +265,13 @@ BG01の成功はBG02以降の実装指示・承認ではない。bridge共通化
 2026-12-11の追記（17個目）：FX02の行き先を承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-11の追記（FX02の行き先）。2026-12-11承認。表は、そこにある）。行き先は、§4のFX02の行のとおり、LM03である。FX02が使うのは、LM03の2つの入口だけである。PK03の353行目は、切替の段で、importの先をLM03に替えた新しいファイルを動かす形にする。新しいファイルは、もとのFX02を写したもので、確かめは、足さず、変えない。追記（13個目）の「FX01・FX02の実行の行は、LM03の実装と、専用buildの入口ができる段で外す」は、FX02の分も、改まる（外すのではなく、行き先を替える）。新しいファイルは、§3のU（専用build）でも、§5の独立した正解でもない。§4のFX02の行の「UのLM03へ追加併存」と、FA01〜24は、専用buildの票（上の表のBG03・BG04）に残る。もとのFX02は、①-保留のままで、skipも削除もしていない。§4の表、上の表とチェックは、変えていない。
 
 2026-12-12の追記（18個目）：切替の実装の前の、名前などを承認した（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-12の追記。2026-12-12承認。表は、そこにある）。候補用のbranchの名前は、`candidate/switch-ap05-stage-g` とする。FX06の前半を写すファイルは `compiled-release-time-handoff-kernel.mjs`、FX02の写しは `compiled-native-diagnostic-injected-workflow.mjs`、LM03のerrorのclassは `NativeDiagnosticRefusal` とする。追記（15個目）の、固定物の票（時間枠の値の確定、スクリプト、置き場所の名前）は、切替の実装の中身が固まってから作る。branchの作成、pin、動かす許可は、決めていない。§4の表、上の表とチェックは、変えていない。
+
+2026-12-15の追記（19個目）：族5の①-保留の10件の処遇を決めた（[旧試験切替の対応表](BEST_PRACTICE_RELEASE_AP05_OLD_TEST_SWITCH_MAPPING_DESIGN.md)§8の、2026-12-15の追記。2026-12-15承認。表は、そこにある）。§4のFX01〜06と、PK01・PK03、compiledの確かめ2つ（`compiled-native-control-preparation.mjs`・`compiled-native-construction-recovery.mjs`）は、①-保留ではなくなった。上のチェックの扱いも、同じ票で決めた。
+
+- 「AP01〜05と旧case／fixture切替の順序を個別承認する。」：チェックを付けた。切替は、進め方、処遇、形、条件、実装の段、確かめ1・2の順に、個別に承認を受けて、候補で行った。§4の「FX03〜06はAP01〜05の承認後に最終切替する」は、必要な個別の承認の後、と読む（この票の承認）。AP01〜AP05のチェック欄は、空のままである。
+- 「U/D/Iの専用build・入力manifest・固定entryを承認する。」と「child上限・外側時間枠・stdio／終了確認・記録の有限保持を承認する。」：AP02の取り込みの条件にしない。チェックは付けていない。専用build（上の表のBG03・BG04）の作業として残す。後の方のうち、PK01・PK03の分は、追記（15個目）で形が決まり、`sm1` で動かした。
+- `dist` の段で失う確かめ（LM02、LM03の `.js` と `.d.ts`、401・404など）は、残差として、対応表に書いた。専用buildを再開する時に、見直す。`compiled-native-diagnostic-facts.mjs` と `compiled-native-diagnostic-pure.mjs` の扱いは、変えていない。
+- この追記で、専用buildの再開、Uとしての移行（FA01〜24）、AP02のmainへの取り込み、公開は、決まらない。
 
 ## 9 今回の静的確認
 
