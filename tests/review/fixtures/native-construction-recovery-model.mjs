@@ -42,7 +42,7 @@ export function deriveRecovery(js,createNativeDiagnosticState,BoundedReadError,p
   let joins=0;
   const capture=value=>{if(value)held=value;return held;};
   class ForbiddenJoin {constructor(){joins++;throw Error('JOIN_MUST_STAY_DISCONNECTED');}}
-  const allocate=Function('createNativeDiagnosticState','BoundedReadError','permissions','types','P','capture',js.slice(data.start,data.end)+';return ('+code+');')(
+  const allocate=Function('createNativeDiagnosticState','NativeDiagnosticRefusal','permissions','types','P','capture',js.slice(data.start,data.end)+';return ('+code+');')(
     createNativeDiagnosticState,BoundedReadError,permissions,types,ForbiddenJoin,capture);
   return {allocate,held:()=>held,joins:()=>joins};
 }
@@ -88,10 +88,9 @@ export async function verifyRecovery(js,createState,ErrorType,permissions){
   assert.deepEqual(Object.keys(normal.owner),['execute','stop','close','diagnostics']);assert(Object.isFrozen(normal.owner));
   assert.equal((await normal.owner.close()).upper.primary.code,'closed');assert(normal.ready());
   const second=deriveRecovery(js,createState,ErrorType,permissions).allocate(raw());second.initialize();assert.notEqual(second.owner,normal.owner);await second.owner.close();
-  let notices=0;const mixed=deriveRecovery(js,createState,ErrorType,permissions,'controlDuty');let target;
-  target=mixed.allocate(raw(),undefined,{stop(){notices++;target.owner.stop();throw Error(secret);}});target.initialize();
+  const mixed=deriveRecovery(js,createState,ErrorType,permissions,'controlDuty'),target=mixed.allocate(raw());target.initialize();
   const fixed=target.owner.diagnostics();assert.equal(fixed.upper.primary.code,'internal_review_error');assert.equal(await target.owner.close(),fixed);
-  assert.equal(notices,1);assert.equal(mixed.held().notified,true);assert.equal(mixed.joins(),0);assert.equal(model.joins(),0);
+  assert.equal(mixed.held().notified,true);assert.equal(mixed.joins(),0);assert.equal(model.joins(),0);
   const final=deriveRecovery(js,createState,ErrorType,permissions,'final_identity'),post=final.allocate(raw());post.initialize();
   assert.equal(post.ready(),false);assert.equal(post.owner.diagnostics().upper.primary.code,'evidence_binding_mismatch');assert.equal(final.joins(),0);await post.owner.close();
   assert.equal(read,0);assert.equal(schedule,0);

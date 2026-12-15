@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { ReadableStream, ReadableStreamDefaultReader } from 'node:stream/web';
-import { createInjectedNativeDiagnosticWorkflow, runNativeDiagnosticFaultFixture } from '../../src/review/abort-scope-evidence-native-diagnostic.js';
+import { createInjectedNativeDiagnosticWorkflow, runNativeDiagnosticFaultFixture } from '../../src/review/abort-scope-evidence-native-diagnostic-injected.js';
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const window = { purpose: 'release', ordinal: 1, window_origin_ms: 60000, cleanup_floor_ms: 50000 };
 type Owner = ReturnType<typeof createInjectedNativeDiagnosticWorkflow>;
@@ -96,7 +96,7 @@ it('observes and releases exactly the same reader without reading any payload', 
     vi.spyOn(ReadableStreamDefaultReader.prototype, 'cancel').mockImplementation(function () { readers.push(this); events.push('cancel'); return Reflect.apply(cancel, this, []); });
     vi.spyOn(ReadableStreamDefaultReader.prototype, 'releaseLock').mockImplementation(function () { readers.push(this); events.push('release'); return Reflect.apply(release, this, []); });
     const read = vi.spyOn(ReadableStreamDefaultReader.prototype, 'read').mockImplementation(() => { throw Error('PRIVATE_READ'); });
-    const { createInjectedNativeDiagnosticWorkflow: factory } = await import('../../src/review/abort-scope-evidence-native-diagnostic.js');
+    const { createInjectedNativeDiagnosticWorkflow: factory } = await import('../../src/review/abort-scope-evidence-native-diagnostic-injected.js');
     const owner = setup(factory, () => { expect(owner.diagnostics().upper.binding).toBe('bound'); return 60000; });
     const r = await owner.execute(new Response(new ReadableStream(), { status: 403 }), window);
     expect(events).toEqual(['reader', 'closed', 'cancel', 'release']); expect(new Set(readers).size).toBe(1);
@@ -108,7 +108,7 @@ it.each(['reader', 'closed', 'release', 'closed_rejected'] as const)('retains na
     if (mode === 'closed') vi.spyOn(ReadableStreamDefaultReader.prototype, 'closed', 'get').mockImplementation(() => { throw Error('PRIVATE_CLOSED'); });
     if (mode === 'closed_rejected') vi.spyOn(ReadableStreamDefaultReader.prototype, 'closed', 'get').mockImplementation(() => Promise.reject(Error('PRIVATE_CLOSED')));
     if (mode === 'release') vi.spyOn(ReadableStreamDefaultReader.prototype, 'releaseLock').mockImplementation(function () { Reflect.apply(release, this, []); throw Error('PRIVATE_RELEASE'); });
-    const { createInjectedNativeDiagnosticWorkflow: factory } = await import('../../src/review/abort-scope-evidence-native-diagnostic.js');
+    const { createInjectedNativeDiagnosticWorkflow: factory } = await import('../../src/review/abort-scope-evidence-native-diagnostic-injected.js');
     const stream = new ReadableStream(), r = await setup(factory).execute(new Response(stream, { status: 403 }), window);
     expect(r.upper.slots.release.http?.status).toBe(403); expect(r.upper.slots.release.cleanup.phase).toBe('unconfirmed');
     expect(r.upper.teardown).toBe('confirmed'); expect(r.counts.issued).toBe(0);

@@ -1,12 +1,14 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
-import {createInjectedNativeDiagnosticWorkflow as create,probeNativeStatusComposition} from '../../src/review/abort-scope-evidence-native-diagnostic.js';
-import {BoundedReadError,BoundedReadSession} from '../../src/servicenow/bounded-read.js';
+import {createInjectedNativeDiagnosticWorkflow as create,probeNativeStatusComposition} from '../../src/review/abort-scope-evidence-native-diagnostic-injected.js';
+import {BoundedReadSession} from '../../src/servicenow/bounded-read.js';
 import {createNativeDiagnosticState,permissions} from '../../src/review/abort-scope-evidence-native-diagnostic-state.js';
 import {verifyRecovery,verifyRecoveryMutants} from './fixtures/native-construction-recovery-model.mjs';
 
 afterEach(()=>vi.restoreAllMocks());
+// LM03 keeps its refusal class private; the model only needs a class with the same code contract.
+class ModelRefusal extends Error {constructor(readonly code:string){super(code);}}
 
 it('returns a stopped failure-only owner when a retained origin cannot be frozen',async()=>{
   const freeze=Object.freeze,read=vi.fn(()=>({remaining_ms:60000})),schedule=vi.fn(()=>()=>{});
@@ -29,15 +31,15 @@ it('returns a stopped failure-only owner when a retained origin cannot be frozen
 });
 
 it('retains fixed construction prefixes, refuses copy failure and never generates or dispatches a JoinCell',async()=>{
-  const source=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8');
+  const source=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic-injected.ts',import.meta.url),'utf8');
   const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-  expect(await verifyRecovery(js,createNativeDiagnosticState,BoundedReadError,permissions)).toEqual({scenarios:24,bootstrap:5,partial:6,read:0,schedule:0,activeJoins:0,dispatches:0});
+  expect(await verifyRecovery(js,createNativeDiagnosticState,ModelRefusal,permissions)).toEqual({scenarios:24,bootstrap:5,partial:6,read:0,schedule:0,activeJoins:0,dispatches:0});
 });
 
 it('rejects six independently wrong recovery implementations rather than syntax failures',async()=>{
-  const source=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8');
+  const source=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic-injected.ts',import.meta.url),'utf8');
   const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-  expect(await verifyRecoveryMutants(js,createNativeDiagnosticState,BoundedReadError,permissions)).toBe(6);
+  expect(await verifyRecoveryMutants(js,createNativeDiagnosticState,ModelRefusal,permissions)).toBe(6);
 });
 
 it('rejects failed failure-copy creation without retrying after the fault is removed',async()=>{

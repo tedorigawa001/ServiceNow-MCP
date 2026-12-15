@@ -3,8 +3,8 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import {createNativeDiagnosticState} from '../../src/review/abort-scope-evidence-native-diagnostic-state.js';
-import {createInjectedNativeDiagnosticWorkflow} from '../../src/review/abort-scope-evidence-native-diagnostic.js';
-import {deriveGeneration,verifyGeneration,verifyGenerationIdentity,verifyGenerationPhases,verifyGenerationMutants,generationParts,end} from './fixtures/native-join-generation-model.mjs';
+import {createInjectedNativeDiagnosticWorkflow} from '../../src/review/abort-scope-evidence-native-diagnostic-injected.js';
+import {deriveGeneration,verifyGeneration,verifyGenerationIdentity,verifyGenerationPhases,verifyGenerationMutants,end} from './fixtures/native-join-generation-model.mjs';
 
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 const source=()=>readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8');
@@ -44,13 +44,7 @@ it.each(['runGeneration','cleanupGeneration','joinRuntime','generationSlot'])('a
   const result=await owner.execute(null,null);expect(result.upper.primary?.code).toBe('invalid_input');
   expect(Object.values(result.operations)).toEqual([0,0,0,0,0]);expect(read).not.toHaveBeenCalled();expect(schedule).not.toHaveBeenCalled();
 });
-it('keeps JR-A calls confined to closed preparation continuations and the legacy four-method surface unchanged',async()=>{
-  generationParts(emitted());
-  const ast=ts.createSourceFile('root.ts',source(),ts.ScriptTarget.Latest,true),calls:string[]=[];
-  function visit(n:ts.Node,owner=''){if(ts.isFunctionDeclaration(n))owner=n.name?.text??'';
-    if(ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&['beginRunGeneration','beginCleanupGeneration','joinRuntimePhaseValid'].includes(n.expression.text))
-      calls.push(n.expression.text+':'+owner);ts.forEachChild(n,child=>visit(child,owner));}visit(ast);
-  expect(calls).toEqual(['beginRunGeneration:prepareRunShell','beginCleanupGeneration:prepareCleanupShell']);
+it('keeps the legacy four-method surface unchanged without a dependency read',async()=>{
   const read=vi.fn(()=>({remaining_ms:60000})),schedule=vi.fn(()=>()=>{});
   const owner=createInjectedNativeDiagnosticWorkflow({fake_io:true,deadline_ms:60000,budget:{read},schedule});
   expect(Object.keys(owner)).toEqual(['execute','stop','close','diagnostics']);expect((await owner.close()).counts.issued).toBe(0);

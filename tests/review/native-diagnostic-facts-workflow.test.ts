@@ -1,6 +1,6 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import {ReadableStream} from 'node:stream/web';
-import {createInjectedNativeDiagnosticWorkflow as create,probeNativeStatusComposition as probe,runNativeDiagnosticFaultFixture} from '../../src/review/abort-scope-evidence-native-diagnostic.js';
+import {createInjectedNativeDiagnosticWorkflow as create,probeNativeStatusComposition as probe,runNativeDiagnosticFaultFixture} from '../../src/review/abort-scope-evidence-native-diagnostic-injected.js';
 import {nativeCleanupFactsEligible} from '../../src/review/abort-scope-evidence-native-diagnostic-facts.js';
 
 afterEach(()=>vi.restoreAllMocks());

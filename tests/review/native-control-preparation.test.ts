@@ -4,14 +4,14 @@ import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import {createNativeDiagnosticState} from '../../src/review/abort-scope-evidence-native-diagnostic-state.js';
 import {derivePreparation,verifyPreparation,verifyPreparationMutants,verifyPartialPreparation} from './fixtures/native-control-preparation-model.mjs';
-import {createInjectedNativeDiagnosticWorkflow as create} from '../../src/review/abort-scope-evidence-native-diagnostic.js';
+import {createInjectedNativeDiagnosticWorkflow as create} from '../../src/review/abort-scope-evidence-native-diagnostic-injected.js';
 
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
-function emitted(){return ts.transpileModule(readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8'),
+function emitted(){return ts.transpileModule(readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic-injected.ts',import.meta.url),'utf8'),
   {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;}
 
 it('retains the same-owner empty control preparation before dependency inspection',()=>{
-  const text=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8');
+  const text=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic-injected.ts',import.meta.url),'utf8');
   // The first tracer fixes the closed preparation boundary, not a new operational entry.
   expect(text).toContain('// CF-PREP: empty control slots retained; dispatch remains disconnected.');
   const ast=ts.createSourceFile('root.ts',text,ts.ScriptTarget.Latest,true);
@@ -54,13 +54,13 @@ it.each(['controlPreparation','rootControlLink','resourceDuty','joinCell'])('doe
 });
 
 it('keeps run/cleanup kinds, null work and empty duty narrow and readonly at the semantic type boundary',()=>{
-  const text=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8');
+  const text=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic-injected.ts',import.meta.url),'utf8');
   const ast=ts.createSourceFile('root.ts',text,ts.ScriptTarget.Latest,true);let fn!:ts.FunctionDeclaration;
   function find(n:ts.Node){if(ts.isFunctionDeclaration(n)&&n.name?.text==='initializeLegacyWorkflow')fn=n;ts.forEachChild(n,find);}find(ast);
   const prefix=text.slice(fn.body!.getStart(ast)+1,text.indexOf('// CF-PREP:'));
-  // The prior primitive refusal slots refer to these private finite types; keep the extracted prefix's type context intact.
+  // LM03 carries no JR refusal slots, so neither of their private finite types may remain in the root.
   const priorTypes=ast.statements.filter((n):n is ts.TypeAliasDeclaration=>ts.isTypeAliasDeclaration(n)&&['JoinPrecallCheck','JoinGenerationFault'].includes(n.name.text));
-  expect(priorTypes).toHaveLength(2);
+  expect(priorTypes).toHaveLength(0);
   const name=fileURLToPath(new URL('./__cf-private-types.ts',import.meta.url));
   const head="import {createNativeDiagnosticState,type Binding} from '../../src/review/abort-scope-evidence-native-diagnostic-state.js';\n"+
     priorTypes.map(n=>n.getText(ast)).join('\n')+'\nexport function prepare(){'+
@@ -82,7 +82,7 @@ it('keeps run/cleanup kinds, null work and empty duty narrow and readonly at the
 });
 
 it('rejects copied, foreign and revoked-Proxy links before input hooks while keeping both joins empty',()=>{
-  const source=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic.ts',import.meta.url),'utf8');
+  const source=readFileSync(new URL('../../src/review/abort-scope-evidence-native-diagnostic-injected.ts',import.meta.url),'utf8');
   const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
   expect(verifyPreparation(derivePreparation(js,createNativeDiagnosticState))).toEqual({sameOwner:true,rejected:27,hooks:0,
     emptyJoins:2,activePromises:0,dispatches:0,resourceRecords:0,foreignUnchanged:true});
