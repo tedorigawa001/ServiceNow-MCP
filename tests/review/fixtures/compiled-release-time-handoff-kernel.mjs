@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createReleaseTimeHandoff} from '../../../dist/servicenow/review-kernel/release-time-handoff.js';
+const S='2026-11-01T00:00:00.000Z',O='2026-11-01T00:00:01.000Z';
+const p=Object.freeze({session:{},source:{},key:{},timing:{started_at:S,deadline_ms:60000},policy:{instanceBinding:'a'.repeat(64)}}),ack={};
+let sourceGone=false;
+const bridge=createReleaseTimeHandoff(p,ack,{run:{},budget:{},origin:{}},{checkSource:()=>{assert(!sourceGone);},checkRun:()=>{},reject:()=>{throw Error('internal_review_error');}});
+bridge.accept(p,bridge.compare(p,bridge.issue(p,ack,[],O)));bridge.handoff(p);bridge.sourceClosed();sourceGone=true;
+assert.equal(bridge.inspect().upper.time.observed_at,O);assert.equal(bridge.inspect().comparison,null);
+bridge.discard();assert.equal(bridge.inspect().upper.time,null);assert.throws(()=>bridge.handoff(p),/internal_review_error/);
+console.log('TB-B compiled fixed handoff: normal cleanup/discard PASS');
