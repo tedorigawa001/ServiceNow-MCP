@@ -144,15 +144,22 @@ describe('Brazil release support', () => {
     expect(result.limitations).not.toContain(UNCONFIRMED_SOURCE_LIMITATION);
     expect(anyAggregateReviewSchema.safeParse({ ...result, versions: { ...result.versions, knowledge_base: CATALOG_VERSION } }).success).toBe(false);
   });
-  it('reports unconfirmed rules on the aggregate even when no Business Rule was collected', async () => {
-    const reviewed = await run(['AU-BR-001', 'AU-BR-005'], 'Brazil');
-    expect(reviewed).toMatchObject({ counts: { reviewed: 1, findings: 1 }, coverage: { analysis_complete: false } });
-    const empty = await run(['AU-BR-005'], 'Brazil', 'sys_dictionary_incident_u_demo');
-    expect(empty.counts).toMatchObject({ reviewed: 0, not_applicable: 1 });
-    for (const result of [reviewed, empty]) {
-      expect(result.limitations).toContain(UNCONFIRMED_SOURCE_LIMITATION);
-      expect(anyAggregateReviewSchema.safeParse({ ...result, limitations: result.limitations.filter(l => l !== UNCONFIRMED_SOURCE_LIMITATION) }).success).toBe(false);
-    }
+  // One run per test: each starts its own worker.
+  const needsLimitation = (result: Awaited<ReturnType<typeof run>>) => {
+    expect(result.limitations).toContain(UNCONFIRMED_SOURCE_LIMITATION);
+    expect(anyAggregateReviewSchema.safeParse({ ...result, limitations: result.limitations.filter(l => l !== UNCONFIRMED_SOURCE_LIMITATION) }).success).toBe(false);
+  };
+  it('reports unconfirmed rules on the aggregate of a reviewed Business Rule', async () => {
+    const result = await run(['AU-BR-001', 'AU-BR-005'], 'Brazil');
+    expect(result).toMatchObject({ counts: { reviewed: 1, findings: 1 }, coverage: { analysis_complete: false } });
+    needsLimitation(result);
+  });
+  it('reports unconfirmed rules even when no Business Rule was collected', async () => {
+    const result = await run(['AU-BR-005'], 'Brazil', 'sys_dictionary_incident_u_demo');
+    expect(result.counts).toMatchObject({ reviewed: 0, not_applicable: 1 });
+    needsLimitation(result);
+  });
+  it('does not add the limitation to an Australia aggregate', async () => {
     expect((await run(['AU-BR-001', 'AU-BR-005'], 'Australia')).limitations).not.toContain(UNCONFIRMED_SOURCE_LIMITATION);
   });
 });
