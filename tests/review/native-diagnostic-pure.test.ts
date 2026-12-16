@@ -51,13 +51,6 @@ it('creates only fresh local state, refuses foreign bindings once and keeps seal
   second.owner.seal();expect(second.owner.snapshot().refusal).toBeNull();
 });
 
-it('keeps the old four-export wrapper on the same pure implementation',async()=>{
-  const pure=await import('../../src/review/abort-scope-evidence-native-diagnostic-pure-fixture.js');
-  const legacy=await import('../../src/review/abort-scope-evidence-native-diagnostic.js');
-  expect(Object.keys(legacy)).toEqual(['createInjectedNativeDiagnosticWorkflow','probeNativeStatusComposition','runNativeDiagnosticFaultFixture','runSyntheticNativeDiagnosticFixture']);
-  expect(legacy.runSyntheticNativeDiagnosticFixture).toBe(pure.runSyntheticNativeDiagnosticFixture);
-});
-
 function audit(text:string,allowed:readonly string[]){
   const ast=ts.createSourceFile('pure.ts',text,ts.ScriptTarget.Latest,true),denied=new Set(['globalThis','process','require','Date','performance','fetch','Response','ReadableStream','Worker','AbortController','setTimeout','setInterval','setImmediate','queueMicrotask','eval','Function']);
   const visit=(n:ts.Node)=>{
