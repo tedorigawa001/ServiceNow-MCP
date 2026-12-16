@@ -19,6 +19,8 @@ Status: **公式本文・Australia表示を照合した初版27項目／人に�
 [AU-CL-005のClient Script限定・2引数setValue確認候補](BEST_PRACTICE_SETVALUE_CLIENT.md)も追加した。参照型・表示値の可用性は未確認とし、3引数呼出しを確認済みとは扱わない。
 [AU-QRY-002のBR限定・全文検索前提候補](BEST_PRACTICE_FULLTEXT_QUERY_BR.md)も追加した。addQueryと固定addEncodedQueryを区別し、索引設定・検索可否や一般encoded構文の妥当性は未確認とする。
 
+2026-12-16の追記：[Brazilの台帳](BEST_PRACTICE_REGISTER_BRAZIL.md)（`br-register-0.1`）を別に作った。本書は、Australiaだけに使う。AU-SRC-002のAustralia版は、2026-11-19に更新されていた。下の表の日付（2026-10-08）は、確認した時点のものである。節の見出しは同じだったが、本文の照らし直しは、まだ行っていない。
+
 ## 1. 確認方法と状態
 
 公式Docsのリリース選択でAustraliaへ切り替え、**本文とRelease versionの両方**を

@@ -29,7 +29,11 @@ Claude・Cursor・VS Code などの AI ツールから、ServiceNow のインシ
 
 ### v1.18 の変更
 
-- 読み取り専用のベストプラクティスレビューの内側を作り直しました。ツールと規則の追加はなく、既定の規則・上限・期限も変わりません
+- 読み取り専用のベストプラクティスレビューが、Brazil のインスタンスに対応しました（これまでは Australia だけ）
+  - 14 規則のうち 11 規則（既定の 3 規則を含む）が動き、指摘には Brazil 版の公式文書が付きます
+  - `AU-BR-004`・`AU-BR-005`・`AU-BR-007` は、Brazil 版の根拠を確認できていないため、Brazil では動かさず、飛ばしたことを結果に書きます。詳細は [Brazil の台帳](docs/BEST_PRACTICE_REGISTER_BRAZIL.md) を参照してください
+  - 結果の台帳の版に `br-register-0.1` が加わりました。古い JSON Schema で結果を検査している場合は、新しい [schemas/](schemas/) に替えてください。Australia の結果は変わりません
+- レビューの内側を作り直しました。ツールと規則の追加はなく、既定の規則・上限・期限も変わりません
 - 最初の認証に失敗したとき、そのレビューの読み取りセッションをすぐに止めるようにしました。レビューの結果は変わりません
 - `dist/` の内部のパスを直接 import している場合だけ、次の点に注意してください。どれも開発中のビルドにあったもので、正式な機能として公開したことはありません（非推奨の 1.16.1 には、開発中のファイルが誤って入っていました）
   - `takeStatusAcceptanceProbe` と `takeNativeStatusCompositionProbe` は export されません
@@ -49,7 +53,7 @@ Claude・Cursor・VS Code などの AI ツールから、ServiceNow のインシ
 - 明示指定の[AU-BR-005](docs/BEST_PRACTICE_ABORT_ACTION_BR.md)を追加。before BRの中止後の呼出し・プロパティ書込みを、受信側・順序・早期return・if分岐を区別して候補化します。必要な後処理を違反と断定せず、未対応経路は未解決。既定3規則・上限は維持し、合成検証のみです。
 - 明示指定の[AU-BR-004](docs/BEST_PRACTICE_TOP_LEVEL_BINDINGS_BR.md)を追加。BRのトップレベル変数候補を関数/ブロックlocalと区別し、共有の意図は確認項目として返します。Global-tableとglobal scopeを混同せず、自動除外や承認はしません。既定3規則は維持、今回の追加分は合成検証のみです。
 - `AU-QRY-001`を明示指定する[BR限定のaddQueryレビュー](docs/BEST_PRACTICE_QUERY_LIKE_BR.md)を追加。ローカルGlideRecord系の3引数・リテラル`LIKE`を候補化し、encoded queryのLIKEは対象外。未解決は制限として返します。既定3規則は維持し、今回の追加分は合成検証のみ・PDI未検証です。
-- 読み取り専用PoC `review_update_set_best_practices` を登録。AustraliaのUpdate Set payloadを対象に、3規則の候補と公式根拠を本文なしのJSONで返します。BR/Client Scriptの規則を評価するときは`selection_mode=review_targets`を明示し、0.3 JSONの制限・取得範囲を確認してください。[PDI対象選択E2Eは5成功・0スキップ](docs/E2E_BEST_PRACTICE_TARGET_SELECTION_2026-10-18.md)：既存BR10件への解析到達と省略時の0.2互換性を確認しました。[非アクティブ合成Client ScriptのE2E](docs/E2E_BEST_PRACTICE_CLIENT_FIXTURE_2026-10-18.md)でもAU-CL-004の候補1件を確認しました。件数・受信量・全体60秒の上限は不変です。UI実行、人による規則承認・独立品質評価は未確認で、「安全」「違反確定」を意味しません。詳細は[利用例・制限](docs/BEST_PRACTICE_BP5_MCP_REGISTRATION.md)。
+- 読み取り専用PoC `review_update_set_best_practices` を登録。AustraliaとBrazil（v1.18〜）のUpdate Set payloadを対象に、3規則の候補と公式根拠を本文なしのJSONで返します。BR/Client Scriptの規則を評価するときは`selection_mode=review_targets`を明示し、0.3 JSONの制限・取得範囲を確認してください。[PDI対象選択E2Eは5成功・0スキップ](docs/E2E_BEST_PRACTICE_TARGET_SELECTION_2026-10-18.md)：既存BR10件への解析到達と省略時の0.2互換性を確認しました。[非アクティブ合成Client ScriptのE2E](docs/E2E_BEST_PRACTICE_CLIENT_FIXTURE_2026-10-18.md)でもAU-CL-004の候補1件を確認しました。件数・受信量・全体60秒の上限は不変です。UI実行、人による規則承認・独立品質評価は未確認で、「安全」「違反確定」を意味しません。詳細は[利用例・制限](docs/BEST_PRACTICE_BP5_MCP_REGISTRATION.md)。
 
 ### v1.13 ハイライト
 

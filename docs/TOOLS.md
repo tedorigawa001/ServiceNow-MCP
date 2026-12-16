@@ -2844,7 +2844,7 @@ Get audit history for a system property (changes over time).
 
 ### review_update_set_best_practices
 
-Read-only **PoC** review of a local Update Set's stored `sys_update_xml.payload` snapshot. Available in `full` and `platform_developer`; does not require write/scripting flags. The selected ServiceNow client's ACLs still apply. Australia only: default AU-BR-001 / AU-BR-002 / AU-CL-004 (BR / Client Script), explicit BR-only AU-QRY-001 / AU-BR-004 / AU-BR-005 / AU-BR-007, and explicit Client-Script-only AU-CL-006. This is not SCA or a security/compliance certification.
+Read-only **PoC** review of a local Update Set's stored `sys_update_xml.payload` snapshot. Available in `full` and `platform_developer`; does not require write/scripting flags. The selected ServiceNow client's ACLs still apply. Australia and Brazil instances only; other releases stop before any asset is read. Rules: default AU-BR-001 / AU-BR-002 / AU-CL-004 (BR / Client Script), explicit BR-only AU-QRY-001 / AU-BR-004 / AU-BR-005 / AU-BR-007, and explicit Client-Script-only AU-CL-006. This is not SCA or a security/compliance certification.
 
 - `update_set_sys_id` (required): exactly 32 lowercase hexadecimal characters; no name/URL/query lookup.
 - `requested_rule_ids`: unique subset of those eight IDs, 1–8 values; defaults to the original three (without QRY-001/BR-004/BR-005/BR-007/CL-006).
@@ -2857,6 +2857,8 @@ AU-BR-004 detects declared script-level variables, not function/block-local bind
 AU-BR-005 is before-BR-only: bounded possible calls/property writes following a resolved current abort, with if-branch and early-return handling. Necessary post-processing is not a violation or a mandate to insert return; unsupported paths remain unresolved. See [abort processing scope and limitations](BEST_PRACTICE_ABORT_ACTION_BR.md).
 AU-BR-007 is restricted to stored `before_display`: bounded current assignments/increments/delete and field setters, with persistence-intent review. Display-only changes are not confirmed violations or a mandate to add update. Unknown write evidence stays incomplete. See [display mutation scope and limitations](BEST_PRACTICE_DISPLAY_WRITE_BR.md).
 AU-CL-006 is Client-Script-only: bounded g_form setMandatory/setVisible/setDisplay/setReadOnly calls are UI Policy considerations, not blanket violations. Complex logic, order and UI compatibility require human review. Unknown receiver/method evidence stays incomplete. See [UI Policy scope and limitations](BEST_PRACTICE_UI_POLICY_CLIENT.md).
+
+On Brazil instances AU-BR-004, AU-BR-005 and AU-BR-007 are skipped with `release_mismatch` and the limitation `rule_source_unconfirmed_for_release`, because no Brazil source could be confirmed; findings of the other rules cite the Brazil documentation and the register `br-register-0.1`. See the [Brazil register](BEST_PRACTICE_REGISTER_BRAZIL.md).
 
 Unknown keys are rejected by JSON Schema and runtime validation. Code, payload, release assertions, arbitrary queries, actors and limits cannot be supplied.
 Returns compact JSON text: successful calls contain a `bp-mcp-review-0.2` or opt-in `bp-mcp-review-0.3` aggregate; fixed failures set MCP `isError=true` and return `{status:"failed",error:{stage,code}}`, optionally with a validated failed aggregate in `result`. Partial analysis is not a failed MCP call and must not be interpreted as safe/clear. Code and raw server diagnostics are never returned. If the full escaped MCP envelope exceeds 256KiB, returns fixed `response_limit` without a fragment.

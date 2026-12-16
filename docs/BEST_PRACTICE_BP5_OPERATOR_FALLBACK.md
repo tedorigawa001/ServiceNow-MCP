@@ -30,6 +30,7 @@ const reviewReleaseConfig = {
 assertion省略は実測のみ。reviewReleaseConfig自体を省略した場合の設定IDは`default`。
 null、未知family、必須列の欠落、余分なキー、不正日時/ハッシュを黙って無視しない。
 familyは既存契約と同じ正規形（Australia/Brazil/Zurich/Yokohama/Xanadu）で指定する。
+2026-12-16の追記：レビューが動くのは、AustraliaとBrazilである（Brazilは `c535be7` から）。
 
 ファイルの所有者・書込権限・親ディレクトリ・symlink・再読込の検証は後続で実装し、InstanceManagerの手動/ウィザード両形式の読込へ接続した。ウィザードのassertion自動作成は行わない。
 本機能はサーバーが渡した設定を信頼する内部APIであり、設定者の承認や元の運用情報の真実性を立証しない。

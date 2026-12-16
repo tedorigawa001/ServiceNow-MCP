@@ -10,10 +10,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [1.18.0] — unreleased
 
-Reworks the internals of the read-only best-practice review. It adds no tools or review rules, and the defaults, limits and deadlines are unchanged.
+Adds Brazil support to the read-only best-practice review and reworks its internals. It adds no tools or review rules, and the defaults, limits and deadlines are unchanged.
+
+### Added
+
+- **The best-practice review now supports Brazil instances.** Until now every review of a Brazil instance stopped with `release_mismatch`. Eleven of the fourteen rules, including the three defaults, now run there, and their findings cite the Brazil documentation. Zurich, Yokohama and Xanadu are still not supported.
+  - `AU-BR-004`, `AU-BR-005` and `AU-BR-007` are skipped on Brazil because no Brazil source could be confirmed for them. Each reviewed Business Rule lists them as skipped with `release_mismatch`, and the limitation `rule_source_unconfirmed_for_release` is added to that result and to the aggregate.
+  - An operator-configured release of Brazil is now accepted in the same way as Australia.
+  - Validation now rejects a result whose sources or register version belong to another release.
 
 ### Changed
 
+- The register version in review results is now `au-register-0.1` or `br-register-0.1`, depending on the release. The result versions (0.2 and 0.3) are unchanged, but a JSON Schema copied from an earlier version rejects results from Brazil instances; use the files in `schemas/`. Results from Australia instances are unchanged.
 - The review's read session now keeps its request, byte and deadline accounting, its registered owner and its release permit in separate internal modules. Code that imports internal paths directly may notice that `BoundedReadSession` now rejects unknown keys, accessors, class instances and Proxies in its snapshot and options with `invalid_input`; unknown keys used to be ignored.
 
 ### Fixed

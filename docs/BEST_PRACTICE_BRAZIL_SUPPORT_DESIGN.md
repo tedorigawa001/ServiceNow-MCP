@@ -1,7 +1,9 @@
 # ベストプラクティスレビューのBrazil対応
 
-Version: brazil-support-design-draft-0.2 / Date: 2026-12-16。
-Status: **対応の範囲だけを承認した（§2）。実装の設計の案を§3〜§7に書いた。設計の論点（§6）、試験の期待の変更、コードの変更、PDIへの接続、push、公開は、決まっていない。リリース1.18.0の公開は保留である。**
+Version: brazil-support-design-draft-0.3 / Date: 2026-12-16。
+Status: **対応の範囲（§2）と、設計の論点（§6・§7）を承認した。段1（ソース、試験、JSON Schema）と段2（文書）は済んだ（§8）。段3（候補の取り直しと検証の票）、PDIへの接続、push、公開は、決まっていない。リリース1.18.0の公開は保留である。**
+
+draft-0.3の決裁記録：記録時のHEADは`c535be7`。2026-12-16、ユーザーが、設計の6論点と試験の期待の変更をおすすめ案で承認し、段1の実装と段2の文書を承認したことにより、§8を足した。§6・§7の見出しの、`8f7c4aa`で書いた「（未承認）」を、承認の日付に改めた。§1〜§5と、§6・§7の中身は変えていない。
 
 draft-0.2：記録時のHEADは`f887d67`。2026-12-16、ユーザーの承認のとおり、実装の設計（§3〜§7）の案を足した。材料は、読むだけである。§1と§2は変えていない。設計の論点は、まだ承認されていない。
 
@@ -106,7 +108,7 @@ Brazil版のURLは、Australia版の `/r/australia/` を `/r/brazil/` に替え�
 - Brazilで3件のどれかが指定されたら、その規則を `release_mismatch` で飛ばし、`limitations` に `rule_source_unconfirmed_for_release` を足す。集約の `limitations` にも足すので、Business Ruleが1つもないUpdate Setでも分かる。
 - 3件のどれかを飛ばした結果は、`analysis_complete` がtrueにならない。今の決まりのままである。
 
-## 6 設計の論点（未承認）
+## 6 設計の論点（2026-12-16承認。6つともおすすめ案）
 
 | # | 論点 | 案 | おすすめ（作業側） |
 |---|---|---|---|
@@ -117,7 +119,7 @@ Brazil版のURLは、Australia版の `/r/australia/` を `/r/brazil/` に替え�
 | 5 | kernelの比較の部品 | A：普段の判定と一緒に広げる。B：Australiaだけに残す | A。判定が2つに分かれると、後で食い違う |
 | 6 | 開発用の2つのファイル | A：Australiaだけの動きに固定する。B：Brazilにも広げる | A。配布せず、Brazilの根拠を使う作りもない |
 
-## 7 変える試験と、足す試験（未承認）
+## 7 変える試験と、足す試験（2026-12-16承認）
 
 期待を変えるもの。どれも、Brazilを `mismatched` とする所だけを変え、ほかのリリースの期待は残す。
 
@@ -143,3 +145,27 @@ Brazil版のURLは、Australia版の `/r/australia/` を `/r/brazil/` に替え�
 
 - 変異の表のうち、`release-family` と `release-comparison` に触れる行の有無と、`sp2`・`f1` の配布物との比較の期待は、段3の票で調べ直す。
 - この設計で、コードの変更、検証の実行、PDIへの接続、push、公開は、決まらない。
+
+## 8 実装の結果（2026-12-16）
+
+段1は `c535be7` で入れた。Macで1回ずつ確かめた（Node 24.18.0）。
+
+| 確かめ | 結果 |
+|---|---|
+| Australiaの結果が変わらないこと | 変える前のコード（`8f7c4aa`）と、18,742件の結果が全部一致。197種類のコードから作り、対象外と不明のリリース、開発用の検索も含む。集約の結果は、時刻を除いて比べた |
+| 型の検査、lint | 通った。errorは0、警告は374件 |
+| 試験の全体 | 361ファイル・18,708件の全部が合格 |
+| 起動したサーバー（`dist`）でのレビュー | BrazilとAustraliaの両方で合格（合成の応答） |
+
+足した試験は、`tests/review/brazil-support.test.ts` の22件と、`tests/review/stdio-review.test.ts` のBrazilの2回の呼び出しである。
+
+§7までの設計と違う所：
+
+1. `tests/review/release-comparison.test.ts` では、運用者の設定がBrazilの時のほかに、Brazilを観測した時の期待も変えた。理由は同じである。
+2. Brazilで飛ばす3件は、解析そのものも動かさない。動かない規則の注意書きが、結果に混ざらないためである。
+3. `tests/review/release-family.test.ts` の試験の題名を1つ、今の中身に合わせて変えた。
+
+段2では、[Brazilの台帳](BEST_PRACTICE_REGISTER_BRAZIL.md)を作り、README、CHANGELOG、`docs/TOOLS.md`、登録の説明、Australiaの台帳、運用者の設定の文書を直した。READMEは配布物に入るので、候補は、この後のcommitで取る。
+
+- 実際のBrazilのPDIでは、確かめていない。
+- この記録で、段3、PDIへの接続、push、公開は、決まらない。
