@@ -5,8 +5,12 @@ import { e2eDescribe, getE2EClient } from './helpers.js';
 import { instanceManager } from '../../src/servicenow/instances.js';
 import { handleCallTool, handleListTools } from '../../src/server.js';
 import { anyAggregateReviewSchema, type AnyAggregateReview } from '../../src/review/aggregate-schema.js';
+import { bp5RuleIdSchema } from '../../src/review/result-schema-v2.js';
 
 const name = 'review_update_set_best_practices';
+const everyRule = bp5RuleIdSchema.options;
+// Rules without a confirmed Brazil source, written out so the check does not depend on the product's own list.
+const BRAZIL_SKIPPED = ['AU-BR-004', 'AU-BR-005', 'AU-BR-007'];
 const id = z.string().regex(/^[a-f0-9]{32}$/);
 const tally = (values: string[]) => values.reduce<Record<string, number>>((counts, key) => {
   counts[key] = (counts[key] ?? 0) + 1; return counts;
@@ -53,14 +57,15 @@ e2eDescribe('E2E – Best-practice MCP review (PDI read-only, no source output)'
     globalThis.fetch = originalFetch;
     console.log('BP5_E2E_REQUESTS ' + JSON.stringify({ host, requests, blocked, source_printed: false, writes_performed: false }));
   });
-  for (const mode of ['default20', 'max100', 'targets20', 'targets100'] as const) it(`checks bounded collection of an existing Update Set with ${mode} and returns source-free validated JSON`, async ctx => {
+  for (const mode of ['default20', 'max100', 'targets20', 'targets100', 'allrules20'] as const) it(`checks bounded collection of an existing Update Set with ${mode} and returns source-free validated JSON`, async ctx => {
     ctx.skip(!selected, 'data missing: no existing Update Set with visible BR/Client Script updates in the bounded sample');
-    const optIn = mode.startsWith('targets');
+    const allRules = mode === 'allrules20', optIn = allRules || mode.startsWith('targets');
     const maxRecords = mode.endsWith('100') ? 100 : 20;
     expect((await handleListTools()).tools.filter(tool => tool.name === name)).toHaveLength(1);
     const response = await handleCallTool({ params: { name, arguments: {
       update_set_sys_id: selected!, ...(maxRecords === 100 ? { max_records: 100 } : {}),
       ...(optIn ? { selection_mode: 'review_targets' } : {}),
+      ...(allRules ? { requested_rule_ids: everyRule } : {}),
     } } }, context);
     const parsed: unknown = JSON.parse(response.content[0].text);
     if (response.isError) {
@@ -109,6 +114,13 @@ e2eDescribe('E2E – Best-practice MCP review (PDI read-only, no source output)'
       expect(result.selection.filter_version).toBe('target-prefix-0.1');
       expect(result.selection.excluded_counts.deleted_assets).toBeNull();
     } else expect('selection' in result).toBe(false);
+    if (allRules) {
+      const skipped = result.instance_release.family === 'Brazil' ? BRAZIL_SKIPPED : [];
+      expect(result.coverage.requested_rule_ids).toEqual(everyRule);
+      expect(everyRule).toEqual(expect.arrayContaining(BRAZIL_SKIPPED));
+      expect(result.limitations.includes('rule_source_unconfirmed_for_release')).toBe(skipped.length > 0);
+      expect(reviewed.flatMap(r => r.coverage.evaluated_rule_ids).filter(rule => skipped.includes(rule))).toEqual([]);
+    }
     if (results.length) {
       expect(result.target.instance_binding).toBe(results[0].target.instance_binding);
       expect(result.instance_release.family).toBe(results[0].instance_release.family);
