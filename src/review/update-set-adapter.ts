@@ -6,7 +6,7 @@ import { BoundedUpdateSetSource, type ReviewMetadata } from './bounded-source.js
 import type { AnyAggregateReview as AggregateReview } from './aggregate-schema.js';
 import { selectionModeSchema, targetSelection, TARGET_LIMITATIONS } from './target-selection.js';
 import { bp5RuleIdsSchema, bp5RulesetFor } from './result-schema-v2.js';
-import { CATALOG_VERSION, RULES } from './catalog.js';
+import { RULES, UNCONFIRMED_SOURCE_LIMITATION, knowledgeBaseVersionFor, unconfirmedRules } from './catalog.js';
 import { ReviewWorker, ReviewWorkerError, type ReviewWorkerFactory } from './worker-supervisor.js';
 
 export const reviewUpdateSetInputSchema = z.strictObject({ update_set_sys_id: z.string().regex(/^[a-f0-9]{32}$/),
@@ -96,14 +96,15 @@ async function executeReview(client: ServiceNowClient, raw: unknown, execution: 
         const legacy: Extract<AggregateReview, { schema_version: 'bp-mcp-review-0.2' }> = {
           schema_version: 'bp-mcp-review-0.2', poc_only: true, code_return_mode: 'none', status: 'partial',
           target: { update_set_sys_id: input.update_set_sys_id, target_version: 'update_set_payload', instance_binding: source.instanceBinding },
-          versions: { knowledge_base: CATALOG_VERSION, ruleset: bp5RulesetFor(input.requested_rule_ids), asset_schema: 'bp-review-0.2' },
+          versions: { knowledge_base: knowledgeBaseVersionFor(decision.instance_release.family), ruleset: bp5RulesetFor(input.requested_rule_ids), asset_schema: 'bp-review-0.2' },
           started_at: source.startedAt, ended_at: source.startedAt, instance_release: decision.instance_release,
           release_match: decision.release_match, principal: { auth_mode: source.authMode },
           collection: { scope: 'caller_acl_visible', status: 'not_started', metadata_seen: 0, selected: 0, truncated: false },
           consistency: 'unverified', coverage: { requested_rule_ids: input.requested_rule_ids, skipped_rules: [], analysis_complete: false },
           assets: [], counts: { reviewed: 0, not_applicable: 0, skipped_deleted: 0, rejected: 0, retrieval_failed: 0, not_processed: 0, result_omitted: 0, findings: 0 },
           limits: { max_records: input.max_records, max_findings: 100, max_response_bytes: 262144, deadline_ms: 60000 },
-          limitations: ['source_approval_pending', 'caller_acl_visible_only', ...decision.limitations], errors: [],
+          limitations: ['source_approval_pending', 'caller_acl_visible_only', ...decision.limitations,
+            ...(unconfirmedRules(input.requested_rule_ids, decision.instance_release.family).length ? [UNCONFIRMED_SOURCE_LIMITATION] : [])], errors: [],
         };
         const run: AggregateReview = input.selection_mode === 'review_targets' ? { ...legacy,
           schema_version: 'bp-mcp-review-0.3', selection: targetSelection(input.requested_rule_ids),

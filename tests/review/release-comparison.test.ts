@@ -64,10 +64,11 @@ describe('RC-02 pure release comparison', () => {
   it.each(['Australia', 'Brazil', 'Zurich', 'Yokohama', 'Xanadu'])('uses valid %s assertions only for entirely missing values', family => {
     const configured = {...assertion(), family};
     const policy = {...input().policy, assertion: configured};
+    const supported = ['Australia', 'Brazil'].includes(family);
     const warnings = ['release_operator_asserted', 'release_not_observed', 'release_config_may_be_stale', 'release_observation_unavailable',
-      ...(family === 'Australia' ? [] : ['release_mismatch'])];
+      ...(supported ? [] : ['release_mismatch'])];
     for (const values of [[], [null, '', ' '], Array(20).fill(null)]) {
-      expect(compareRelease({...input(values), policy})).toEqual(draft(family === 'Australia' ? 'matched' : 'mismatched', configured, warnings));
+      expect(compareRelease({...input(values), policy})).toEqual(draft(supported ? 'matched' : 'mismatched', configured, warnings));
     }
     expect(compareRelease({...input(['Australia', null]), policy})).toEqual(unavailable('observation_incomplete'));
     expect(compareRelease({...input(Array(21).fill(null)), policy})).toEqual(unavailable('observation_limit'));
@@ -101,8 +102,8 @@ describe('RC-02 pure release comparison', () => {
   it.each(families.flatMap(observation => families.map(configured => [observation, configured])))('compares observed %s with configured %s', (observation, configured) => {
     const policy = {...input().policy, assertion: {...assertion(), family: configured}};
     expect(compareRelease({...input([observation]), policy})).toEqual(observation !== configured ? conflict([observation], configured)
-      : draft(observation === 'Australia' ? 'matched' : 'mismatched', measured(observation, observation),
-        ['release_visible_nodes_only', ...(observation === 'Australia' ? [] : ['release_mismatch'])]));
+      : draft(['Australia', 'Brazil'].includes(observation) ? 'matched' : 'mismatched', measured(observation, observation),
+        ['release_visible_nodes_only', ...(['Australia', 'Brazil'].includes(observation) ? [] : ['release_mismatch'])]));
   });
   it.each([
     ['2026-10-31T00:00:00.000Z', 'config_expired'],

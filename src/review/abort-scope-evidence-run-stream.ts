@@ -4,7 +4,7 @@ import {createFakeRunTransportSession} from './abort-scope-evidence-run-transpor
 import type {FakeCleanupAttempt} from './abort-scope-evidence-cleanup-contract.js';
 import {pinReviewReleaseConfig} from '../servicenow/review-release-config.js';
 import {releaseEvidenceStructure} from './result-schema-v2.js';
-import {matchCatalogRelease} from './catalog.js';
+import {normalizeReleaseFamily} from '../servicenow/review-kernel/release-family.js';
 export interface FakeStreamClock {now():number;schedule(deadline:number,wake:()=>void):()=>void;}
 export type FakeStreamSource=(signal:AbortSignal)=>Response|Promise<Response>;
 const optionsSchema=z.strictObject({session:z.unknown().default({}),request_timeout_ms:z.number().int().min(1).max(10000).default(10000),
@@ -199,7 +199,8 @@ export function createFakeRunFixedSource(clock:FakeStreamClock,source:(request:F
   function parseMetadata(raw:unknown){const rows=z.object({result:z.array(metadataRecord).max(config.max_records+1)}).parse(raw).result;
     if(rows.some((r,i)=>r.update_set!==config.update_set_sys_id||i>0&&r.sys_id<=rows[i-1].sys_id))throw Error();return rows;}
   function decide(family:string|null,source:ReleaseSummary['source'],limitations:string[]):ReleaseSummary{
-    const match=matchCatalogRelease(family);
+    const known=normalizeReleaseFamily(family); // Development-only evidence stays limited to Australia.
+    const match=known===null?'unknown':known==='Australia'?'matched':'mismatched';
     permit=match==='matched'?Object.freeze(Object.create(null)) as FakeFixedReleasePermit:null;
     return Object.freeze({release_match:match,source,family,limitations:Object.freeze([...limitations,...(match==='matched'?[]:[match==='unknown'?'release_unknown':'release_mismatch'])]),permit,synthetic:true,evidence_issuance:'disabled'});
   }

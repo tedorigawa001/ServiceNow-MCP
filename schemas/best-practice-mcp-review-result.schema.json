@@ -50,7 +50,10 @@
       "properties": {
         "knowledge_base": {
           "type": "string",
-          "const": "au-register-0.1"
+          "enum": [
+            "au-register-0.1",
+            "br-register-0.1"
+          ]
         },
         "ruleset": {
           "type": "string",
@@ -506,7 +509,10 @@
                   },
                   "knowledge_base_version": {
                     "type": "string",
-                    "const": "au-register-0.1"
+                    "enum": [
+                      "au-register-0.1",
+                      "br-register-0.1"
+                    ]
                   },
                   "ruleset_version": {
                     "type": "string",
@@ -1140,7 +1146,10 @@
                               },
                               "catalog_version": {
                                 "type": "string",
-                                "const": "au-register-0.1"
+                                "enum": [
+                                  "au-register-0.1",
+                                  "br-register-0.1"
+                                ]
                               },
                               "summary": {
                                 "type": "string",

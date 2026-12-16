@@ -45,9 +45,10 @@ it('lists, calls, cancels and recovers over real stdio without exposing inspecte
     const listed = (await client.listTools()).tools.filter(t => t.name === tool);
     expect(listed.length).toBe(1);
     expect(listed[0].annotations?.readOnlyHint).toBe(true);
-    for (const selection of [undefined, 'review_targets'] as const) {
-      stage = selection ? 'call_v3' : 'call_v2';
-      const response = await client.callTool({ name: tool, arguments: { update_set_sys_id: 'a'.repeat(32),
+    for (const [release, parent, selection] of [['Australia', 'a', undefined], ['Australia', 'a', 'review_targets'],
+      ['Brazil', 'e', undefined], ['Brazil', 'e', 'review_targets']] as const) {
+      stage = release + (selection ? '_call_v3' : '_call_v2');
+      const response = await client.callTool({ name: tool, arguments: { update_set_sys_id: parent.repeat(32),
         ...(selection ? { selection_mode: selection } : {}) } });
       if (response.isError && response.content[0].type === 'text') {
         const code = JSON.parse(response.content[0].text).error?.code;
@@ -65,6 +66,9 @@ it('lists, calls, cancels and recovers over real stdio without exposing inspecte
       expect(parsed.data.counts.reviewed).toBe(1);
       stage += '_findings_' + parsed.data.counts.findings;
       expect(parsed.data.counts.findings).toBe(1);
+      const [asset] = parsed.data.assets;
+      if (asset.state !== 'reviewed') throw Error('EXPECTED_REVIEW');
+      expect(asset.result.findings[0].sources[0]).toMatchObject({ release, url: expect.stringContaining(`/docs/r/${release.toLowerCase()}/`) });
       stage += '_none';
       expect(parsed.data.code_return_mode).toBe('none');
       stage += '_non_exposure';

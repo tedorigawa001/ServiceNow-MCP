@@ -1,7 +1,7 @@
 /** Offline BP-3 candidate validation. No network, execution, code excerpts or current-record lookup. */
 import { parse } from 'acorn';
 import { z } from 'zod';
-import { CATALOG_VERSION, RULES, SOURCES, matchCatalogRelease, type AssetType } from './catalog.js';
+import { RULES, UNCONFIRMED_SOURCE_LIMITATION, knowledgeBaseVersionFor, matchCatalogRelease, ruleSourceFor, type AssetType } from './catalog.js';
 import { reviewResultSchema, type ReviewResult } from './result-schema.js';
 import { extractReviewXml, ExtractionError, XML_LIMITS } from './update-xml.js';
 import { analyzeScopedCandidates, AnalysisLimitError } from './scope-analysis.js';
@@ -73,8 +73,9 @@ function reviewPayload(raw: unknown, mode: Profile, bp5 = false): Outcome<Review
   if (input.requested_rule_ids.some(ruleId => !RULES.find(rule => rule.rule_id === ruleId)!.asset_types.includes(assetType))) return reject('rule_asset_mismatch');
   const releaseMatch = v2 ? releaseMatchForEvidence(v2.instance_release)
     : input.instance_release.resolution_status === 'unknown' ? 'unknown' : matchCatalogRelease(input.instance_release.family);
+  const family = input.instance_release.family;
   const result: Omit<ReviewResult, 'instance_release'> & { instance_release: ReviewResult['instance_release'] | ReleaseEvidence } = {
-    schema_version: 'bp-review-0.1', poc_only: true, knowledge_base_version: CATALOG_VERSION,
+    schema_version: 'bp-review-0.1', poc_only: true, knowledge_base_version: knowledgeBaseVersionFor(family),
     ruleset_version: mode === 'legacy' ? 'bp3-0.1' : mode === 'scoped' ? 'bp3-0.2' : mode === 'contextual' ? 'bp3-0.3' : 'bp3-0.4', reviewed_at: input.retrieved_at, review_status: 'partial', code_return_mode: 'none',
     target: { target_version: 'update_set_payload', asset_type: assetType, asset_table: asset.table,
       asset_sys_id: asset.sys_id, sys_scope: asset.sys_scope, field: 'script', code_hash: asset.code_hash,
@@ -168,7 +169,7 @@ function reviewPayload(raw: unknown, mode: Profile, bp5 = false): Outcome<Review
         : asset.when === 'before' || asset.when === 'after' ? asset.when : null;
   for (const rule_id of input.requested_rule_ids) {
     const reason = releaseMatch !== 'matched' ? releaseMatch === 'unknown' ? 'release_unknown' : 'release_mismatch'
-      : !supported.has(rule_id) ? 'unsupported'
+      : !supported.has(rule_id) ? 'unsupported' : !ruleSourceFor(rule_id, family) ? 'release_mismatch'
         : rule_id === 'AU-BR-002' && !['before', 'after', 'async', 'display'].includes(when ?? '') ? 'missing_context'
           : rule_id === 'AU-BR-005' && when !== 'before' ? 'missing_context'
             : rule_id === 'AU-BR-007' && asset.when !== 'before_display' ? 'missing_context'
@@ -178,19 +179,21 @@ function reviewPayload(raw: unknown, mode: Profile, bp5 = false): Outcome<Review
     else result.coverage.evaluated_rule_ids.push(rule_id);
   }
   if (releaseMatch !== 'matched') result.limitations.push(releaseMatch === 'unknown' ? 'release_unknown' : 'release_mismatch');
+  else if (result.coverage.skipped_rules.some(skip => skip.reason === 'release_mismatch')) result.limitations.push(UNCONFIRMED_SOURCE_LIMITATION);
   if (result.coverage.evaluated_rule_ids.length) {
     let ast: Ast;
     try { ast = parse(asset.code, { ecmaVersion: 2022, sourceType: 'script', locations: true }) as unknown as Ast; }
     catch { return reject('javascript_parse_failed'); }
     const reportedAborts = new WeakSet<Ast>();
+    const evaluates = (ruleId: string) => result.coverage.evaluated_rule_ids.includes(ruleId);
     const appendFinding = (entry: Ast, ruleId: string, context?: FollowUpContext) => {
-      if (!result.coverage.evaluated_rule_ids.includes(ruleId)) return;
+      if (!evaluates(ruleId)) return;
       if ((mode === 'contextual' || mode === 'constant') && context?.kind === 'workflow_suppression'
         && !result.limitations.includes('workflow_suppression_relation_not_verified')) result.limitations.push('workflow_suppression_relation_not_verified');
       if ((mode === 'contextual' || mode === 'constant') && context?.kind === 'synchronous_ajax' && context.receiver_unresolved
         && !result.limitations.includes('synchronous_ajax_receiver_unresolved')) result.limitations.push('synchronous_ajax_receiver_unresolved');
       const rule = RULES.find(rule => rule.rule_id === ruleId)!;
-      const source = SOURCES[rule.source_id as keyof typeof SOURCES];
+      const source = ruleSourceFor(ruleId, family)!; // Only rules with a confirmed source are evaluated.
       result.findings.push({ rule_id: ruleId, category: ['AU-CL-002', 'AU-CL-008', 'AU-CL-003', 'AU-CL-005'].includes(ruleId) ? 'performance' : ['AU-BR-004', 'AU-CL-006', 'AU-CL-007'].includes(ruleId) ? 'maintainability' : 'correctness', severity: 'info', confidence: 'low',
         verification_status: 'candidate', field: 'script', line_start: entry.loc.start.line, line_end: entry.loc.end.line,
         issue: ruleId === 'AU-QRY-002' ? context?.kind === 'fulltext_query' && context.method === 'encoded_query'
@@ -216,9 +219,9 @@ function reviewPayload(raw: unknown, mode: Profile, bp5 = false): Outcome<Review
           : ruleId === 'AU-BR-004' ? '関数内へ閉じる可否と、意図した共有・利用側との互換性・名前衝突を確認する。共有文脈でも自動除外や自動ラップはしない。'
           : '根拠節の適用条件・例外と、実行経路・受信オブジェクト・変数の束縛を確認する。',
         required_follow_up: mode === 'contextual' || mode === 'constant' ? requiredFollowUp(ruleId, context) : [...COMMON_FOLLOW_UP_CODES],
-        sources: [{ source_id: rule.source_id, title: source.title, url: source.url, section: rule.section,
+        sources: [{ source_id: source.source_id, title: source.title, url: source.url, section: source.section,
           release: source.release, verified_on: source.verified_on, retrieved_at: null, content_hash: null,
-          snapshot_id: null, catalog_version: CATALOG_VERSION, summary: rule.title }], verification_evidence: [] });
+          snapshot_id: null, catalog_version: source.catalog_version, summary: rule.title }], verification_evidence: [] });
     };
     if (mode !== 'legacy') {
       try {
@@ -252,7 +255,7 @@ function reviewPayload(raw: unknown, mode: Profile, bp5 = false): Outcome<Review
           ...(queryEnabled ? { query: { unresolved: () => {
             if (!result.limitations.includes('query_like_unresolved')) result.limitations.push('query_like_unresolved');
           } } } : {}),
-          ...(bindingsEnabled ? { bindings: { declared: (entry: Ast) => {
+          ...(bindingsEnabled && evaluates('AU-BR-004') ? { bindings: { declared: (entry: Ast) => {
             const context = asset.collection === 'global' ? 'br_global_table_shared_context'
               : asset.collection === null ? 'br_table_context_unknown' : 'br_non_global_table_context';
             if (!result.limitations.includes(context)) result.limitations.push(context);
@@ -261,14 +264,14 @@ function reviewPayload(raw: unknown, mode: Profile, bp5 = false): Outcome<Review
           }, dynamic: () => {
             if (!result.limitations.includes('br_dynamic_scope_unresolved')) result.limitations.push('br_dynamic_scope_unresolved');
           } } } : {}),
-          ...(abortEnabled && when === 'before' ? { abort: { unresolved: () => {
+          ...(abortEnabled && evaluates('AU-BR-005') ? { abort: { unresolved: () => {
             if (!result.limitations.includes('abort_flow_unresolved')) result.limitations.push('abort_flow_unresolved');
           }, effect: (entry: Ast, effect: string) => {
             if (!result.limitations.includes(effect)) result.limitations.push(effect);
             if (!reportedAborts.has(entry)) { reportedAborts.add(entry); appendFinding(entry, 'AU-BR-005'); }
             if (result.findings.length > 100) throw new ExtractionError('finding_limit');
           } } } : {}),
-          ...(displayEnabled && asset.when === 'before_display' ? { display: {
+          ...(displayEnabled && evaluates('AU-BR-007') ? { display: {
             unresolved: () => { if (!result.limitations.includes('display_write_unresolved')) result.limitations.push('display_write_unresolved'); },
             write: (entry: Ast, kind: string) => {
               if (!result.limitations.includes(kind)) result.limitations.push(kind);

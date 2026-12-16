@@ -1,6 +1,6 @@
 /** BP-5 aggregation contract; does not collect records or run the reviewer. */
 import { z } from 'zod';
-import { CATALOG_VERSION, RULES } from './catalog.js';
+import { KNOWLEDGE_BASE_VERSIONS, RULES, UNCONFIRMED_SOURCE_LIMITATION, knowledgeBaseVersionFor, unconfirmedRules } from './catalog.js';
 import { requestedAssetTypes, TARGET_FILTER_VERSION, TARGET_LIMITATIONS } from './target-selection.js';
 import { bp5RuleIdsSchema, bp5RuleIdSchema, releaseEvidenceStructure, reviewResultV2Structure,
   reviewResultV2Schema, checkReleaseEvidence, releaseMatchForEvidence, bp5RulesetFor } from './result-schema-v2.js';
@@ -30,7 +30,7 @@ export const aggregateReviewStructure = z.strictObject({
   schema_version: z.literal('bp-mcp-review-0.2'), poc_only: z.literal(true), code_return_mode: z.literal('none'),
   status: z.enum(['completed', 'partial', 'failed']),
   target: z.strictObject({ update_set_sys_id: id, target_version: z.literal('update_set_payload'), instance_binding: hash }),
-  versions: z.strictObject({ knowledge_base: z.literal(CATALOG_VERSION), ruleset: z.enum(['bp3-0.4', 'bp3-0.5', 'bp3-0.6', 'bp3-0.7', 'bp3-0.8', 'bp3-0.9', 'bp3-0.10', 'bp3-0.11', 'bp3-0.12', 'bp3-0.13', 'bp3-0.14', 'bp3-0.15']), asset_schema: z.literal('bp-review-0.2') }),
+  versions: z.strictObject({ knowledge_base: z.enum(KNOWLEDGE_BASE_VERSIONS), ruleset: z.enum(['bp3-0.4', 'bp3-0.5', 'bp3-0.6', 'bp3-0.7', 'bp3-0.8', 'bp3-0.9', 'bp3-0.10', 'bp3-0.11', 'bp3-0.12', 'bp3-0.13', 'bp3-0.14', 'bp3-0.15']), asset_schema: z.literal('bp-review-0.2') }),
   started_at: z.iso.datetime(), ended_at: z.iso.datetime(),
   instance_release: releaseEvidenceStructure, release_match: z.enum(['matched', 'mismatched', 'unknown']),
   principal: z.strictObject({ auth_mode: z.enum(['per-user', 'service-account']) }),
@@ -96,6 +96,9 @@ function checkAggregate(r: AnyAggregateReview, ctx: z.RefinementCtx) {
   }
   const releaseMatch = releaseMatchForEvidence(r.instance_release);
   if (r.release_match !== releaseMatch) fail('Release match contradicts evidence');
+  if (r.versions.knowledge_base !== knowledgeBaseVersionFor(release.family)) fail('Register version contradicts the release');
+  if (unconfirmedRules(r.coverage.requested_rule_ids, release.family).length
+    && !r.limitations.includes(UNCONFIRMED_SOURCE_LIMITATION)) fail('Rules without a confirmed source need a limitation');
   if (!r.limitations.includes('source_approval_pending') || r.status === 'completed') fail('Current PoC is source-unapproved and cannot complete');
   if (startedAt > endedAt || endedAt - startedAt > r.limits.deadline_ms) fail('Invalid run time interval or deadline exceeded');
   if (new Set(r.coverage.requested_rule_ids).size !== r.coverage.requested_rule_ids.length) fail('Duplicate requested rules');

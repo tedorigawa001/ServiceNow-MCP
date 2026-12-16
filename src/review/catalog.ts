@@ -1,6 +1,11 @@
 /** Curated register summaries. No vendor document bodies or network retrieval. */
-import {matchReleaseFamily} from '../servicenow/review-kernel/release-family.js';
+import {isSupportedReleaseFamily, matchReleaseFamily, normalizeReleaseFamily} from '../servicenow/review-kernel/release-family.js';
 export const CATALOG_VERSION = 'au-register-0.1';
+export const BRAZIL_CATALOG_VERSION = 'br-register-0.1';
+export const KNOWLEDGE_BASE_VERSIONS = [CATALOG_VERSION, BRAZIL_CATALOG_VERSION] as const;
+export type KnowledgeBaseVersion = typeof KNOWLEDGE_BASE_VERSIONS[number];
+/** A requested rule was skipped because no source for this supported release has been confirmed. */
+export const UNCONFIRMED_SOURCE_LIMITATION = 'rule_source_unconfirmed_for_release';
 /** Conservative family recognition for this PoC; not a live platform release detector. */
 export function matchCatalogRelease(release: string | null): 'matched' | 'mismatched' | 'unknown' {
   return matchReleaseFamily(release);
@@ -548,3 +553,53 @@ export const RULES: BestPracticeRule[] = [
     ]
   }
 ];
+
+/** Brazil pages for the same source IDs; only sources with a confirmed rule are listed. */
+const BRAZIL_SOURCES = {
+  'AU-SRC-001': { title: 'Classic Business rules',
+    url: 'https://www.servicenow.com/docs/r/brazil/api-reference/business-rules-classic/c_BusinessRules.html' },
+  'AU-SRC-002': { title: 'General guidelines for client script design and processing',
+    url: 'https://www.servicenow.com/docs/r/brazil/api-reference/scripts/client-script-best-practices.html' },
+  'AU-SRC-005': { title: 'Querying tables in script',
+    url: 'https://www.servicenow.com/docs/r/brazil/api-reference/scripts/c_UsingGlideRecordToQueryTables.html' },
+} as const;
+const BRAZIL_VERIFIED_ON = '2026-12-16';
+/** Section headings confirmed on the Brazil pages. A rule missing here is never evaluated for Brazil. */
+const BRAZIL_SECTIONS: Readonly<Record<string, string>> = {
+  'AU-BR-001': 'Prevent recursive business rules',
+  'AU-BR-002': 'When business rules run（Note）',
+  'AU-CL-002': 'Minimize server lookups',
+  'AU-CL-003': 'Minimize server lookups → Retrieve server data using g_scratchpad',
+  'AU-CL-004': 'Minimize server lookups → Retrieve server data using asynchronous GlideAjax',
+  'AU-CL-005': 'Use the setValue() displayValue parameter for reference fields',
+  'AU-CL-006': 'Use UI policy instead of a client script',
+  'AU-CL-007': 'Avoid DOM manipulation',
+  'AU-CL-008': 'Run only necessary scripts',
+  'AU-QRY-001': 'Available JavaScript operators（CONTAINS行）',
+  'AU-QRY-002': 'Return records from a table that include a string（Note）',
+};
+export interface RuleSource {
+  source_id: string; title: string; url: string; section: string; release: string; verified_on: string;
+  catalog_version: KnowledgeBaseVersion;
+}
+/** Unsupported and unknown releases keep the original register version; they never carry a source. */
+export function knowledgeBaseVersionFor(release: string | null): KnowledgeBaseVersion {
+  return normalizeReleaseFamily(release) === 'Brazil' ? BRAZIL_CATALOG_VERSION : CATALOG_VERSION;
+}
+/** The registered source of a rule for the observed or asserted release, or null when none is confirmed. */
+export function ruleSourceFor(ruleId: string, release: string | null): RuleSource | null {
+  const family = normalizeReleaseFamily(release), rule = RULES.find(entry => entry.rule_id === ruleId);
+  if (!rule || !isSupportedReleaseFamily(family)) return null;
+  const { source_id } = rule, catalog_version = knowledgeBaseVersionFor(family);
+  if (family === 'Australia') {
+    const { title, url, release: name, verified_on } = SOURCES[source_id as keyof typeof SOURCES];
+    return { source_id, title, url, section: rule.section, release: name, verified_on, catalog_version };
+  }
+  const source = BRAZIL_SOURCES[source_id as keyof typeof BRAZIL_SOURCES] as { title: string; url: string } | undefined;
+  const section = Object.hasOwn(BRAZIL_SECTIONS, ruleId) ? BRAZIL_SECTIONS[ruleId] : undefined;
+  return source && section ? { source_id, ...source, section, release: family, verified_on: BRAZIL_VERIFIED_ON, catalog_version } : null;
+}
+/** Requested rules without a confirmed source, for a supported release only. */
+export function unconfirmedRules(ruleIds: readonly string[], release: string | null): string[] {
+  return matchReleaseFamily(release) === 'matched' ? ruleIds.filter(id => !ruleSourceFor(id, release)) : [];
+}

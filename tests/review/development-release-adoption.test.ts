@@ -113,7 +113,7 @@ it.each([
 it.each(['Australia','Brazil','Zurich','Yokohama','Xanadu'])('preserves the exact measured warnings for %s',async family=>{
   const result=await createDevelopmentRoot({clock:()=>0}).run(profile([{build_name:family}]));
   expect(result.ok).toBe(true);
-  expect(result.release_comparison?.decision).toMatchObject({release_match:family==='Australia'?'matched':'mismatched',instance_release:{source:'sys_cluster_state.build_name',family},limitations:['release_visible_nodes_only',...(family==='Australia'?[]:['release_mismatch'])]});
+  expect(result.release_comparison?.decision).toMatchObject({release_match:['Australia','Brazil'].includes(family)?'matched':'mismatched',instance_release:{source:'sys_cluster_state.build_name',family},limitations:['release_visible_nodes_only',...(['Australia','Brazil'].includes(family)?[]:['release_mismatch'])]});
 });
 it.each(['Australia','Zurich'])('keeps the exact asserted warning order for %s',async family=>{
   const p={...profile([]),release_comparison:{...conditions(),policy:{...conditions().policy,assertion:{...assertion(),family}}}};

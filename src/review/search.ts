@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { CATALOG_VERSION, RULES, SOURCES, matchCatalogRelease } from './catalog.js';
+import { normalizeReleaseFamily } from '../servicenow/review-kernel/release-family.js';
+import { CATALOG_VERSION, RULES, SOURCES } from './catalog.js';
 
 export const searchInputSchema = z.strictObject({
   query: z.string().max(500).optional(),
@@ -20,7 +21,9 @@ function literalMatch(query: string, term: string): boolean {
 export function searchBestPractices(rawInput: z.input<typeof searchInputSchema>) {
   const input = searchInputSchema.parse(rawInput);
   const query = (input.query ?? '').normalize('NFKC').toLowerCase().trim();
-  const releaseMatch = matchCatalogRelease(input.release);
+  // This PoC only carries the Australia sources; it must not present them for another release.
+  const family = normalizeReleaseFamily(input.release);
+  const releaseMatch = family === null ? 'unknown' : family === 'Australia' ? 'matched' : 'mismatched';
   const hits = RULES.filter(rule => releaseMatch !== 'mismatched' && rule.asset_types.includes(input.asset_type)
     && (!input.rule_id || input.rule_id === rule.rule_id))
     .map(rule => {

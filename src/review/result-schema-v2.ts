@@ -1,8 +1,8 @@
 /** Versioned BP-5 data contracts only. No fetching, release resolution or engine invocation. */
 import { z } from 'zod';
 import { RELEASE_FAMILIES } from '../servicenow/review-kernel/release-family.js';
-import { reviewResultStructure } from './result-schema.js';
-import { matchCatalogRelease, RULES, SOURCES } from './catalog.js';
+import { checkReleaseSources, reviewResultStructure } from './result-schema.js';
+import { matchCatalogRelease, RULES } from './catalog.js';
 import { followUpCodeSchema, isFollowUpApplicable, ONLOAD_INPUT_FOLLOW_UP, DOM_SCOPE_FOLLOW_UP, FULLTEXT_METHOD_FOLLOW_UP } from './follow-up-catalog.js';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
@@ -88,6 +88,7 @@ export const reviewResultV2Schema = reviewResultV2Structure.superRefine((r, ctx)
   const fail = (message: string) => ctx.addIssue({ code: 'custom', message });
   const release = r.instance_release;
   checkReleaseEvidence(release, r.reviewed_at, r.instance_binding, r.limitations).forEach(fail);
+  checkReleaseSources(r, release.family).forEach(fail);
   if (!r.limitations.includes('source_approval_pending')) fail('Source approval is pending');
   if (r.review_status === 'completed') fail('Unapproved PoC reviews cannot complete');
   const match = releaseMatchForEvidence(release);
@@ -156,11 +157,6 @@ export const reviewResultV2Schema = reviewResultV2Structure.superRefine((r, ctx)
       || !['abort_following_call_effect_unverified', 'abort_following_property_write'].some(x => r.limitations.includes(x)))) fail('Abort candidates need bounded context and intent review');
     if (f.rule_id === 'AU-BR-004' && !f.required_follow_up.includes('shared_binding_intent_review')) fail('BR binding candidates need intent review');
     if (!evaluated.includes(f.rule_id) || f.field !== r.target.field || f.line_end < f.line_start) fail('Invalid finding coverage/location');
-    const rule = RULES.find(rule => rule.rule_id === f.rule_id)!;
-    const source = SOURCES[rule.source_id as keyof typeof SOURCES];
-    if (f.sources.length !== 1 || f.sources.some(s => s.source_id !== rule.source_id || s.section !== rule.section
-      || s.url !== source.url || s.title !== source.title || s.release !== source.release
-      || s.verified_on !== source.verified_on)) fail('Finding source must match the catalog');
     if (!f.required_follow_up.includes('source_approval') || new Set(f.required_follow_up).size !== f.required_follow_up.length
       || f.required_follow_up.some(code => !isFollowUpApplicable(code, f.rule_id))) fail('Invalid follow-up vocabulary/applicability');
   }

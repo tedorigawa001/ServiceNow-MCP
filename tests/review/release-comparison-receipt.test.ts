@@ -66,7 +66,7 @@ it.each([
 });
 it.each(['Australia','Brazil','Zurich','Yokohama','Xanadu'] as const)('uses the fixed comparator for %s without authority',family=>{
   const f=fixture(projection({instanceBinding:'a'.repeat(64)}));f.complete([{build_name:family}]);
-  expect(f.owner.inspect().comparison).toMatchObject({model_id:'release-comparison-v1',decision:{release_match:family==='Australia'?'matched':'mismatched',instance_release:{family,observed_at:observed},limitations:['release_visible_nodes_only',...(family==='Australia'?[]:['release_mismatch'])]},permissions:{release_permit:false,dispatch:false,formal_issuance:false,fallback_activation:false}});
+  expect(f.owner.inspect().comparison).toMatchObject({model_id:'release-comparison-v1',decision:{release_match:['Australia','Brazil'].includes(family)?'matched':'mismatched',instance_release:{family,observed_at:observed},limitations:['release_visible_nodes_only',...(['Australia','Brazil'].includes(family)?[]:['release_mismatch'])]},permissions:{release_permit:false,dispatch:false,formal_issuance:false,fallback_activation:false}});
 });
 it('keeps full L and insufficient policy after a long observation delay',()=>{
   const p=projection({instanceBinding:'a'.repeat(64),assertion:{...assertion(),expires_at:'2026-11-01T00:00:50.000Z'},issue:'config_validity_insufficient'}),ack={};

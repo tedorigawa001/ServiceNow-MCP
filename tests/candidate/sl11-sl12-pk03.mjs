@@ -158,7 +158,7 @@ export async function normalJudgements({ ServiceNowClient, BoundedUpdateSetSourc
     assert.equal(r.match, 'unknown'); assert.equal(r.instance.source, 'none'); assert.equal(r.instance.reason, 'observation_incomplete'); refused(r);
   });
   await probe(reasons, checks, 'mismatched', 'normal_mismatched_judgement_mismatch', async () => {
-    const r = await observe('CANDIDATE_CHECK_ONLY_N', { rows: [{ build_name: 'Brazil' }] });
+    const r = await observe('CANDIDATE_CHECK_ONLY_N', { rows: [{ build_name: 'Zurich' }] });
     assert.equal(r.match, 'mismatched'); assert(r.limitations.includes('release_mismatch')); refused(r);
   });
   await probe(reasons, checks, 'explicit_undefined', 'explicit_undefined_not_normal', async () => {

@@ -159,7 +159,8 @@ export function compareRelease(value: unknown): ReleaseComparisonResult {
   }
   const raw = names[0];
   const family = families[0];
-  return makeDraft({release_match: matchReleaseFamily(family), instance_release: {source: 'sys_cluster_state.build_name',
+  const match = matchReleaseFamily(family);
+  return makeDraft({release_match: match, instance_release: {source: 'sys_cluster_state.build_name',
     resolution_status: 'resolved', family, raw_buildname: raw, observed_at: input.timing.observed_at!, visibility_scope: 'caller_acl'},
-  limitations: ['release_visible_nodes_only', ...(issue ? [issue] : []), ...(family === 'Australia' ? [] : ['release_mismatch'])]});
+  limitations: ['release_visible_nodes_only', ...(issue ? [issue] : []), ...(match === 'mismatched' ? ['release_mismatch'] : [])]});
 }
