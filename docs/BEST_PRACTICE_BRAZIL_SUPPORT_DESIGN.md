@@ -1,7 +1,9 @@
 # ベストプラクティスレビューのBrazil対応
 
-Version: brazil-support-design-draft-0.1 / Date: 2026-12-16。
-Status: **対応の範囲だけを承認した（§2）。実装の形、試験の期待の変更、コードの変更、PDIへの接続、push、公開は、決まっていない。リリース1.18.0の公開は保留である。**
+Version: brazil-support-design-draft-0.2 / Date: 2026-12-16。
+Status: **対応の範囲だけを承認した（§2）。実装の設計の案を§3〜§7に書いた。設計の論点（§6）、試験の期待の変更、コードの変更、PDIへの接続、push、公開は、決まっていない。リリース1.18.0の公開は保留である。**
+
+draft-0.2：記録時のHEADは`f887d67`。2026-12-16、ユーザーの承認のとおり、実装の設計（§3〜§7）の案を足した。材料は、読むだけである。§1と§2は変えていない。設計の論点は、まだ承認されていない。
 
 draft-0.1の決裁記録：記録時のHEADは`08d70a9`。2026-12-16、ユーザーが、Brazil対応の範囲の判定表をおすすめ案で承認したため、本書を作った。経緯は、[リリース1.18.0の記録](BEST_PRACTICE_RELEASE_1_18_0_RECORD.md)§11・§12にある。
 
@@ -55,3 +57,89 @@ Brazil版のURLは、Australia版の `/r/australia/` を `/r/brazil/` に替え�
 - 候補 `709031a` の検証は、新しい中身には使えない。
 - 1.17.0はBrazilを扱えないので、PDIで2つの版を比べることはできない。合格の条件は、作り直す。
 - この承認で、実装の細かい形、試験の期待の変更、PDIへの接続、push、公開は、決まらない。
+
+## 3 今の作り（HEAD `f887d67`、読むだけ）
+
+- 対象かどうかは、`src/servicenow/review-kernel/release-family.ts` の `matchReleaseFamily` が決める。普段のレビューは、`catalog.ts` の `matchCatalogRelease` を通してこれを使う。
+- 根拠の表（`catalog.ts` の `SOURCES`）は、Australiaの1組だけである。結果を作る所（`payload-review.ts`）と、結果を照合する所（`result-schema.ts`、`result-schema-v2.ts`）の両方が、この1組を使う。判定だけをBrazilに広げると、Brazilの結果にAustraliaの根拠が付き、照合もそれを正しいとみなす。
+- 台帳の版は `au-register-0.1` の1つに固定され、4つのJSON Schemaにも `const` で入っている。
+- 飛ばした理由には、`release_mismatch` がすでにある。リリースが対象の時に、資産ごとの結果で1つの規則だけをこの理由で飛ばすことは、今の照合でも許される。集約の側（`aggregate-schema.ts`）は、対象のリリースで、全体の飛ばしを書くことを禁じている。
+- `limitations` は自由な文字列なので、足しても形式は変わらない。
+
+## 4 変えるファイル
+
+配布物に入るもの：
+
+| ファイル | 変えること |
+|---|---|
+| `src/servicenow/review-kernel/release-family.ts` | 対象のリリースを、AustraliaとBrazilの2つにする |
+| `src/servicenow/review-kernel/release-comparison.ts` | Australiaの名前を直接書いた1か所を、上の判定に合わせる |
+| `src/review/catalog.ts` | Brazilの根拠の表、規則ごとの節、リリースから根拠と台帳の版を引く関数を足す。Australiaの表と規則の表は変えない |
+| `src/review/payload-review.ts` | 根拠と台帳の版を、接続先のリリースで選ぶ。Brazilで根拠のない3件を飛ばす |
+| `src/review/result-schema.ts`、`src/review/result-schema-v2.ts` | 台帳の版を2つ許す。根拠、節、台帳の版が、結果のリリースと合うことを照合する。Brazilで3件が動いていないことも照合する |
+| `src/review/aggregate-schema.ts` | 台帳の版を2つ許し、リリースと合うことを照合する |
+| `src/review/update-set-adapter.ts` | 台帳の版を、リリースで選ぶ。3件が指定された時に、制限の文を足す |
+| `src/tools/best-practice.ts` | 説明文のAustralia onlyを直す |
+| `README.md` | 対象のリリースと、v1.18の変更の文 |
+
+配布物に入らないもの：
+
+| ファイル | 変えること |
+|---|---|
+| `src/review/search.ts` | 開発用の検索。Australiaだけを対象とする今の動きに固定する |
+| `src/review/abort-scope-evidence-run-stream.ts` | 開発用。Brazilを対象とみなさない今の動きに固定する |
+| `schemas/` の4つ | 台帳の版の `const` を、2つの値の `enum` にする |
+| `docs/BEST_PRACTICE_REGISTER_BRAZIL.md`（新しい） | Brazilの台帳。§1の表をもとに、11件の根拠と、確認できない3件を書く |
+| `docs/BEST_PRACTICE_BP5_MCP_REGISTRATION.md`、`docs/TOOLS.md`、`CHANGELOG.md` | 対象のリリース、3件の扱い、形式の違い |
+
+## 5 根拠の表の形
+
+| 項目 | Australia | Brazil |
+|---|---|---|
+| 台帳の版 | `au-register-0.1` | `br-register-0.1` |
+| 根拠のID | `AU-SRC-001` など | 同じID。規則の名前と同じく、変えない |
+| URL | `/r/australia/` | `/r/brazil/` |
+| 節 | 規則の表の今の節 | §1の表の節 |
+| 確認日 | 2026-10-17 | 2026-12-16 |
+
+- 対象外と不明のリリースの結果は、今までどおり `au-register-0.1` とする。
+- Brazilで3件のどれかが指定されたら、その規則を `release_mismatch` で飛ばし、`limitations` に `rule_source_unconfirmed_for_release` を足す。集約の `limitations` にも足すので、Business Ruleが1つもないUpdate Setでも分かる。
+- 3件のどれかを飛ばした結果は、`analysis_complete` がtrueにならない。今の決まりのままである。
+
+## 6 設計の論点（未承認）
+
+| # | 論点 | 案 | おすすめ（作業側） |
+|---|---|---|---|
+| 1 | 台帳の版の書き方 | A：リリースごとに分ける（§5）。B：全体を1つの新しい版に上げる | A。Bは、Australiaの結果の値も変わり、§2の論点7に反する |
+| 2 | JSON Schemaの変化 | A：`const` を2つの値の `enum` に広げ、形式の版（0.2・0.3）は上げない。B：形式の版を上げる | A。Australiaの結果は、古いSchemaでも通る。Brazilの結果は、対象外の時は古いSchemaで通っていたが、対象になると通らない。CHANGELOGに書く |
+| 3 | 3件を飛ばす理由 | A：`release_mismatch` と、新しい制限の文。B：今ある `source_unapproved` を使う | A。どの根拠も人の承認待ちなので、Bは3件だけの事情を表せない |
+| 4 | 運用者が設定で示したリリース | A：Brazilと示された時も、対象とする。B：観測できた時だけ | A。Australiaと同じ扱い |
+| 5 | kernelの比較の部品 | A：普段の判定と一緒に広げる。B：Australiaだけに残す | A。判定が2つに分かれると、後で食い違う |
+| 6 | 開発用の2つのファイル | A：Australiaだけの動きに固定する。B：Brazilにも広げる | A。配布せず、Brazilの根拠を使う作りもない |
+
+## 7 変える試験と、足す試験（未承認）
+
+期待を変えるもの。どれも、Brazilを `mismatched` とする所だけを変え、ほかのリリースの期待は残す。
+
+| ファイル | 変えること |
+|---|---|
+| `tests/review/release-family.test.ts` | Brazilを `matched` にする |
+| `tests/review/release-comparison.test.ts` | 運用者の設定がBrazilの時の期待 |
+| `tests/review/release-comparison-receipt.test.ts` | Brazilを観測した時の期待 |
+| `tests/review/development-release-adoption.test.ts` | Brazilを観測した時の期待 |
+| `tests/candidate/sl11-sl12-pk03.mjs` | 対象外の例に使うBrazilを、Zurichに替える。検査器のcommitも取り直す |
+
+足すもの：
+
+1. Brazilで11件が動き、指摘の根拠がBrazilのURL、題名、節、日付になること。
+2. Brazilで3件が飛ばされ、制限の文が資産と集約の両方に付くこと。
+3. BrazilのリリースにAustraliaの根拠や台帳の版を付けた結果、その逆、3件が動いたことにした結果が、どれも拒否されること。
+4. Australiaの結果が、変える前と1文字も変わらないこと。変える前のコードで作った結果と比べる。
+5. Zurich、Yokohama、Xanaduが、今までどおり止まること。
+6. 開発用の検索が、BrazilにAustraliaの根拠を返さないこと。
+7. 配布物の起動からBrazilのレビューまでが通ること（`stdio-review` と同じ形）。
+
+進め方の案：段1で `src` と試験とSchemaを変えてMacで全体を確かめ、段2で文書を直し、段3で候補を取り直して検証の票を作る。段ごとにレビューを受ける。
+
+- 変異の表のうち、`release-family` と `release-comparison` に触れる行の有無と、`sp2`・`f1` の配布物との比較の期待は、段3の票で調べ直す。
+- この設計で、コードの変更、検証の実行、PDIへの接続、push、公開は、決まらない。
