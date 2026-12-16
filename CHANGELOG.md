@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Removed
+
+- **Development-only review internals are no longer in the source tree.** These were never part of a published release; apart from the deprecated 1.16.1 tarball, which accidentally contained development-branch files, no published version included them, and they were reachable only by importing internal paths.
+  - `BoundedReadSession.prepareNewReviewComposition` no longer accepts the `synthetic_io` option. An own `synthetic_io` (enumerable or not, including `undefined`) or a Proxy as the options object is rejected synchronously with `invalid_input`; development builds accepted it and returned a Promise of a prepared summary, which could reject — for example with `internal_review_error` when the release binding was missing. (ED06)
+  - The fake I/O module `dist/servicenow/review-composition-fake-io.*` and the session's synthetic time continuation are removed; the release value modules under `dist/servicenow/review-kernel/` remain. (U3, U2)
+  - The status acceptance probe accessor `takeStatusAcceptanceProbe` is no longer exported. (ED02)
+  - The native status composition probe accessor `takeNativeStatusCompositionProbe` is no longer exported. (ED03)
+  - `BoundedUpdateSetSource` no longer accepts a creation object as its third argument, and `claimPrivateCompositionSource` is removed; a third argument other than an explicit `undefined`, or more than three arguments, is rejected synchronously with `invalid_input` without being read. (ED04)
+  - The tests and fixtures that existed only for these internals are removed. Guarantees that still apply are tested on the ordinary path or on the package-excluded, development-only injected native-diagnostic workflow.
+
 ### Fixed
 
 - Adapter regression tests now own cancellation and drain the original review before restoring mocks or clocks, preventing a timed-out case from leaving admission occupied for following cases. An isolated actual-Vitest-timeout regression preserves the original failure while checking cancellation, cleanup and same-principal recovery. Product deadlines and runtime behavior are unchanged.
