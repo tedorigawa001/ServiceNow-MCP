@@ -65,10 +65,16 @@ it('keeps run/cleanup kinds, null work and empty duty narrow and readonly at the
   const head="import {createNativeDiagnosticState,type Binding} from '../../src/review/abort-scope-evidence-native-diagnostic-state.js';\n"+
     priorTypes.map(n=>n.getText(ast)).join('\n')+'\nexport function prepare(){'+
     "const state=createNativeDiagnosticState();state.owner.bind(state.binding);const recovery:{state:typeof state;writer:ReturnType<typeof state.owner.writers>;preparation?:object;checkpoint?:string;status:'building'|'ready'|'failed'}={state,writer:state.owner.writers('release'),status:'building'};"+prefix;
+  // Both compiles read the same unchanged library and source files; parse each once. Only the probe file differs.
+  const parsed=new Map<string,ts.SourceFile|undefined>();
   const compile=(extra:string)=>{
     const source=head+extra+'\nreturn controlOwnerMatched;}',options:ts.CompilerOptions={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,strict:true,noEmit:true,skipLibCheck:true};
     const host=ts.createCompilerHost(options),get=host.getSourceFile;
-    host.getSourceFile=(file,language,...rest)=>file===name?ts.createSourceFile(file,source,language,true):get(file,language,...rest);
+    host.getSourceFile=(file,language,...rest)=>{
+      if(file===name)return ts.createSourceFile(file,source,language,true);
+      if(!parsed.has(file))parsed.set(file,get(file,language,...rest));
+      return parsed.get(file);
+    };
     return ts.getPreEmitDiagnostics(ts.createProgram([name],options,host));
   };
   expect(compile('')).toHaveLength(0);
