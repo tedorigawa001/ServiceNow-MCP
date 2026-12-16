@@ -27,7 +27,16 @@
 
 Claude・Cursor・VS Code などの AI ツールから、ServiceNow のインシデント・変更・CMDB・スクリプトなどをすべて自然言語で操作できます。
 
-### 開発版（未リリース）
+### v1.18 の変更
+
+- 読み取り専用のベストプラクティスレビューの内側を作り直しました。ツールと規則の追加はなく、既定の規則・上限・期限も変わりません
+- 最初の認証に失敗したとき、そのレビューの読み取りセッションをすぐに止めるようにしました。レビューの結果は変わりません
+- `dist/` の内部のパスを直接 import している場合だけ、次の点に注意してください。どれも開発中のビルドにあったもので、正式な機能として公開したことはありません（非推奨の 1.16.1 には、開発中のファイルが誤って入っていました）
+  - `takeStatusAcceptanceProbe` と `takeNativeStatusCompositionProbe` は export されません
+  - `BoundedReadSession.prepareNewReviewComposition` は `synthetic_io` を受け付けず、その場で `invalid_input` を投げます。以前の開発ビルドは Promise を返し、失敗は後から Promise の拒否として届きました
+- `dist/` の内部のファイルは公開 API ではなく、予告なく変更・削除することがあります。詳細は [CHANGELOG](CHANGELOG.md) を参照してください
+
+### ベストプラクティスレビュー（v1.16〜v1.17 で追加）
 
 - 明示指定の[AU-CL-006](docs/BEST_PRACTICE_UI_POLICY_CLIENT.md)を追加。Client Scriptのg_formによる必須・表示・読取専用制御をUI Policy検討の候補にします。複雑な処理やUI制約を一律違反とせず、適合性を確認項目として返します。既定3規則・上限は維持、合成検証のみです。
 - 明示指定の[AU-CL-002](docs/BEST_PRACTICE_CLIENT_LOOKUPS.md)を追加。Client ScriptのgetReference／GlideRecord get・queryを、受信側を区別した照会確認候補として返します。不要と断定せず、頻度・必要列・業務上の必要性を確認項目にします。実PDI検証は未実施です。
