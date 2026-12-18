@@ -48,11 +48,11 @@ Claude・Cursor・VS Code などの AI ツールから、ServiceNow のインシ
 - 明示指定の[AU-CL-003](docs/BEST_PRACTICE_ONLOAD_SCRATCHPAD.md)を追加。onLoadの取得入力を定数・実行時依存・情報不足に分け、可用性・鮮度・公開範囲の確認候補を返します。scratchpad移行を一律推奨せず、機密データ追加や自動移行は行いません。実PDI確認は未実施です。
 - 明示指定の[AU-CL-007](docs/BEST_PRACTICE_DOM_CLIENT.md)を追加。Client Scriptの文書由来とcreateElement由来のDOM検索を区別し、標準UIか自作DOMかを決めつけず確認候補を返します。同名の独自メソッドを除外し、受信側不明は未解決として残します。自動削除・置換や実PDI確認は行っていません。
 - 明示指定の[AU-CL-005](docs/BEST_PRACTICE_SETVALUE_CLIENT.md)を追加。Client Scriptのg_form由来の2引数setValueを、独自メソッド・3引数呼出しと区別して確認候補にします。参照列・表示値の可用性・追加通信を断定せず、照会追加や引数の自動挿入はしません。実PDI確認は未実施です。
-- 明示指定の[AU-QRY-002](docs/BEST_PRACTICE_FULLTEXT_QUERY_BR.md)を追加。BRの2引数addQueryと固定addEncodedQueryの全文検索条件を区別し、索引・検索設定の確認候補を返します。索引の有無・検索可否・違反は断定せず、索引作成やクエリ変更は実行しません。実PDI確認は未実施です。
+- 明示指定の[AU-QRY-002](docs/BEST_PRACTICE_FULLTEXT_QUERY_BR.md)を追加。BRの2引数addQueryと固定addEncodedQueryの全文検索条件を区別し、索引・検索設定の確認候補を返します。索引の有無・検索可否・違反は断定せず、索引作成やクエリ変更は実行しません。BrazilのPDIで動かしましたが（v1.18）、指摘の出る例は実機では未確認です。
 - 明示指定の[AU-BR-007](docs/BEST_PRACTICE_DISPLAY_WRITE_BR.md)を追加。保存値before_displayのBRでcurrentへの直接書込み・限定setterを確認候補にします。表示目的の変更を違反と断定せず、永続化要件を確認項目として返します。既定3規則・上限は維持、合成検証のみです。
 - 明示指定の[AU-BR-005](docs/BEST_PRACTICE_ABORT_ACTION_BR.md)を追加。before BRの中止後の呼出し・プロパティ書込みを、受信側・順序・早期return・if分岐を区別して候補化します。必要な後処理を違反と断定せず、未対応経路は未解決。既定3規則・上限は維持し、合成検証のみです。
 - 明示指定の[AU-BR-004](docs/BEST_PRACTICE_TOP_LEVEL_BINDINGS_BR.md)を追加。BRのトップレベル変数候補を関数/ブロックlocalと区別し、共有の意図は確認項目として返します。Global-tableとglobal scopeを混同せず、自動除外や承認はしません。既定3規則は維持、今回の追加分は合成検証のみです。
-- `AU-QRY-001`を明示指定する[BR限定のaddQueryレビュー](docs/BEST_PRACTICE_QUERY_LIKE_BR.md)を追加。ローカルGlideRecord系の3引数・リテラル`LIKE`を候補化し、encoded queryのLIKEは対象外。未解決は制限として返します。既定3規則は維持し、今回の追加分は合成検証のみ・PDI未検証です。
+- `AU-QRY-001`を明示指定する[BR限定のaddQueryレビュー](docs/BEST_PRACTICE_QUERY_LIKE_BR.md)を追加。ローカルGlideRecord系の3引数・リテラル`LIKE`を候補化し、encoded queryのLIKEは対象外。未解決は制限として返します。既定3規則は維持します。追加した時点では合成検証のみでした。BrazilのPDIで動かしましたが（v1.18）、指摘の出る例は実機では未確認です。
 - 読み取り専用PoC `review_update_set_best_practices` を登録。AustraliaとBrazil（v1.18〜）のUpdate Set payloadを対象に、3規則の候補と公式根拠を本文なしのJSONで返します。BR/Client Scriptの規則を評価するときは`selection_mode=review_targets`を明示し、0.3 JSONの制限・取得範囲を確認してください。[PDI対象選択E2Eは5成功・0スキップ](docs/E2E_BEST_PRACTICE_TARGET_SELECTION_2026-10-18.md)：既存BR10件への解析到達と省略時の0.2互換性を確認しました。[非アクティブ合成Client ScriptのE2E](docs/E2E_BEST_PRACTICE_CLIENT_FIXTURE_2026-10-18.md)でもAU-CL-004の候補1件を確認しました。件数・受信量・全体60秒の上限は不変です。UI実行、人による規則承認・独立品質評価は未確認で、「安全」「違反確定」を意味しません。詳細は[利用例・制限](docs/BEST_PRACTICE_BP5_MCP_REGISTRATION.md)。
 
 ### v1.13 ハイライト
@@ -889,7 +889,8 @@ npm run lint         # ESLint
 Now Assist はメタデータ取得のみで、AI 推論・生成・プレイブック起動は未検証です。
 
 MCP登録時点のE2Eコード静的集計記録は **241／503 ツール（約47.9%）**です（今回追加した試験を含む全体対象数の再集計ではありません）。
-ベストプラクティスレビューは今回、実機の取得/集約2件成功・payload解析1件スキップで、詳細は[検証記録](docs/E2E_BEST_PRACTICE_REVIEW_2026-10-18.md)を参照してください。
+ベストプラクティスレビューは、2026-10-18の時点で、実機の取得/集約2件成功・payload解析1件スキップで、詳細は[検証記録](docs/E2E_BEST_PRACTICE_REVIEW_2026-10-18.md)を参照してください。
+v1.18では、BrazilのPDIで読み取り専用のレビューを5回動かし、6件の試験がすべて成功しました（2026-12-17）。解析したのはBusiness Rule 10件で、指摘は0件でした。動いた規則は `AU-BR-001`・`AU-BR-002`・`AU-QRY-001`・`AU-QRY-002` の4つで、Client Scriptの規則は実機では動いていません。詳細は[リリース1.18.0の記録](docs/BEST_PRACTICE_RELEASE_1_18_0_RECORD.md)の§13を参照してください。
 これはコード行・分岐のカバレッジや、全241ツールの実機成功率を示す数値ではありません。
 テスト件数は変更されるため、通常テストの最新件数は `npm test` の実行結果を参照してください。
 
@@ -950,7 +951,7 @@ Model Context Protocol の略で、AI クライアントが外部ツールを呼
 ## コントリビュート
 
 [CONTRIBUTING.md](CONTRIBUTING.md) をお読みの上、Pull Request をお送りください。  
-バグ報告・機能要望 → [Issue を開く](../../issues)
+バグ報告・機能要望 → [Issue を開く](https://github.com/tedorigawa001/ServiceNow-MCP/issues)
 
 ---
 
