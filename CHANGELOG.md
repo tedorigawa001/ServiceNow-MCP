@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [1.18.0] — unreleased
+## [1.18.0] — 2026-12-18
 
 Adds Brazil support to the read-only best-practice review and reworks its internals. It adds no tools or review rules, and the defaults, limits and deadlines are unchanged.
 
