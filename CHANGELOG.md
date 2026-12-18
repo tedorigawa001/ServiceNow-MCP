@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Docker: the image now builds and runs on Node 22 (was Node 20, which the package no longer supports).
 
+### Security
+
+- Lockfile refreshed with `npm audit fix` (2026-12-18). The one runtime change is `cross-spawn` 7.0.6 → 7.1.2 (via `@modelcontextprotocol/sdk`; Windows command-injection advisories [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)); the server code does not import `cross-spawn` or the SDK's stdio client. Dev-only: `vite` 8.3.5 → 8.4.4 and `minimatch` 11.0.9 → 11.0.18. `npm audit --omit=dev` now reports 0; the full audit still reports 7 (5 moderate, 2 high), all under the dev-only `exceljs` 4.4.0, for which npm offers no non-breaking fix.
+
 ## [1.18.0] — 2026-12-18
 
 Adds Brazil support to the read-only best-practice review and reworks its internals. It adds no tools or review rules, and the defaults, limits and deadlines are unchanged.
