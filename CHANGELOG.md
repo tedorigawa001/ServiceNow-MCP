@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Security
 
 - Lockfile refreshed with `npm audit fix` (2026-12-18). The one runtime change is `cross-spawn` 7.0.6 → 7.1.2 (via `@modelcontextprotocol/sdk`; Windows command-injection advisories [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)); the server code does not import `cross-spawn` or the SDK's stdio client. Dev-only: `vite` 8.3.5 → 8.4.4 and `minimatch` 11.0.9 → 11.0.18. `npm audit --omit=dev` now reports 0; the full audit still reports 7 (5 moderate, 2 high), all under the dev-only `exceljs` 4.4.0, for which npm offers no non-breaking fix.
+- Rust (`native/r2-outer`, not published or packaged): `serde_json` 1.0.149 → 1.0.157, clearing RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. The 1,031 Rust tests pass before and after. `chrono` 0.4.44 is still flagged as unmaintained (RUSTSEC-2026-0543), with no fixed version.
 
 ## [1.18.0] — 2026-12-18
 
