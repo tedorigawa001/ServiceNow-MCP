@@ -143,7 +143,7 @@ curl -X POST "https://dev12345.service-now.com/oauth_token.do" \
 Start servicenow-mcp and verify OAuth authentication:
 
 ```bash
-cd servicenow-mcp
+cd ServiceNow-MCP
 npm run build
 npm start
 ```

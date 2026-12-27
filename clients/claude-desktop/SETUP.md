@@ -12,7 +12,7 @@ Configure the ServiceNow MCP server with Claude Desktop.
 
 ```bash
 git clone https://github.com/tedorigawa001/ServiceNow-MCP.git
-cd servicenow-mcp
+cd ServiceNow-MCP
 npm install
 npm run build
 ```

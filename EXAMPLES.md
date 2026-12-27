@@ -249,7 +249,7 @@ curl http://localhost:3100/api/health
 ### First-time setup
 ```bash
 git clone https://github.com/tedorigawa001/ServiceNow-MCP.git
-cd servicenow-mcp && npm install && npm run build
+cd ServiceNow-MCP && npm install && npm run build
 npm run setup
 # Wizard: URL → auth → test connection → tool package → AI client selection → done
 ```

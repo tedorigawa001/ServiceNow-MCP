@@ -32,7 +32,7 @@ The fastest way to get started — no config file editing required.
 ```bash
 # Clone and build (Node.js 22.12+ required)
 git clone https://github.com/tedorigawa001/ServiceNow-MCP.git
-cd servicenow-mcp
+cd ServiceNow-MCP
 npm install
 npm run build
 
@@ -87,7 +87,7 @@ node dist/cli/index.js auth whoami       # Show active ServiceNow user
 
 ```bash
 git clone https://github.com/tedorigawa001/ServiceNow-MCP.git
-cd servicenow-mcp
+cd ServiceNow-MCP
 npm install
 npm run build
 ```
