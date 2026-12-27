@@ -915,7 +915,7 @@ Yes. Define dev / staging / prod in `instances.json`, then just say "Switch to t
 | [docs/NOW_ASSIST.md](docs/NOW_ASSIST.md) | Now Assist / AI integration |
 | [docs/ATF.md](docs/ATF.md) | ATF testing guide |
 | [EXAMPLES.md](EXAMPLES.md) | 120+ practical examples |
-| [SECURITY.md](SECURITY.md) | Security policy and vulnerability reporting (Japanese) |
+| [SECURITY.md](SECURITY.md) | Security policy and vulnerability reporting |
 | [CHANGELOG.md](CHANGELOG.md) | Change history |
 
 ---
