@@ -1,6 +1,6 @@
 # servicenow-mcp — Usage Examples
 
-This document provides real-world examples of using the servicenow-mcp server (400+ tools across all ServiceNow modules).
+This document provides real-world examples of using the servicenow-mcp server (503 tools across all ServiceNow modules).
 
 ## Table of Contents
 
