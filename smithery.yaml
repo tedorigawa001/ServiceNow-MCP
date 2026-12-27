@@ -5,12 +5,12 @@
 name: servicenow-mcp
 displayName: servicenow-mcp — ServiceNow MCP Server
 description: >
-  400+ tools across all ServiceNow modules — ITSM, ITOM, CMDB, HRSD, CSM,
+  503 tools across all ServiceNow modules — ITSM, ITOM, CMDB, HRSD, CSM,
   Flow Designer, App Studio, ATF, Performance Analytics, Now Assist and more.
-  Multi-instance support, 14 role-based tool packages, 5-tier permissions,
+  Multi-instance support, 14 role-based tool packages, tiered permissions,
   slash commands and @ mention resources built in.
 
-version: "1.0.2"
+version: "1.18.0"
 license: MIT
 homepage: https://github.com/tedorigawa001/ServiceNow-MCP
 repository: https://github.com/tedorigawa001/ServiceNow-MCP
@@ -74,7 +74,7 @@ config:
 
   - id: toolPackage
     name: Tool Package
-    description: Load a role-specific subset of tools instead of all 400+
+    description: Load a role-specific subset of tools instead of all 503
     type: select
     options:
       - value: full
