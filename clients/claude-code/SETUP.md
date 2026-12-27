@@ -23,26 +23,24 @@ npm run build
 
 ```bash
 claude mcp add servicenow \
-  --command "node" \
-  --args "/absolute/path/to/servicenow-mcp/dist/server.js" \
   --env SERVICENOW_INSTANCE_URL="https://yourinstance.service-now.com" \
   --env SERVICENOW_OAUTH_CLIENT_ID="your_client_id" \
   --env SERVICENOW_OAUTH_CLIENT_SECRET="your_client_secret" \
-  --env WRITE_ENABLED="false"
+  --env WRITE_ENABLED="false" \
+  -- node /absolute/path/to/servicenow-mcp/dist/server.js
 ```
 
 ### Password Grant (Run as a specific user)
 
 ```bash
 claude mcp add servicenow \
-  --command "node" \
-  --args "/absolute/path/to/servicenow-mcp/dist/server.js" \
   --env SERVICENOW_INSTANCE_URL="https://yourinstance.service-now.com" \
   --env SERVICENOW_OAUTH_CLIENT_ID="your_client_id" \
   --env SERVICENOW_OAUTH_CLIENT_SECRET="your_client_secret" \
   --env SERVICENOW_OAUTH_USERNAME="your_username" \
   --env SERVICENOW_OAUTH_PASSWORD="your_password" \
-  --env WRITE_ENABLED="false"
+  --env WRITE_ENABLED="false" \
+  -- node /absolute/path/to/servicenow-mcp/dist/server.js
 ```
 
 ## Step 3: Verify
@@ -75,12 +73,11 @@ To create and update records, re-add with `WRITE_ENABLED=true`:
 ```bash
 claude mcp remove servicenow
 claude mcp add servicenow \
-  --command "node" \
-  --args "/absolute/path/to/servicenow-mcp/dist/server.js" \
   --env SERVICENOW_INSTANCE_URL="https://yourinstance.service-now.com" \
   --env SERVICENOW_OAUTH_CLIENT_ID="your_client_id" \
   --env SERVICENOW_OAUTH_CLIENT_SECRET="your_client_secret" \
-  --env WRITE_ENABLED="true"
+  --env WRITE_ENABLED="true" \
+  -- node /absolute/path/to/servicenow-mcp/dist/server.js
 ```
 
 ## Role-Based Tool Packages

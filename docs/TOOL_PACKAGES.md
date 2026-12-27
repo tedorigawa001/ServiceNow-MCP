@@ -6,13 +6,13 @@ Set `MCP_TOOL_PACKAGE` in your environment to load a role-specific subset of too
 
 | Package | Target Role | Tool Count |
 |---------|-------------|------------|
-| `full` | All roles (default) | 400+ |
+| `full` | All roles (default) | 503 |
 | `service_desk` | IT help desk agent | 28 |
 | `change_coordinator` | Change manager | 19 |
 | `knowledge_author` | KB content creator | 13 |
 | `catalog_builder` | Catalog administrator | 20 |
 | `system_administrator` | SysAdmin | 85 |
-| `platform_developer` | Platform developer | 44 |
+| `platform_developer` | Platform developer | 45 |
 | `itom_engineer` | ITOM/CMDB engineer | 40 |
 | `secops_analyst` | Security Operations / Vulnerability Response analyst | 103 |
 | `agile_manager` | Agile team lead | 13 |
@@ -40,7 +40,7 @@ MCP_TOOL_PACKAGE=service_desk node dist/server.js
 ## Package Definitions
 
 ### full
-All 400+ tools. Default when `MCP_TOOL_PACKAGE` is not set.
+All 503 tools. Default when `MCP_TOOL_PACKAGE` is not set.
 
 ### service_desk
 Tools for IT help desk agents handling incidents, requests, and approvals.
