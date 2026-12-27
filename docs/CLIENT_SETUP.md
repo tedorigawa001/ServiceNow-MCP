@@ -20,24 +20,24 @@ Claude Code discovers MCP servers via the `claude mcp add` command.
 
 ```bash
 claude mcp add servicenow \
-  --command "node /absolute/path/to/servicenow-mcp/dist/server.js" \
   --env SERVICENOW_INSTANCE_URL=https://yourinstance.service-now.com \
   --env SERVICENOW_OAUTH_CLIENT_ID=your_client_id \
   --env SERVICENOW_OAUTH_CLIENT_SECRET=your_client_secret \
-  --env WRITE_ENABLED=false
+  --env WRITE_ENABLED=false \
+  -- node /absolute/path/to/servicenow-mcp/dist/server.js
 ```
 
 ### Password Grant (Run as a specific user)
 
 ```bash
 claude mcp add servicenow \
-  --command "node /absolute/path/to/servicenow-mcp/dist/server.js" \
   --env SERVICENOW_INSTANCE_URL=https://yourinstance.service-now.com \
   --env SERVICENOW_OAUTH_CLIENT_ID=your_client_id \
   --env SERVICENOW_OAUTH_CLIENT_SECRET=your_client_secret \
   --env SERVICENOW_OAUTH_USERNAME=your_username \
   --env SERVICENOW_OAUTH_PASSWORD=your_password \
-  --env WRITE_ENABLED=false
+  --env WRITE_ENABLED=false \
+  -- node /absolute/path/to/servicenow-mcp/dist/server.js
 ```
 
 ### Test

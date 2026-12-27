@@ -101,11 +101,12 @@ Includes:
 Tools for platform developers managing scripts, automations, and security rules.
 
 Includes:
-- Full scripting tools (business rules, script includes, client scripts; `execute_background_script` runs the script in a run-once Scheduled Script Execution and returns its `return` value)
+- Full scripting tools (business rules, script includes, client scripts)
 - UI Policies and UI Actions (create/update)
 - ACL rule management
 - Changeset management
 - Read-only Update Set SCA (`scan_update_set_sca`)
+- Read-only best-practice review of Update Sets (`review_update_set_best_practices`)
 - ATF testing tools
 - Core read tools
 - Requires: `SCRIPTING_ENABLED=true`, `ATF_ENABLED=true`
