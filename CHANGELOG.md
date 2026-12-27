@@ -8,9 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- `README.md`, the labels of its Docker diagram and `SECURITY.md` are now in English. The Japanese versions are no longer kept.
+- The README's Cursor example is now read-only, and the README lists the number of tools in each package.
+- `SECURITY.md` now asks for vulnerability reports only through GitHub Security Advisories, and states what the server logs and where the setup wizard and `auth login` store credentials.
+- `server.json` and `smithery.yaml` are brought up to 1.18.0. `server.json` now points to the npm package, starts it with the `server` argument, and passes validation against the 2025-12-11 registry schema. The Smithery format was not validated.
+
 ### Fixed
 
+- CLI: the banner and the setup wizard now show the current number of tools (503). The `package.json` description and `EXAMPLES.md` are corrected in the same way.
 - Docker: the image now builds and runs on Node 22 (was Node 20, which the package no longer supports).
+- Documentation:
+  - The `claude mcp add` commands now pass the server command after `--`; the documented `--command` option is rejected by Claude Code.
+  - The Docker HTTP example now sets `MCP_HTTP_AUTH_TOKEN`, without which requests are rejected.
+  - The README no longer names a tool that does not exist (`list_incidents`), and now covers the `ATF_ENABLED` permission tier.
+  - `docs/TOOL_PACKAGES.md` gives the current tool counts and the correct contents of `platform_developer`.
+  - Setup steps use the actual clone folder name (`ServiceNow-MCP`).
+
+### Removed
+
+- Documentation for features the server does not have: a REST API server, SSO/OIDC, an audit log, an organization policy file, a table allowlist and `.env.example`. No code was removed. The Streamable HTTP transport (`/mcp`) is documented instead, and the Lovable guide no longer passes an API key to browser code.
 
 ### Security
 
