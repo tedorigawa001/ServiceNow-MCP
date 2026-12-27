@@ -11,17 +11,14 @@ This document provides real-world examples of using the servicenow-mcp server (4
 - [Core Platform Examples](#core-platform-examples)
 - [CMDB Examples](#cmdb-examples)
 - [ITOM Examples](#itom-examples)
-- [System Properties Examples](#system-properties-examples)
-- [Update Set Examples](#update-set-examples)
 
 ### ITSM & Service Management
 - [ITSM Examples](#itsm-examples)
-- [Change Management Examples](#change-management-examples)
+- [Change Request Example](#example-14-create-change-request-write-operation)
 
 ### Development & Automation
 - [Scripting Enhancement Examples](#scripting-enhancement-examples)
 - [Flow Designer Examples](#flow-designer-examples)
-- [DevOps & Pipeline Examples](#devops--pipeline-examples)
 
 ### Portals & Integration
 - [Service Portal & Widget Examples](#service-portal--widget-examples)
@@ -32,11 +29,10 @@ This document provides real-world examples of using the servicenow-mcp server (4
 - [Performance Analytics Examples](#performance-analytics-examples)
 - [Natural Language Examples](#natural-language-examples)
 
-### HR, CSM & Asset Management
-- [HRSD Examples](#hrsd-examples)
-- [CSM Examples](#csm-examples)
-- [IT Asset Management Examples](#it-asset-management-examples)
-- [Virtual Agent Examples](#virtual-agent-examples)
+### HR, CSM & Virtual Agent
+- [HRSD Examples](#hr-service-delivery-hrsd-examples)
+- [CSM Examples](#customer-service-management-csm-examples)
+- [Virtual Agent Example](#example-67-virtual-agent--list-topics)
 
 ### App Studio & New Capabilities
 - [Scoped Application Examples](#scoped-application-examples)
