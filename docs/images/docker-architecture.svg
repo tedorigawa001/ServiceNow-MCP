@@ -23,27 +23,27 @@
 
   <!-- Host PC Bounding Box -->
   <rect class="host" x="40" y="40" width="400" height="320" />
-  <text class="text title" x="60" y="70">💻 ホスト PC (Host PC)</text>
+  <text class="text title" x="60" y="70">💻 Host PC</text>
 
   <!-- AI Client -->
   <rect class="ai" x="80" y="100" width="320" height="60" />
-  <text class="text title" x="100" y="135">🤖 AI クライアント</text>
+  <text class="text title" x="100" y="135">🤖 AI client</text>
   <text class="text" x="240" y="135">(Claude Desktop / Cursor)</text>
 
   <!-- Stdio Arrow -->
   <line class="arrow" x1="240" y1="160" x2="240" y2="240" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-reverse)"/>
   <rect fill="#ffffff" x="150" y="190" width="180" height="20" rx="4" ry="4" stroke="#e2e8f0" stroke-width="1" />
-  <text class="arrow-text" x="240" y="204">↕ stdio (MCP プロトコル)</text>
+  <text class="arrow-text" x="240" y="204">↕ stdio (MCP protocol)</text>
 
   <!-- Docker Container -->
   <rect class="docker" x="80" y="240" width="320" height="80" />
-  <text class="text title" x="100" y="275">🐳 Docker コンテナ</text>
-  <text class="text" x="100" y="300">servicenow-mcp サーバー</text>
+  <text class="text title" x="100" y="275">🐳 Docker container</text>
+  <text class="text" x="100" y="300">servicenow-mcp server</text>
 
   <!-- ServiceNow -->
   <rect class="sn" x="540" y="240" width="220" height="80" />
   <text class="text title" x="560" y="275">☁️ ServiceNow</text>
-  <text class="text" x="560" y="300">インスタンス</text>
+  <text class="text" x="560" y="300">Instance</text>
 
   <!-- HTTPS Arrow -->
   <line class="arrow" x1="400" y1="280" x2="540" y2="280" marker-end="url(#arrowhead)" marker-start="url(#arrowhead-reverse)"/>

@@ -7,7 +7,7 @@
 ```
 
 # ⛩️ servicenow-mcp ⛩️
-### ⚔️ 武士道 (BUSHIDO) エディション ⚔️
+### ⚔️ BUSHIDO (武士道) Edition ⚔️
 
 <br/>
 
@@ -21,79 +21,88 @@
 
 <br/>
 
-## AI から ServiceNow を自然言語で操作する MCP サーバー
+## An MCP server for working with ServiceNow in natural language
 
-> **ローカル PC で動作 · 503 ツール · 5 分セットアップ · MIT ライセンス**
+> **Runs on your own PC · 503 tools · 5-minute setup · MIT license**
 
-Claude・Cursor・VS Code などの AI ツールから、ServiceNow のインシデント・変更・CMDB・スクリプトなどをすべて自然言語で操作できます。
+Work with ServiceNow incidents, changes, CMDB, scripts and more in natural language from AI tools such as Claude, Cursor and VS Code.
 
-### v1.18 の変更
+### What's new in v1.18
 
-- 読み取り専用のベストプラクティスレビューが、Brazil のインスタンスに対応しました（これまでは Australia だけ）
-  - 14 規則のうち 11 規則（既定の 3 規則を含む）が動き、指摘には Brazil 版の公式文書が付きます
-  - `AU-BR-004`・`AU-BR-005`・`AU-BR-007` は、Brazil 版の根拠を確認できていないため、Brazil では動かさず、飛ばしたことを結果に書きます。詳細は [Brazil の台帳](docs/BEST_PRACTICE_REGISTER_BRAZIL.md) を参照してください
-  - 結果の台帳の版に `br-register-0.1` が加わりました。古い JSON Schema で結果を検査している場合は、新しい [schemas/](schemas/) に替えてください。Australia の結果は変わりません
-- レビューの内側を作り直しました。ツールと規則の追加はなく、既定の規則・上限・期限も変わりません
-- 最初の認証に失敗したとき、そのレビューの読み取りセッションをすぐに止めるようにしました。レビューの結果は変わりません
-- `dist/` の内部のパスを直接 import している場合だけ、次の点に注意してください。どれも開発中のビルドにあったもので、正式な機能として公開したことはありません（非推奨の 1.16.1 には、開発中のファイルが誤って入っていました）
-  - `takeStatusAcceptanceProbe` と `takeNativeStatusCompositionProbe` は export されません
-  - `BoundedReadSession.prepareNewReviewComposition` は `synthetic_io` を受け付けず、その場で `invalid_input` を投げます。以前の開発ビルドは Promise を返し、失敗は後から Promise の拒否として届きました
-- `dist/` の内部のファイルは公開 API ではなく、予告なく変更・削除することがあります。詳細は [CHANGELOG](CHANGELOG.md) を参照してください
+- The read-only best-practice review now supports Brazil instances (previously Australia only)
+  - 11 of the 14 rules, including the three defaults, run on Brazil, and their findings cite the Brazil documentation
+  - `AU-BR-004`, `AU-BR-005` and `AU-BR-007` do not run on Brazil because no Brazil source could be confirmed for them; the result records that they were skipped. See the [Brazil register](docs/BEST_PRACTICE_REGISTER_BRAZIL.md) (Japanese)
+  - Results can now carry the register version `br-register-0.1`. If you validate results against an older copy of the JSON Schema, replace it with the files in [schemas/](schemas/). Australia results are unchanged
+- The review's internals were reworked. No tools or rules were added, and the default rules, limits and deadlines are unchanged
+- When the first authentication attempt fails, the review's read session now stops immediately. Review outcomes are unchanged
+- The following matters only if you import internal paths under `dist/` directly. These existed in development builds and were never published as a supported feature (the deprecated 1.16.1 accidentally contained development files)
+  - `takeStatusAcceptanceProbe` and `takeNativeStatusCompositionProbe` are not exported
+  - `BoundedReadSession.prepareNewReviewComposition` does not accept `synthetic_io` and throws `invalid_input` synchronously. Earlier development builds returned a Promise, and failures arrived later as a rejection
+- Files under `dist/` are internal, not a public API, and may change or be removed without notice. See the [CHANGELOG](CHANGELOG.md) for details
 
-### ベストプラクティスレビュー（v1.16〜v1.17 で追加）
+### Best-practice review (added in v1.16–v1.17)
 
-- 明示指定の[AU-CL-006](docs/BEST_PRACTICE_UI_POLICY_CLIENT.md)を追加。Client Scriptのg_formによる必須・表示・読取専用制御をUI Policy検討の候補にします。複雑な処理やUI制約を一律違反とせず、適合性を確認項目として返します。既定3規則・上限は維持、合成検証のみです。
-- 明示指定の[AU-CL-002](docs/BEST_PRACTICE_CLIENT_LOOKUPS.md)を追加。Client ScriptのgetReference／GlideRecord get・queryを、受信側を区別した照会確認候補として返します。不要と断定せず、頻度・必要列・業務上の必要性を確認項目にします。実PDI検証は未実施です。
-- 明示指定の[AU-CL-008](docs/BEST_PRACTICE_ONCHANGE_LOADING.md)を追加。onChangeのClient Scriptで、読込フラグのガードと照会箇所を区別し、読込時にも必要かを確認する候補として返します。単なるisLoadingへの言及や別イベントを同一視せず、自動return追加はしません。合成検証のみです。
-- 明示指定の[AU-CL-003](docs/BEST_PRACTICE_ONLOAD_SCRATCHPAD.md)を追加。onLoadの取得入力を定数・実行時依存・情報不足に分け、可用性・鮮度・公開範囲の確認候補を返します。scratchpad移行を一律推奨せず、機密データ追加や自動移行は行いません。実PDI確認は未実施です。
-- 明示指定の[AU-CL-007](docs/BEST_PRACTICE_DOM_CLIENT.md)を追加。Client Scriptの文書由来とcreateElement由来のDOM検索を区別し、標準UIか自作DOMかを決めつけず確認候補を返します。同名の独自メソッドを除外し、受信側不明は未解決として残します。自動削除・置換や実PDI確認は行っていません。
-- 明示指定の[AU-CL-005](docs/BEST_PRACTICE_SETVALUE_CLIENT.md)を追加。Client Scriptのg_form由来の2引数setValueを、独自メソッド・3引数呼出しと区別して確認候補にします。参照列・表示値の可用性・追加通信を断定せず、照会追加や引数の自動挿入はしません。実PDI確認は未実施です。
-- 明示指定の[AU-QRY-002](docs/BEST_PRACTICE_FULLTEXT_QUERY_BR.md)を追加。BRの2引数addQueryと固定addEncodedQueryの全文検索条件を区別し、索引・検索設定の確認候補を返します。索引の有無・検索可否・違反は断定せず、索引作成やクエリ変更は実行しません。BrazilのPDIで動かしましたが（v1.18）、指摘の出る例は実機では未確認です。
-- 明示指定の[AU-BR-007](docs/BEST_PRACTICE_DISPLAY_WRITE_BR.md)を追加。保存値before_displayのBRでcurrentへの直接書込み・限定setterを確認候補にします。表示目的の変更を違反と断定せず、永続化要件を確認項目として返します。既定3規則・上限は維持、合成検証のみです。
-- 明示指定の[AU-BR-005](docs/BEST_PRACTICE_ABORT_ACTION_BR.md)を追加。before BRの中止後の呼出し・プロパティ書込みを、受信側・順序・早期return・if分岐を区別して候補化します。必要な後処理を違反と断定せず、未対応経路は未解決。既定3規則・上限は維持し、合成検証のみです。
-- 明示指定の[AU-BR-004](docs/BEST_PRACTICE_TOP_LEVEL_BINDINGS_BR.md)を追加。BRのトップレベル変数候補を関数/ブロックlocalと区別し、共有の意図は確認項目として返します。Global-tableとglobal scopeを混同せず、自動除外や承認はしません。既定3規則は維持、今回の追加分は合成検証のみです。
-- `AU-QRY-001`を明示指定する[BR限定のaddQueryレビュー](docs/BEST_PRACTICE_QUERY_LIKE_BR.md)を追加。ローカルGlideRecord系の3引数・リテラル`LIKE`を候補化し、encoded queryのLIKEは対象外。未解決は制限として返します。既定3規則は維持します。追加した時点では合成検証のみでした。BrazilのPDIで動かしましたが（v1.18）、指摘の出る例は実機では未確認です。
-- 読み取り専用PoC `review_update_set_best_practices` を登録。AustraliaとBrazil（v1.18〜）のUpdate Set payloadを対象に、3規則の候補と公式根拠を本文なしのJSONで返します。BR/Client Scriptの規則を評価するときは`selection_mode=review_targets`を明示し、0.3 JSONの制限・取得範囲を確認してください。[PDI対象選択E2Eは5成功・0スキップ](docs/E2E_BEST_PRACTICE_TARGET_SELECTION_2026-10-18.md)：既存BR10件への解析到達と省略時の0.2互換性を確認しました。[非アクティブ合成Client ScriptのE2E](docs/E2E_BEST_PRACTICE_CLIENT_FIXTURE_2026-10-18.md)でもAU-CL-004の候補1件を確認しました。件数・受信量・全体60秒の上限は不変です。UI実行、人による規則承認・独立品質評価は未確認で、「安全」「違反確定」を意味しません。詳細は[利用例・制限](docs/BEST_PRACTICE_BP5_MCP_REGISTRATION.md)。
+The rule documents linked below are in Japanese.
 
-### v1.13 ハイライト
+- `review_update_set_best_practices` is a read-only PoC. It reviews Update Set payloads on Australia and Brazil (v1.18+) instances and returns candidates for three default rules, with official sources, as JSON that contains no source code.
+  - To evaluate the Business Rule (BR) and Client Script rules, set `selection_mode=review_targets` explicitly and check the limitations and coverage in the 0.3 JSON.
+  - The [target-selection E2E on a PDI passed 5 tests with 0 skipped](docs/E2E_BEST_PRACTICE_TARGET_SELECTION_2026-10-18.md): it reached analysis of 10 existing BRs and confirmed 0.2 compatibility when the option is omitted. The [E2E with an inactive synthetic Client Script](docs/E2E_BEST_PRACTICE_CLIENT_FIXTURE_2026-10-18.md) also confirmed one AU-CL-004 candidate.
+  - The limits on record count, bytes received and total time (60 seconds) are unchanged. Running it from the UI, human approval of the rules and independent quality evaluation have not been verified. A result does not mean "safe" or "confirmed violation". See [usage and limitations](docs/BEST_PRACTICE_BP5_MCP_REGISTRATION.md).
+- The following rules run only when you request them explicitly. The three default rules and the limits stay the same.
 
-- **Node.js 22.12 以上が必要です**（v1.12.0〜）。Node 20 は 2026 年 4 月に EOL を迎えました。MCP クライアント設定の `command` が Node 22.12 以上を起動することを確認してください
-- Excel 取り込み（`import_excel_to_import_set`）を、外部ライブラリを使わない読み取り専用パーサに置き換え。インストール時の依存が 231 → 137 パッケージ・65 MB → 31 MB になり、`npm audit` は 0 件
-- Excel 取り込みの改善: 空行より後の行も取り込む（従来は欠落）、ヘッダー行の数式は拒否、和暦など日本語の組み込み日付書式を日付として取り込む
-- stdio で起動したとき、`.env` の読み込みメッセージが stdout に混ざってプロトコルを壊す問題を修正（v1.11.8）
+| Rule | What it returns as a candidate for review | Not claimed / not done | Verification |
+|------|-------------------------------------------|------------------------|--------------|
+| [AU-CL-002](docs/BEST_PRACTICE_CLIENT_LOOKUPS.md) | `getReference` and GlideRecord `get` / `query` lookups in Client Scripts, distinguished by receiver | Does not call a lookup unnecessary; frequency, needed columns and business need are items to check | Not verified on a real PDI |
+| [AU-CL-003](docs/BEST_PRACTICE_ONLOAD_SCRATCHPAD.md) | onLoad lookups, with inputs classified as constant, runtime-dependent or insufficient information, for checking availability, freshness and exposure | Does not recommend scratchpad across the board, add sensitive data or migrate automatically | Not verified on a real PDI |
+| [AU-CL-005](docs/BEST_PRACTICE_SETVALUE_CLIENT.md) | Two-argument `setValue` calls from `g_form`, distinguished from custom methods and three-argument calls | Does not assert reference columns, display-value availability or extra traffic; adds no lookups or arguments | Not verified on a real PDI |
+| [AU-CL-006](docs/BEST_PRACTICE_UI_POLICY_CLIENT.md) | Mandatory, visible and read-only control through `g_form` that may fit a UI Policy | Does not treat complex logic or UI constraints as violations; suitability is an item to check | Synthetic data only |
+| [AU-CL-007](docs/BEST_PRACTICE_DOM_CLIENT.md) | DOM lookups, distinguishing document-derived from `createElement`-derived | Does not decide whether the DOM is standard UI or custom; excludes custom methods of the same name; unknown receivers stay unresolved; no automatic removal or replacement | Not verified on a real PDI |
+| [AU-CL-008](docs/BEST_PRACTICE_ONCHANGE_LOADING.md) | Lookups in onChange Client Scripts, with the loading-flag guard distinguished, for checking whether they are needed during load | Does not equate a mere mention of `isLoading` or another event with a guard; adds no `return` | Synthetic data only |
+| [AU-BR-004](docs/BEST_PRACTICE_TOP_LEVEL_BINDINGS_BR.md) | Top-level variables in BRs, distinguished from function- and block-local ones | Intent to share is an item to check; does not confuse the Global table with global scope; no automatic exclusion or approval | Synthetic data only; does not run on Brazil |
+| [AU-BR-005](docs/BEST_PRACTICE_ABORT_ACTION_BR.md) | Calls and property writes after an abort in a before BR, considering receiver, order, early return and `if` branches | Does not call necessary follow-up processing a violation; unsupported paths stay unresolved | Synthetic data only; does not run on Brazil |
+| [AU-BR-007](docs/BEST_PRACTICE_DISPLAY_WRITE_BR.md) | Direct writes to `current` and a limited set of setters in BRs stored as `before_display` | Does not call changes made for display a violation; persistence requirements are an item to check | Synthetic data only; does not run on Brazil |
+| [AU-QRY-001](docs/BEST_PRACTICE_QUERY_LIKE_BR.md) | Three-argument `addQuery` with a literal `LIKE` on local GlideRecord-family objects in BRs | `LIKE` in encoded queries is out of scope; unresolved cases are returned as limitations | Ran on a Brazil PDI (v1.18), but no finding has been observed on a real instance |
+| [AU-QRY-002](docs/BEST_PRACTICE_FULLTEXT_QUERY_BR.md) | Full-text search conditions in two-argument `addQuery` and fixed `addEncodedQuery` calls in BRs, for checking index and search settings | Does not assert whether an index exists, whether search works or whether it is a violation; creates no index and changes no query | Ran on a Brazil PDI (v1.18), but no finding has been observed on a real instance |
 
-### v1.11.7 ハイライト
+### v1.13 highlights
 
-- `list_active_events` は未処理イベント（`Ready` / `Error`）を新しい順に取得するよう改善。処理済みを含む全状態を検索する場合は `state: "all"` を指定
-- Smart Query・USEM・Now Assist メタデータ・ServiceNow Store の読み取り専用 E2E を追加。2026-09-26 の追加分は **21 件成功・4 件スキップ**（対象データ不足）。AI 起動やレコード更新は実施していません
-- 詳細は [CHANGELOG](CHANGELOG.md) と [E2E 検証記録](docs/E2E_READ_COVERAGE_2026-09-26.md) を参照
+- **Node.js 22.12 or later is required** (since v1.12.0). Node 20 reached end of life in April 2026. Check that the `command` in your MCP client configuration starts Node 22.12 or later
+- Excel import (`import_excel_to_import_set`) now uses a read-only parser of its own instead of an external Excel library. Installed dependencies went from 231 to 137 packages and from 65 MB to 31 MB, and `npm audit` reported 0 issues at that release
+- Excel import improvements: rows after a blank row are now imported (they used to be dropped), formulas in the header row are rejected, and built-in Japanese date formats, including the Japanese era calendar, are imported as dates
+- Fixed `.env` loading messages leaking into stdout and breaking the protocol when started over stdio (v1.11.8)
 
-### v1.11.6 までの主な変更
+### v1.11.7 highlights
 
-- Update Set 内のスクリプト系 Customer Update から、固定バージョンの npm コンポーネントを検出し、OSV の advisory と照合する読み取り専用 SCA ツール `scan_update_set_sca` を追加
-- SCA は本文・payload・一致箇所を返さず、メタデータ・ハッシュ・PURL・証跡のみを返却。未解決参照や照会失敗を「脆弱性なし」と誤認しない JSON 契約を提供
-- Event Management のアラート一覧・詳細・集計・確認・クローズ・更新の 6 ツールを追加（`itom_engineer` パッケージ）
-- SOAP、Security Incident Response、脆弱性スキャン、バックグラウンドスクリプト実行、Agile Epic の実機で判明した不整合を修正
-- v1.11.6 で ExcelJS 配下の `uuid` を固定しましたが、npm の `overrides` はインストール先には適用されないため、利用者環境の `npm audit` 警告は v1.13.0 で ExcelJS を依存から外すまで残っていました
+- `list_active_events` now returns unprocessed events (`Ready` / `Error`) newest first. To search every state, including processed events, pass `state: "all"`
+- Added read-only E2E tests for Smart Query, USEM, Now Assist metadata and the ServiceNow Store. The tests added on 2026-09-26 finished with **21 passed and 4 skipped** (not enough target data). They did not invoke AI or update records
+- See the [CHANGELOG](CHANGELOG.md) and the [E2E record](docs/E2E_READ_COVERAGE_2026-09-26.md)
+
+### Main changes up to v1.11.6
+
+- Added `scan_update_set_sca`, a read-only SCA tool that detects npm components with fixed versions in the script-type Customer Updates of an Update Set and checks them against OSV advisories
+- The SCA tool returns only metadata, hashes, PURLs and evidence, never source code, payloads or matched text. Its JSON contract keeps unresolved references and failed lookups from being mistaken for "no vulnerabilities"
+- Added six Event Management alert tools: list, get, summarize, acknowledge, close and update (`itom_engineer` package)
+- Fixed mismatches found on real instances in SOAP, Security Incident Response, vulnerability scanning, background script execution and Agile epics
+- v1.11.6 pinned the `uuid` under ExcelJS, but npm `overrides` do not apply where the package is installed, so `npm audit` warnings remained in user environments until v1.13.0 removed ExcelJS from the dependencies
 
 </div>
 
 ---
 
-## このツールが何をするか（初心者向け）
+## What this tool does (for beginners)
 
 ```mermaid
 flowchart TD
-    subgraph PC["💻 あなたの PC"]
+    subgraph PC["💻 Your PC"]
         direction TB
-        AI["🤖 AI クライアント<br/>(Claude Desktop / Cursor / VS Code)"]
-        MCP["⚙️ servicenow-mcp サーバー<br/>(ここがこのツール)"]
-        AI <-->|"MCP プロトコル (stdio)"| MCP
+        AI["🤖 AI client<br/>(Claude Desktop / Cursor / VS Code)"]
+        MCP["⚙️ servicenow-mcp server<br/>(this tool)"]
+        AI <-->|"MCP protocol (stdio)"| MCP
     end
     
-    SN["☁️ ServiceNow インスタンス<br/>(開発 PDI または 社内環境)"]
+    SN["☁️ ServiceNow instance<br/>(developer PDI or company instance)"]
     
-    MCP <-->|"HTTPS / REST API<br/>(インターネット経由)"| SN
+    MCP <-->|"HTTPS / REST API<br/>(over the internet)"| SN
 
     style PC fill:#f0f7ff,stroke:#00509E,stroke-width:2px,color:#333,stroke-dasharray: 5 5
     style AI fill:#ffffff,stroke:#333,stroke-width:2px,color:#000
@@ -101,142 +110,142 @@ flowchart TD
     style SN fill:#fff0f0,stroke:#cc0000,stroke-width:2px,color:#000
 ```
 
-**ポイント:**
-- サーバーは **あなたの PC 上で動く** Node.js プロセスです。通常のツールは ServiceNow とだけ通信します。SCA の OSV 脆弱性照会など、外部連携を行うツールは個別に明示します
-- AI クライアントと stdio（標準入出力）で通信するため、ポート開放やネットワーク設定は不要
-- ServiceNow へは HTTPS で接続します。既存のブラウザアクセスと同じ経路です
+**Key points:**
+- The server is a Node.js process that **runs on your PC**. Ordinary tools communicate only with ServiceNow. Tools that contact another service, such as the SCA tool's OSV vulnerability lookup, say so individually
+- It talks to the AI client over stdio (standard input/output), so there are no ports to open and no network settings to change
+- It connects to ServiceNow over HTTPS, the same route your browser already uses
 
 ---
 
-## 推奨環境
+## Recommended environment
 
-> **まずは開発インスタンス (PDI) でお試しください。**  
-> 本番環境への接続は技術的には可能ですが、AI の誤操作・意図しないレコード更新を防ぐため、  
-> **はじめは読み取り専用モード (`WRITE_ENABLED=false`) で動作を確認してから本番適用してください。**
+> **Start with a developer instance (PDI).**  
+> Connecting to production is technically possible, but to avoid AI mistakes and unintended record updates,  
+> **check the behavior in read-only mode (`WRITE_ENABLED=false`) before using it in production.**
 
-| 環境 | 推奨度 | 注意 |
+| Environment | Recommendation | Notes |
 |------|--------|------|
-| **PDI (無料開発インスタンス)** | ★★★ 推奨 | 無料。操作の影響なし。初めて使う方はここから |
-| **社内開発・検証インスタンス** | ★★☆ 可 | チームと共有している場合は読み取り専用で開始 |
-| **本番インスタンス** | ★☆☆ 要注意 | `WRITE_ENABLED=false` + 専用サービスアカウント必須 |
+| **PDI (free developer instance)** | ★★★ Recommended | Free, and your actions affect nobody else. Start here if you are new |
+| **Company development / test instance** | ★★☆ OK | If you share it with a team, start read-only |
+| **Production instance** | ★☆☆ Caution | `WRITE_ENABLED=false` and a dedicated service account are a must |
 
-無料 PDI → [developer.servicenow.com](https://developer.servicenow.com)
+Get a free PDI → [developer.servicenow.com](https://developer.servicenow.com)
 
 ---
 
-## 動作の仕組み
+## How it works
 
 ```mermaid
 sequenceDiagram
-    participant U as あなた
-    participant AI as AI クライアント<br/>(Claude / Cursor)
-    participant MCP as servicenow-mcp<br/>(ローカル PC)
-    participant SN as ServiceNow<br/>(クラウド)
+    participant U as You
+    participant AI as AI client<br/>(Claude / Cursor)
+    participant MCP as servicenow-mcp<br/>(your PC)
+    participant SN as ServiceNow<br/>(cloud)
 
-    U->>AI: 「P1 インシデントを一覧表示して」
-    AI->>MCP: list_incidents(priority=1) を呼び出す
-    MCP->>MCP: 権限チェック (読み取りは常に許可)
+    U->>AI: "List the P1 incidents"
+    AI->>MCP: Calls query_records(table=incident, query=priority=1)
+    MCP->>MCP: Permission check (reads are always allowed)
     MCP->>SN: GET /api/now/table/incident?sysparm_query=priority=1
-    SN-->>MCP: JSON でインシデント一覧を返す
-    MCP-->>AI: ツール結果を返す
-    AI-->>U: 「現在 3 件の P1 インシデントがあります...」
+    SN-->>MCP: Returns the incidents as JSON
+    MCP-->>AI: Returns the tool result
+    AI-->>U: "There are currently 3 P1 incidents..."
 ```
 
 ---
 
-## はじめての方向け — 5 分セットアップ
+## Getting started — 5-minute setup
 
 ```mermaid
 flowchart TD
-    A([はじめる]) --> B{ServiceNow\nインスタンスはある?}
-    B -->|ない| C[developer.servicenow.com\nで無料 PDI を取得\n約 10 分]
-    B -->|ある| D
-    C --> D{Node.js 22.12+\nインストール済み?}
-    D -->|ない| E[nodejs.org から\nLTS 版をインストール]
+    A([Start]) --> B{Do you have a<br/>ServiceNow instance?}
+    B -->|No| C[Get a free PDI at<br/>developer.servicenow.com<br/>about 10 minutes]
+    B -->|Yes| D
+    C --> D{Is Node.js 22.12+<br/>installed?}
+    D -->|No| E[Install the LTS version<br/>from nodejs.org]
     E --> F
-    D -->|あり| F[ターミナルでコマンド実行]
+    D -->|Yes| F[Run the commands in a terminal]
 
     F --> G["npm install -g @tedorigawa001/servicenow-mcp"]
     G --> H["servicenow-mcp setup"]
-    H --> I{セットアップ\nウィザード}
-    I --> J[インスタンス URL を入力\n例: https://dev12345.service-now.com]
-    J --> K[OAuth グラントタイプを選択\nclient_credentials または password]
-    K --> L[OAuth 認証情報を入力]
-    L --> M[接続テスト]
-    M -->|失敗| N[URL・認証情報を確認]
+    H --> I{Setup<br/>wizard}
+    I --> J["Enter the instance URL<br/>e.g. https://dev12345.service-now.com"]
+    J --> K[Choose the OAuth grant type<br/>client_credentials or password]
+    K --> L[Enter the OAuth credentials]
+    L --> M[Connection test]
+    M -->|Failed| N[Check the URL and credentials]
     N --> L
-    M -->|成功| O[AI クライアントを自動検出]
-    O --> P[設定ファイルを自動書き込み]
-    P --> Q([完了！\nAI から ServiceNow に繋がります])
+    M -->|Succeeded| O[AI clients are detected automatically]
+    O --> P[Configuration files are written automatically]
+    P --> Q([Done!<br/>Your AI is connected to ServiceNow])
 ```
 
-### ステップ 1 — インストール
+### Step 1 — Install
 
-**方法 A: npm からインストール（推奨・最速）**
+**Option A: Install from npm (recommended, fastest)**
 
 ```bash
-# Node.js のバージョン確認 (22.12 以上が必要)
+# Check the Node.js version (22.12 or later is required)
 node --version
 
-# グローバルインストール
+# Install globally
 npm install -g @tedorigawa001/servicenow-mcp
 
-# セットアップウィザードを起動
+# Start the setup wizard
 servicenow-mcp setup
 ```
 
-**方法 B: ソースからビルド（開発・カスタマイズしたい方向け）**
+**Option B: Build from source (for development and customization)**
 
 ```bash
-# リポジトリをクローン
+# Clone the repository
 git clone https://github.com/tedorigawa001/ServiceNow-MCP.git
 cd ServiceNow-MCP
 
-# 依存パッケージのインストール & コンパイル
+# Install dependencies and compile
 npm install
 npm run build
 
-# セットアップウィザードを起動
+# Start the setup wizard
 npm run setup
 ```
 
-どちらの方法でも、ウィザードが Claude Desktop・Cursor・VS Code などを自動検出し、設定ファイルを自動で書き込みます(VS Code は `npx ... server` 起動 + シークレットは `inputs` 化、それ以外は `dist/server.js` の絶対パス)。
+Either way, the wizard detects Claude Desktop, Cursor, VS Code and other clients and writes their configuration files for you. VS Code is set up to start with `npx ... server` and to keep the secrets in `inputs`; the others use the absolute path to `dist/server.js`.
 
-### ステップ 2 — AI クライアントを再起動
+### Step 2 — Restart your AI client
 
-設定ファイルを書き込んだあと、Claude Desktop や Cursor を **一度完全に終了して再起動** してください。
+After the configuration files are written, **fully quit and restart** Claude Desktop or Cursor.
 
-### ステップ 3 — 動作確認
+### Step 3 — Check that it works
 
-AI に話しかけてみましょう:
+Try asking your AI:
 ```
-「ServiceNow に接続して、直近のインシデントを 5 件表示してください」
+"Connect to ServiceNow and show me the 5 most recent incidents"
 ```
 
 ---
 
-## Docker での起動
+## Running with Docker
 
-![Docker 構成図](docs/images/docker-architecture.svg)
+![Docker architecture](docs/images/docker-architecture.svg)
 
-### ソースビルド vs Docker — どちらを選ぶか
+### Source build or Docker?
 
-| 比較項目 | ソースビルド（`node dist/server.js`） | Docker（`docker run`） |
+| | Source build (`node dist/server.js`) | Docker (`docker run`) |
 |---------|--------------------------------------|----------------------|
-| **起動速度** | ✅ 即時 | ⚠️ コンテナ起動分のオーバーヘッドあり |
-| **設定のシンプルさ** | ⚠️ 絶対パスが必要 | ✅ `docker` コマンドのみ |
-| **環境依存** | Node.js 22.12+ が必要 | Docker が必要 |
-| **環境の統一** | ⚠️ ホスト環境に依存 | ✅ どの PC でも同一環境 |
-| **チーム配布・CI/CD** | ⚠️ 各自でビルドが必要 | ✅ イメージを共有するだけ |
-| **推奨シーン** | 個人利用・開発 | チーム配布・本番運用 |
+| **Startup speed** | ✅ Immediate | ⚠️ Adds container startup overhead |
+| **Simple configuration** | ⚠️ Needs an absolute path | ✅ Only the `docker` command |
+| **Requirements** | Node.js 22.12+ | Docker |
+| **Consistent environment** | ⚠️ Depends on the host | ✅ The same on every PC |
+| **Team distribution, CI/CD** | ⚠️ Everyone has to build it | ✅ Just share the image |
+| **Best for** | Personal use, development | Team distribution, production |
 
-### イメージのビルドと起動
+### Build and run the image
 
 ```bash
-# イメージをビルド
+# Build the image
 docker build -t servicenow-mcp .
 
-# 起動
+# Run it
 docker run --rm -i \
   -e SERVICENOW_INSTANCE_URL=https://yourinstance.service-now.com \
   -e SERVICENOW_OAUTH_CLIENT_ID=your_client_id \
@@ -244,17 +253,17 @@ docker run --rm -i \
   servicenow-mcp
 ```
 
-Password Grant を使う場合は、さらに以下を追加します:
+For the Password Grant, also add these options before the image name:
 
 ```bash
   -e SERVICENOW_OAUTH_USERNAME=service_account_user \
   -e SERVICENOW_OAUTH_PASSWORD=service_account_password \
 ```
 
-### AI クライアントから接続する（Claude Desktop）
+### Connect from an AI client (Claude Desktop)
 
-`claude_desktop_config.json` の `command` / `args` を以下のように変更します。
-Client Credentials を使う場合は `SERVICENOW_OAUTH_USERNAME` と `SERVICENOW_OAUTH_PASSWORD` の 2 行を省略してください。
+Set `command` and `args` in `claude_desktop_config.json` as follows.
+For Client Credentials, leave out `SERVICENOW_OAUTH_USERNAME` and `SERVICENOW_OAUTH_PASSWORD` together with the `-e` in front of each.
 
 ```json
 {
@@ -275,32 +284,35 @@ Client Credentials を使う場合は `SERVICENOW_OAUTH_USERNAME` と `SERVICENO
 }
 ```
 
-> **注意**: `-i` フラグは必須です。MCP は stdio（標準入出力）で通信するため、インタラクティブモードが必要です。
+> **Note**: The `-i` flag is required. MCP communicates over stdio (standard input/output), so the container must keep stdin open.
 
-> **HTTP モードで起動する場合**: コンテナ内の既定バインドは `127.0.0.1` のため公開ポートからは到達できません。
-> `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -p 3000:3000` を付与してください。
-> イメージは非 root(`node` ユーザー)で動作し、`EXPOSE 3000` 済みです。
+> **To run in HTTP mode**: inside the container the server binds to `127.0.0.1` by default, so the published port cannot reach it.
+> Add `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -e MCP_HTTP_AUTH_TOKEN=replace-with-a-random-secret -p 3000:3000`.
+> Without `MCP_HTTP_AUTH_TOKEN`, every request to `/mcp` is rejected with 401.
+> The image runs as a non-root user (`node`) and already has `EXPOSE 3000`.
 
 ---
 
-## 認証方式（OAuth 2.0 のみ）
+## Authentication (OAuth 2.0 only)
 
-このサーバーは **OAuth 2.0 のみ** をサポートします。Basic Auth はセキュリティリスク（資格情報が平文で設定ファイルに残る）があるため廃止しました。
+This server supports **OAuth 2.0 only**. Basic Auth was removed as a security risk.
 
-OAuth 2.0 には 2 種類のグラントタイプがあり、用途に応じて自動選択されます。
+There are two grant types for a service account. The server chooses one depending on whether a username and password are set.
 
 ```mermaid
 flowchart TD
-    START([OAuth 設定]) --> Q1{ユーザー名/パスワードを\n設定する?}
-    Q1 -->|しない| CC["Client Credentials Grant\ngrant_type=client_credentials\n\nclient_id + client_secret のみ\n推奨: サービス間連携・自動化"]
-    Q1 -->|する| PW["Password Grant\ngrant_type=password\n\nclient_id + client_secret\n+ username + password\n既存ユーザー権限を引き継ぎたい場合"]
-    CC --> CC_NOTE["ServiceNow が Application Registry 上の\nスコープで API を実行する"]
-    PW --> PW_NOTE["指定ユーザーの権限でAPIを実行する\n(ACL・ロールがそのまま適用)"]
+    START([OAuth configuration]) --> Q1{Set a username<br/>and password?}
+    Q1 -->|No| CC["Client Credentials Grant<br/>grant_type=client_credentials<br/><br/>client_id + client_secret only<br/>Recommended: service integration, automation"]
+    Q1 -->|Yes| PW["Password Grant<br/>grant_type=password<br/><br/>client_id + client_secret<br/>+ username + password<br/>To use an existing user's permissions"]
+    CC --> CC_NOTE["Runs the API as the Default Grant user<br/>set in the Application Registry"]
+    PW --> PW_NOTE["Runs the API with the given user's permissions<br/>(ACLs and roles apply as they are)"]
 ```
 
-### Client Credentials（推奨）
+> The setup wizard also offers per-user and impersonation modes under "Execution context". This README covers the default, a service account.
 
-`client_id` と `client_secret` だけで動作します。ユーザー資格情報が不要なため、サービス間連携に最適です。
+### Client Credentials (recommended)
+
+Needs only `client_id` and `client_secret`. No user credentials are stored, which suits service integration.
 
 ```bash
 SERVICENOW_INSTANCE_URL=https://dev12345.service-now.com
@@ -308,9 +320,9 @@ SERVICENOW_OAUTH_CLIENT_ID=your_client_id
 SERVICENOW_OAUTH_CLIENT_SECRET=your_client_secret
 ```
 
-### Password Grant（ユーザー権限を引き継ぐ場合）
+### Password Grant (to use a user's permissions)
 
-特定ユーザーの ACL・ロールで API を実行したい場合に使います。
+Use this to run the API with a particular user's ACLs and roles.
 
 ```bash
 SERVICENOW_INSTANCE_URL=https://dev12345.service-now.com
@@ -322,100 +334,88 @@ SERVICENOW_OAUTH_PASSWORD=your_password
 
 ---
 
-## OAuth セットアップ手順
+## OAuth setup
 
-> OAuth は ServiceNow の管理者権限が必要です。PDI では自分で設定できます。
+> OAuth setup needs ServiceNow administrator rights. On a PDI you can do it yourself.
 
-### ServiceNow 側の設定
+### In ServiceNow
 
-**Step 1 — OAuth アプリケーションレジストリを作成**
+**Step 1 — Create an entry in the OAuth Application Registry**
 
-1. ServiceNow にログイン
-2. 左メニューで「Application Registry」を検索
-3. 「New」→ **「New Inbound Integration Experience」** を選択
+1. Log in to ServiceNow
+2. Search for "Application Registry" in the left-hand menu
+3. Choose "New" → **"New Inbound Integration Experience"**
 
-> ⚠️ 「[Deprecated UI] Create an OAuth API endpoint for external clients」は**旧 UI** です。  
-> 現行バージョンでは **New Inbound Integration Experience** を使用してください。
+> ⚠️ "[Deprecated UI] Create an OAuth API endpoint for external clients" is the **old UI**.  
+> On current versions, use **New Inbound Integration Experience**.
 
-グラントタイプによって設定が異なります。
+The settings depend on the grant type.
 
-#### Client Credentials Grant（推奨）
+#### Client Credentials Grant (recommended)
 
-> **重要**: Client Credentials Grant では ServiceNow 側でユーザーを指定する必要があります。  
-> これは標準 OAuth の仕様とは異なる ServiceNow 固有の要件です。  
-> アクセストークンは「どのユーザーとして API を実行するか」を ServiceNow が決定するために使用します。
+> **Important**: for the Client Credentials Grant you must specify a user on the ServiceNow side.  
+> This is a ServiceNow requirement that goes beyond standard OAuth.  
+> ServiceNow uses it to decide which user the API calls run as.
 
 ```
 Name:              servicenow-mcp
-Token Format:      JWT                ← 必須
-Client ID:         (自動生成)
-Client Secret:     (自動生成 → コピーして保存)
+Token Format:      JWT                ← required
+Client ID:         (generated)
+Client Secret:     (generated → copy and save it)
 Redirect URL:      http://localhost
-Access Token Lifespan: 1800 (秒)
-Default Grant user: svc_mcp          ← 必須: API を実行するサービスアカウントを指定
+Access Token Lifespan: 1800 (seconds)
+Default Grant user: svc_mcp          ← required: the service account that runs the API calls
 ```
 
-`Default Grant user` に指定したユーザーの **ロール・ACL** が API 実行時に適用されます。  
-このユーザーには必要最小限の ServiceNow ロール（例: `itil`, `admin` 等）を付与してください。
+The **roles and ACLs** of the `Default Grant user` apply to the API calls.  
+Give this user only the ServiceNow roles it needs (for example `itil`).
 
 #### Password Grant
 
 ```
 Name:              servicenow-mcp
-Token Format:      JWT                ← 必須
-Client ID:         (自動生成)
-Client Secret:     (自動生成 → コピーして保存)
+Token Format:      JWT                ← required
+Client ID:         (generated)
+Client Secret:     (generated → copy and save it)
 Redirect URL:      http://localhost
-Access Token Lifespan: 1800 (秒)
-Default Grant user: (不要 — username/password で指定したユーザーが使われます)
+Access Token Lifespan: 1800 (seconds)
+Default Grant user: (not needed — the user given by username/password is used)
 ```
 
-「Submit」で保存。
+Save with "Submit".
 
-**Step 2 — 生成された Client ID / Secret を確認**
+**Step 2 — Get the generated Client ID and Secret**
 
-作成したレジストリを開き、`Client ID` と `Client Secret` をメモします。
+Open the entry you created and note the `Client ID` and `Client Secret`.
 
 ```mermaid
 flowchart LR
-    A[Application Registry を開く] --> B[Client ID をコピー]
-    A --> C[Client Secret をコピー\nShow をクリック]
-    B & C --> D[環境変数に設定]
+    A[Open the Application Registry] --> B[Copy the Client ID]
+    A --> C[Copy the Client Secret<br/>click Show]
+    B & C --> D[Set them as environment variables]
 ```
 
-### MCP サーバー側の設定
+### On the MCP server
 
-#### Client Credentials Grant
+Set the environment variables shown in [Authentication](#authentication-oauth-20-only) for your grant type, or enter the same values in the setup wizard.
 
+To check the connection of an instance saved by the setup wizard:
 ```bash
-SERVICENOW_INSTANCE_URL=https://dev12345.service-now.com
-SERVICENOW_OAUTH_CLIENT_ID=your_client_id
-SERVICENOW_OAUTH_CLIENT_SECRET=your_client_secret
-# SERVICENOW_OAUTH_USERNAME / PASSWORD は不要
+servicenow-mcp auth test
 ```
 
-#### Password Grant
-
-```bash
-SERVICENOW_INSTANCE_URL=https://dev12345.service-now.com
-SERVICENOW_OAUTH_CLIENT_ID=your_client_id
-SERVICENOW_OAUTH_CLIENT_SECRET=your_client_secret
-SERVICENOW_OAUTH_USERNAME=svc_mcp
-SERVICENOW_OAUTH_PASSWORD=your_password
-```
-
-接続確認:
-```bash
-node dist/cli/index.js auth test
-```
+With a source build, use `node dist/cli/index.js auth test`. This command reads only the instances saved by the wizard; it does not read the environment variables above.
 
 ---
 
-## AI クライアント別セットアップ
+## Setup by AI client
 
 ### Claude Desktop
 
-設定ファイル: `~/Library/Application Support/Claude/claude_desktop_config.json`
+Configuration file:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
 ```json
 {
@@ -434,22 +434,23 @@ node dist/cli/index.js auth test
 }
 ```
 
-> `WRITE_ENABLED: "false"` にしておくと読み取り専用になります。動作確認が終わったら `"true"` に変更できます。  
-> ユーザー権限を引き継ぐ場合は `SERVICENOW_OAUTH_USERNAME` と `SERVICENOW_OAUTH_PASSWORD` も追加してください。
+> `WRITE_ENABLED: "false"` keeps the server read-only. Change it to `"true"` once you have checked that everything works.  
+> To use a user's permissions, also add `SERVICENOW_OAUTH_USERNAME` and `SERVICENOW_OAUTH_PASSWORD`.
 
 ### Claude Code CLI
 
 ```bash
-claude mcp add servicenow node /path/to/servicenow-mcp/dist/server.js \
+claude mcp add servicenow \
   --env SERVICENOW_INSTANCE_URL=https://dev12345.service-now.com \
   --env SERVICENOW_OAUTH_CLIENT_ID=your_client_id \
   --env SERVICENOW_OAUTH_CLIENT_SECRET=your_client_secret \
-  --env WRITE_ENABLED=false
+  --env WRITE_ENABLED=false \
+  -- node /path/to/servicenow-mcp/dist/server.js
 ```
 
 ### Cursor
 
-設定ファイル: `.cursor/mcp.json`
+Configuration file: `.cursor/mcp.json`
 
 ```json
 {
@@ -461,8 +462,7 @@ claude mcp add servicenow node /path/to/servicenow-mcp/dist/server.js \
         "SERVICENOW_INSTANCE_URL": "https://dev12345.service-now.com",
         "SERVICENOW_OAUTH_CLIENT_ID": "your_client_id",
         "SERVICENOW_OAUTH_CLIENT_SECRET": "your_client_secret",
-        "WRITE_ENABLED": "true",
-        "SCRIPTING_ENABLED": "true"
+        "WRITE_ENABLED": "false"
       }
     }
   }
@@ -471,9 +471,9 @@ claude mcp add servicenow node /path/to/servicenow-mcp/dist/server.js \
 
 ### VS Code (1.99+)
 
-設定ファイル: `.vscode/mcp.json`(ワークスペースルート)
+Configuration file: `.vscode/mcp.json` (workspace root)
 
-`.vscode/` はコミットされがちなので、シークレットは平文で書かず VS Code の `inputs`(初回起動時にプロンプト表示・暗号化保存)に逃がします。セットアップウィザードもこの形式で書き込みます。
+`.vscode/` often gets committed, so do not write secrets there in plain text. Use VS Code `inputs` instead: VS Code asks for the value on first start and stores it encrypted. The setup wizard writes this format too.
 
 ```json
 {
@@ -500,220 +500,190 @@ claude mcp add servicenow node /path/to/servicenow-mcp/dist/server.js \
 }
 ```
 
-### 対応クライアント一覧
+### Supported clients
 
-| クライアント | 種別 | ガイド |
+| Client | Type | How to set up |
 |------------|------|--------|
-| Claude Desktop | デスクトップ | [Setup](clients/claude-desktop/SETUP.md) |
-| Claude Code CLI | ターミナル | [Setup](clients/claude-code/SETUP.md) |
-| Cursor | AI エディタ | [Setup](clients/cursor/SETUP.md) |
-| Windsurf | AI エディタ | [Setup](docs/CLIENT_SETUP.md) |
-| VS Code (Native MCP 1.99+) | IDE | [Setup](clients/vscode/SETUP.md) |
-| VS Code + GitHub Copilot | IDE | [Setup](clients/vscode/SETUP.md) |
-| VS Code + Continue.dev | IDE | [Setup](docs/CLIENT_SETUP.md) |
-| VS Code + Cline | IDE | [Setup](docs/CLIENT_SETUP.md) |
-| JetBrains AI | IDE | [Setup](docs/CLIENT_SETUP.md) |
-| Amazon Q Developer | IDE / CLI | [Setup](docs/CLIENT_SETUP.md) |
-| ChatGPT / OpenAI API | API | [Setup](clients/codex/SETUP.md) |
-| Google Gemini API | API | [Setup](clients/gemini/SETUP.md) |
-| Ollama (ローカル LLM) | ローカル | [Setup](docs/CLIENT_SETUP.md) |
+| Claude Desktop | Desktop | [Guide](clients/claude-desktop/SETUP.md) |
+| Claude Code CLI | Terminal | [Command above](#claude-code-cli) |
+| Cursor | AI editor | [Guide](clients/cursor/SETUP.md) |
+| Windsurf | AI editor | Setup wizard |
+| VS Code (native MCP, 1.99+) | IDE | [Guide](clients/vscode/SETUP.md) |
+| VS Code + GitHub Copilot | IDE | [Guide](clients/vscode/SETUP.md) |
+| VS Code + Continue.dev | IDE | Setup wizard |
+| VS Code + Cline | IDE | Manual (see below) |
+| JetBrains AI | IDE | Manual (see below) |
+| Amazon Q Developer | IDE / CLI | Manual (see below) |
+| ChatGPT / OpenAI API | API | [Guide](clients/codex/SETUP.md) |
+| Google Gemini API | API | [Guide](clients/gemini/SETUP.md) |
+| Ollama (local LLM) | Local | Manual (see below) |
 
-全クライアントのセットアップ詳細 → [docs/CLIENT_SETUP.md](docs/CLIENT_SETUP.md)
+There is no dedicated guide for the clients marked "Manual". In an MCP client that can start a stdio server, use the same `command`, `args` and `env` as in the [Claude Desktop](#claude-desktop) example; where they go depends on the client.
+
+More on Claude, Cursor, OpenAI and Gemini → [docs/CLIENT_SETUP.md](docs/CLIENT_SETUP.md)
 
 ---
 
-## トランスポート（stdio / HTTP）
+## Transports (stdio / HTTP)
 
-デフォルトは **stdio**（標準入出力）で、ポート開放やネットワーク設定は不要です。
-ブラウザ経由の接続（Claude.ai Web UI）、Docker コンテナ公開、複数クライアントでのサーバー共有、
-CI/CD からの呼び出しが必要な場合は **Streamable HTTP** トランスポートに切り替えられます。
+The default is **stdio** (standard input/output), which needs no open ports or network settings.
+Switch to the **Streamable HTTP** transport if you need browser-based connections (the Claude.ai web UI), a published Docker container,
+one server shared by several clients, or calls from CI/CD.
 
 ```bash
-# HTTP トランスポートで起動（トークンはランダムな十分長い値を使用）
+# Start with the HTTP transport (use a random, sufficiently long token)
 MCP_TRANSPORT=http MCP_HTTP_AUTH_TOKEN=replace-with-a-random-secret node dist/server.js
-# → http://127.0.0.1:3000/mcp で待ち受け、GET /health でヘルスチェック
+# → listens on http://127.0.0.1:3000/mcp; GET /health is the health check
 ```
 
-| 環境変数 | デフォルト | 説明 |
+| Environment variable | Default | Description |
 |---|---|---|
-| `MCP_TRANSPORT` | `stdio` | `http` で Streamable HTTP に切り替え |
-| `MCP_HTTP_PORT` | `3000` | 待ち受けポート |
-| `MCP_HTTP_HOST` | `127.0.0.1` | バインドアドレス（外部公開時は `0.0.0.0`）|
-| `MCP_HTTP_PATH` | `/mcp` | MCP エンドポイントのパス |
-| `MCP_HTTP_AUTH_TOKEN` | (必須) | MCP エンドポイント用 Bearer トークン。未設定時は `/mcp` への要求をすべて401で拒否 |
-| `MCP_HTTP_CORS_ORIGIN` | `*` | CORS 許可オリジン |
-| `MCP_HTTP_ALLOWED_HOSTS` | (なし) | カンマ区切り。指定すると DNS リバインディング保護を有効化 |
-| `MCP_HTTP_ALLOWED_ORIGINS` | (なし) | カンマ区切り。Origin ヘッダの許可リスト |
-| `MCP_HTTP_MAX_BODY_BYTES` | `1048576` | JSON-RPC 要求本文の最大バイト数 |
-| `MCP_HTTP_MAX_SESSIONS` | `100` | 同時 HTTP MCP セッションの上限 |
-| `MCP_HTTP_SESSION_IDLE_TIMEOUT_MS` | `1800000` | 未使用セッションを閉じるまでのミリ秒 |
+| `MCP_TRANSPORT` | `stdio` | Set to `http` for Streamable HTTP |
+| `MCP_HTTP_PORT` | `3000` | Port to listen on |
+| `MCP_HTTP_HOST` | `127.0.0.1` | Bind address (`0.0.0.0` to expose it externally) |
+| `MCP_HTTP_PATH` | `/mcp` | Path of the MCP endpoint |
+| `MCP_HTTP_AUTH_TOKEN` | (required) | Bearer token for the MCP endpoint. If it is not set, every request to `/mcp` is rejected with 401 |
+| `MCP_HTTP_CORS_ORIGIN` | `*` | Allowed CORS origin |
+| `MCP_HTTP_ALLOWED_HOSTS` | (none) | Comma-separated. Setting it enables DNS rebinding protection |
+| `MCP_HTTP_ALLOWED_ORIGINS` | (none) | Comma-separated allowlist for the Origin header |
+| `MCP_HTTP_MAX_BODY_BYTES` | `1048576` | Maximum size of a JSON-RPC request body, in bytes |
+| `MCP_HTTP_MAX_SESSIONS` | `100` | Maximum number of concurrent HTTP MCP sessions |
+| `MCP_HTTP_SESSION_IDLE_TIMEOUT_MS` | `1800000` | Milliseconds before an unused session is closed |
 
-セッションは MCP 仕様に従い、`initialize` 応答の `Mcp-Session-Id` ヘッダで払い出され、
-以降のリクエストで再利用します（`DELETE /mcp` でセッション終了）。HTTP 接続するクライアント設定例:
+As the MCP specification defines, a session is issued in the `Mcp-Session-Id` header of the `initialize` response
+and reused in later requests (`DELETE /mcp` ends it). Example configuration for a client that connects over HTTP:
 
 ```json
 {
   "mcpServers": {
     "servicenow": {
-    "url": "http://localhost:3000/mcp",
-    "headers": { "Authorization": "Bearer replace-with-a-random-secret" }
+      "url": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer replace-with-a-random-secret" }
     }
   }
 }
 ```
 
-> **セキュリティ注意**: HTTP MCP は `MCP_HTTP_AUTH_TOKEN` を必須とします。デフォルトは loopback（`127.0.0.1`）バインドです。`MCP_HTTP_HOST=0.0.0.0`
-> で外部公開する場合は、リバースプロキシでの TLS 終端・認証、および `MCP_HTTP_ALLOWED_HOSTS` /
-> `MCP_HTTP_ALLOWED_ORIGINS` による保護を推奨します。
+> **Security note**: MCP over HTTP requires `MCP_HTTP_AUTH_TOKEN`. By default the server binds to loopback (`127.0.0.1`). If you expose it
+> with `MCP_HTTP_HOST=0.0.0.0`, we recommend TLS termination and authentication at a reverse proxy, plus protection with
+> `MCP_HTTP_ALLOWED_HOSTS` and `MCP_HTTP_ALLOWED_ORIGINS`.
 
 ---
 
-## 権限設定（何ができるかを制御する）
+## Permissions (controlling what it can do)
 
-デフォルトは**読み取り専用**です。操作範囲を広げたい場合は環境変数で段階的に有効化します。
+The default is **read-only**. To allow more, enable it step by step with environment variables.
 
 ```mermaid
 graph TD
-    T0["🛡️ Tier 0: 常時有効 (デフォルト)<br/>インシデント表示 / KB 検索 / レコード参照..."]
-    T1["✏️ Tier 1: WRITE_ENABLED=true<br/>インシデント作成・更新 / 変更リクエスト管理..."]
-    T2["🧩 Tier 2: CMDB_WRITE_ENABLED=true (Tier 1も必要)<br/>CI の作成・更新 / 関連付け管理..."]
-    T3["⚙️ Tier 3: SCRIPTING_ENABLED=true (Tier 1も必要)<br/>ビジネスルール / スクリプト / Update Set..."]
-    TAI["🤖 Tier AI: NOW_ASSIST_ENABLED=true<br/>NLQ / AI サマリー / Agentic Playbook..."]
+    T0["🛡️ Tier 0: always on (default)<br/>View incidents / search KB / read records..."]
+    T1["✏️ Tier 1: WRITE_ENABLED=true<br/>Create and update incidents / manage change requests..."]
+    T2["🧩 Tier 2: CMDB_WRITE_ENABLED=true (also needs Tier 1)<br/>Create and update CIs / manage relationships..."]
+    T3["⚙️ Tier 3: SCRIPTING_ENABLED=true (also needs Tier 1)<br/>Business rules / scripts / Update Sets..."]
+    TAI["🤖 Tier AI: NOW_ASSIST_ENABLED=true<br/>NLQ / AI summaries / Agentic Playbooks..."]
+    TATF["🧪 Tier ATF: ATF_ENABLED=true<br/>Run ATF tests and suites"]
     
     T0 --> T1
     T1 --> T2
     T1 --> T3
-    T0 -.->|"独立オプション"| TAI
+    T0 -.->|"separate option"| TAI
+    T0 -.->|"separate option"| TATF
 
     style T0 fill:#f5f5f5,stroke:#999,stroke-width:2px,color:#333
     style T1 fill:#e3f2fd,stroke:#2196f3,stroke-width:2px,color:#000
     style T2 fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#000
     style T3 fill:#ffebee,stroke:#f44336,stroke-width:2px,color:#000
     style TAI fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px,color:#000
+    style TATF fill:#e8f5e9,stroke:#4caf50,stroke-width:2px,color:#000
 ```
 
-**本番環境で使う場合の推奨設定:**
+**Recommended settings for production:**
 ```bash
-WRITE_ENABLED=false          # まずは読み取りのみで確認
+WRITE_ENABLED=false          # start with reads only
 CMDB_WRITE_ENABLED=false
-SCRIPTING_ENABLED=false      # 本番では原則 false のまま
+SCRIPTING_ENABLED=false      # as a rule, keep this false in production
+ATF_ENABLED=false            # tests can change data
 ```
 
 ---
 
-## ロールベース ツールパッケージ
+## Role-based tool packages
 
-`MCP_TOOL_PACKAGE` 環境変数でツールを絞り込めます。全部入りではなく、用途に応じたセットを使うと AI が迷わずに済みます。
+The `MCP_TOOL_PACKAGE` environment variable narrows down the tools. A set that fits the job makes it easier for the AI to pick the right tool than loading everything.
 
-```mermaid
-mindmap
-  root((ツールパッケージ))
-    full
-      全503ツール
-    service_desk
-      インシデント管理
-      タスク/承認
-      KB検索
-      SLA確認
-    change_coordinator
-      変更管理
-      CABスケジュール
-      CMDB参照
-    platform_developer
-      スクリプト管理
-      ACL/UI Policy
-      ATFテスト
-      Update Set
-    system_administrator
-      ユーザー/グループ管理
-      レポート/ログ
-      PA ダッシュボード
-    itom_engineer
-      CMDB
-      Discovery
-      MIDサーバー
-    ai_developer
-      Now Assist
-      NLQ
-      Agentic Playbooks
-    secops_analyst
-      VI作成/RT横断検索
-      グルーピング診断
-      SLA/例外承認
-```
+| Package | For | Tools | Main contents |
+|------------|----------|------:|-----------|
+| `full` (default) | Administrators | 503 | Every tool |
+| `service_desk` | L1/L2 agents | 28 | Incidents, tasks, approvals, KB, SLAs |
+| `change_coordinator` | Change managers | 19 | Change requests, CAB, CMDB lookup |
+| `knowledge_author` | KB authors | 13 | Writing and publishing KB articles |
+| `catalog_builder` | Catalog administrators | 20 | Catalog, approval rules |
+| `system_administrator` | System administrators | 85 | Users, groups, reports, logs, PA dashboards |
+| `platform_developer` | Developers | 45 | Scripts, ACLs, UI Policies, ATF, changesets, Update Set SCA and best-practice review |
+| `portal_developer` | Portal developers | 34 | Portals, widgets, UX |
+| `integration_engineer` | Integration engineers | 32 | REST, transforms, events |
+| `itom_engineer` | ITOM engineers | 40 | CMDB, Discovery (run history, error analysis), MID Server health, ACC, Event Management alerts |
+| `agile_manager` | Scrum masters | 13 | Stories, epics |
+| `ai_developer` | AI developers | 15 | Now Assist, NLQ, playbooks |
+| `itam_analyst` | Asset managers | 23 | Assets, licenses, contracts, SAM Pro (software asset management) |
+| `secops_analyst` | SecOps analysts | 103 | Vulnerabilities (VI/RT), cross-RT search, grouping diagnosis, USEM, SLAs, exception approvals |
+| `devops_engineer` | DevOps | 21 | Pipelines, deployments |
 
-| パッケージ名 | 対象ロール | 主なツール |
-|------------|----------|-----------|
-| `full` | 管理者 | 全ツール (503) |
-| `service_desk` | L1/L2 エージェント | インシデント・タスク・KB・SLA |
-| `change_coordinator` | 変更管理者 | 変更リクエスト・CAB・CMDB |
-| `knowledge_author` | KB 著者 | KB 作成・公開 |
-| `catalog_builder` | カタログ管理者 | カタログ・承認ルール |
-| `system_administrator` | システム管理者 | ユーザー・グループ・レポート |
-| `platform_developer` | 開発者 | スクリプト・ATF・Update Set |
-| `portal_developer` | ポータル開発者 | ポータル・ウィジェット・UX |
-| `integration_engineer` | 統合エンジニア | REST・Transform・イベント |
-| `itom_engineer` | ITOM エンジニア | CMDB・Discovery(実行履歴/エラー調査)・MID ヘルス・ACC・Event Management アラート管理 |
-| `agile_manager` | スクラムマスター | ストーリー・エピック |
-| `ai_developer` | AI 開発者 | Now Assist・NLQ・Playbook |
-| `itam_analyst` | 資産管理者 | 資産・ライセンス・契約・SAM Pro(ソフトウェア資産管理) |
-| `secops_analyst` | SecOps アナリスト | 脆弱性(VI/RT)・RT横断検索・グルーピング診断・USEM・SLA・例外承認 |
-| `devops_engineer` | DevOps | パイプライン・デプロイ |
-
-詳細 → [docs/TOOL_PACKAGES.md](docs/TOOL_PACKAGES.md)
+Details → [docs/TOOL_PACKAGES.md](docs/TOOL_PACKAGES.md)
 
 ---
 
-## 使用例
+## Examples
 
-### 自然言語で操作する
+### Working in natural language
 
 ```
-「Network Operations グループの P1 インシデントをすべて表示して」
+"Show me all P1 incidents for the Network Operations group"
 
-「INC0012345 に "調査中。30 分以内に更新します" とワークノートを追加して」
+"Add a work note to INC0012345: 'Investigating. Next update within 30 minutes'"
 
-「SAP 本番システムの障害でインシデントを作成して。
-  優先度 Critical、Network Ops グループに割り当てて」
+"Create an incident for an outage of the SAP production system.
+  Priority Critical, assigned to the Network Ops group"
 
-「先月の Priority 別インシデント件数をグラフ用データで出して」
+"Give me last month's incident counts by priority, as data for a chart"
 ```
 
-### 典型的なやりとりの流れ
+### A typical exchange
 
 ```mermaid
 sequenceDiagram
-    participant U as あなた
-    participant AI as AI アシスタント
+    participant U as You
+    participant AI as AI assistant
     participant MCP as servicenow-mcp
     participant SN as ServiceNow
 
-    U->>AI: 「SAP の P1 インシデントを作って」
-    AI->>MCP: create_incident を呼び出す
-    MCP->>MCP: WRITE_ENABLED チェック ✅
+    U->>AI: "Create a P1 incident for SAP"
+    AI->>MCP: Calls create_incident
+    MCP->>MCP: WRITE_ENABLED check ✅
     MCP->>SN: POST /api/now/table/incident
-    SN-->>MCP: INC0099001 作成完了
-    MCP-->>AI: 作成結果を返す
-    AI-->>U: 「INC0099001 を作成しました」
+    SN-->>MCP: INC0099001 created
+    MCP-->>AI: Returns the result
+    AI-->>U: "I created INC0099001"
 
-    U->>AI: 「SAP サーバーの CMDB 依存関係も確認して」
+    U->>AI: "Check the SAP server's CMDB dependencies too"
     AI->>MCP: search_cmdb_ci + list_relationships
-    MCP->>SN: CMDB API を 2 回呼び出す
-    SN-->>MCP: 依存 CI 8 件
-    MCP-->>AI: 依存関係リスト
-    AI-->>U: 「SAP-PROD-DB01 は 8 つの CI に依存しています」
+    MCP->>SN: Queries the CMDB
+    SN-->>MCP: 8 dependent CIs
+    MCP-->>AI: List of dependencies
+    AI-->>U: "SAP-PROD-DB01 depends on 8 CIs"
 ```
 
-### Update Set の第三者コンポーネントを SCA する
+### SCA for third-party components in an Update Set
 
-`scan_update_set_sca` は **読み取り専用**で Update Set 内のスクリプト系 Customer Update を収集し、固定バージョンが確認できる npm コンポーネントを検出します。既定では [OSV](https://osv.dev) に照会して advisory を JSON で返します。コード本文・payload・一致箇所の文字列は返しません。
+`scan_update_set_sca` is **read-only**. It collects the script-type Customer Updates in an Update Set and detects npm components whose fixed version can be confirmed. By default it queries [OSV](https://osv.dev) and returns the advisories as JSON. It does not return source code, payloads or matched text.
 
 ```
-「Release 1.12 Update Set を SCA スキャンして。検出したコンポーネント、
-脆弱性、照会できなかった項目、次の対応を JSON の根拠だけで報告して」
+"Run an SCA scan on the Release 1.12 Update Set. Report the components found,
+the vulnerabilities, anything that could not be looked up, and the next steps,
+using only the evidence in the JSON"
 ```
 
-ローカル収集だけを先に確認したい場合は、AI に `lookup_vulnerabilities: false` を指定します。
+To check only the local collection first, tell the AI to pass `lookup_vulnerabilities: false`.
 
 ```json
 {
@@ -723,42 +693,42 @@ sequenceDiagram
 }
 ```
 
-AI への報告依頼例:
+Example prompt for a report:
 
 ```
-scan_update_set_sca の JSON だけを根拠に報告してください。
-critical / high を最優先にし、各 finding は component、installed_version、
-advisory_id、fixed_versions、evidence の asset_type と asset_name を示してください。
-summary.assessment、lookup.status、errors、unresolved_references、truncated を必ず確認し、
-対象外・未照会・失敗を「脆弱性なし」と表現しないでください。
-修正は自動実行せず、Update Set の変更案と確認手順を提案してください。
+Report using only the scan_update_set_sca JSON as evidence.
+Put critical / high first. For each finding give component, installed_version,
+advisory_id, fixed_versions, and the asset_type and asset_name from evidence.
+Always check summary.assessment, lookup.status, errors, unresolved_references and truncated,
+and never describe out-of-scope, not-looked-up or failed items as "no vulnerabilities".
+Do not apply fixes automatically; propose Update Set changes and how to verify them.
 ```
 
-> **制約**: `findings` が空でも安全性は証明されません。バージョン範囲、`latest` のような CDN alias、バージョンなしのモジュール参照は CVE 照合できず `unresolved_references` として返ります。CDN URL を検出しても、そのライブラリが実際にロード・実行されたことまでは示しません。また SCA は依存コンポーネントを対象にするものであり、ServiceNow のカスタムスクリプトに対する SAST、権限設計、クエリ安全性のレビューを代替しません。
+> **Limitations**: empty `findings` do not prove that the Update Set is safe. Version ranges, CDN aliases such as `latest` and module references without a version cannot be matched to CVEs and are returned as `unresolved_references`. Detecting a CDN URL does not show that the library was actually loaded or run. SCA covers third-party components; it does not replace SAST, permission design review or query safety review of ServiceNow custom scripts.
 
-### スラッシュコマンド & @メンション
+### Slash commands and @ mentions
 
 ```
-/morning-standup  → P1/P2 オープンインシデント・当日変更・SLA 違反のサマリー
-/my-tickets       → 自分に割り当てられたオープンタスク一覧
-/p1-alerts        → アクティブな P1 インシデント一覧
+/morning-standup  → summary of open P1/P2 incidents, today's changes and SLA breaches
+/my-tickets       → open tasks assigned to you
+/p1-alerts        → active P1 incidents
 
-@my-incidents     → 自分のインシデントをコンテキストに追加
-@ci:web-prod-01   → CMDB CI レコードをコンテキストに追加
-@kb:VPN-setup     → KB 記事をコンテキストに追加
+@my-incidents     → add your incidents to the context
+@ci:web-prod-01   → add a CMDB CI record to the context
+@kb:VPN-setup     → add a KB article to the context
 ```
 
-120+ の実例 → [EXAMPLES.md](EXAMPLES.md)
+120+ worked examples → [EXAMPLES.md](EXAMPLES.md)
 
 ---
 
-## マルチインスタンス対応
+## Multiple instances
 
 ```mermaid
 graph LR
-    User["あなたの PC\n(AI + MCP サーバー)"] -->|dev| DEV[(開発 PDI\ndev12345.service-now.com)]
-    User -->|staging| STG[(検証\nstg.company.com)]
-    User -->|prod| PRD[(本番\nacme.service-now.com)]
+    User["Your PC<br/>(AI + MCP server)"] -->|dev| DEV[("Developer PDI<br/>dev12345.service-now.com")]
+    User -->|staging| STG[("Staging<br/>stg.company.com")]
+    User -->|prod| PRD[("Production<br/>acme.service-now.com")]
 ```
 
 ```json
@@ -766,13 +736,12 @@ graph LR
   "default_instance": "dev",
   "instances": {
     "dev": {
-      "url": "https://dev12345.service-now.com",
+      "instance_url": "https://dev12345.service-now.com",
       "client_id": "dev-client-id",
       "client_secret": "dev-client-secret"
     },
     "prod": {
-      "url": "https://acme.service-now.com",
-      "auth": "oauth",
+      "instance_url": "https://acme.service-now.com",
       "client_id": "xxx",
       "client_secret": "yyy",
       "username": "svc_account",
@@ -786,115 +755,118 @@ graph LR
 SN_INSTANCES_CONFIG=/path/to/instances.json
 ```
 
-詳細 → [docs/MULTI_INSTANCE.md](docs/MULTI_INSTANCE.md)
+This file contains secrets, so do not commit it. Details → [docs/MULTI_INSTANCE.md](docs/MULTI_INSTANCE.md)
 
 ---
 
-## モジュールカバレッジ
+## Module coverage
 
 ```mermaid
 graph TB
-    subgraph ITSM["ITSM & サービス管理"]
-        I1[インシデント管理]
-        I2[問題管理]
-        I3[変更管理]
-        I4[タスク管理]
-        I5[ナレッジベース]
-        I6[サービスカタログ]
+    subgraph ITSM["ITSM & service management"]
+        I1[Incident management]
+        I2[Problem management]
+        I3[Change management]
+        I4[Task management]
+        I5[Knowledge base]
+        I6[Service catalog]
     end
 
-    subgraph PLATFORM["プラットフォーム & 開発"]
-        P1[スクリプト/ビジネスルール]
+    subgraph PLATFORM["Platform & development"]
+        P1[Scripts / business rules]
         P2[Flow Designer]
         P3[Service Portal / UIB]
-        P4[ATF テスト]
-        P5[Update Set 管理]
+        P4[ATF tests]
+        P5[Update Set management]
         P6[App Studio]
     end
 
-    subgraph OPS["運用 & 分析"]
+    subgraph OPS["Operations & analytics"]
         O1[CMDB / ITOM]
         O2[Performance Analytics]
-        O3[レポート / 集計]
-        O4[通知 / 添付]
-        O5[システムプロパティ]
-        O6[DevOps パイプライン]
-        O7[インスタンス診断 / 性能履歴]
+        O3[Reports / aggregation]
+        O4[Notifications / attachments]
+        O5[System properties]
+        O6[DevOps pipelines]
+        O7[Instance diagnostics / performance history]
     end
 
-    subgraph EXTENDED["拡張モジュール"]
+    subgraph EXTENDED["Extended modules"]
         E1[HRSD]
         E2[CSM]
         E3[SecOps / GRC]
         E4[Agile / Scrum]
-        E5[IT 資産管理]
+        E5[IT asset management]
         E6[Virtual Agent]
     end
 
-    subgraph AI["AI & インテグレーション"]
+    subgraph AI["AI & integration"]
         A1[Now Assist / AI]
         A2[Integration Hub]
         A3[Machine Learning]
-        A4[モバイル]
-        A5[ワークスペース]
+        A4[Mobile]
+        A5[Workspaces]
     end
 ```
 
 ---
 
-## プロジェクト構造
+## Project structure
 
 ```
 servicenow-mcp/
 ├── src/
-│   ├── server.ts                   # MCP サーバーエントリーポイント
+│   ├── server.ts                   # MCP server entry point
+│   ├── server-http.ts              # Streamable HTTP transport
 │   ├── servicenow/
-│   │   ├── client.ts               # REST API クライアント (OAuth)
-│   │   ├── instances.ts            # マルチインスタンスマネージャー
-│   │   └── types.ts                # TypeScript 型定義
-│   ├── tools/                      # 47 ドメインモジュール (503 ツール)
-│   │   ├── index.ts                # ツールルーター & パッケージ定義
+│   │   ├── client.ts               # REST API client (OAuth)
+│   │   ├── instances.ts            # Multi-instance manager
+│   │   └── types.ts                # TypeScript types
+│   ├── tools/                      # 47 domain modules (503 tools)
+│   │   ├── index.ts                # Tool router & package definitions
 │   │   ├── incident.ts
 │   │   ├── change.ts
 │   │   ├── knowledge.ts
 │   │   └── ...
-│   ├── prompts/                    # スラッシュコマンド定義
-│   ├── resources/                  # @メンション定義
-│   ├── cli/                        # セットアップウィザード
+│   ├── review/                     # Best-practice review
+│   ├── prompts/                    # Slash command definitions
+│   ├── resources/                  # @ mention definitions
+│   ├── cli/                        # Setup wizard and CLI
 │   └── utils/
-│       ├── permissions.ts          # 5 段階権限ゲート
+│       ├── permissions.ts          # Permission gates (Tier 0–3, AI, ATF)
 │       └── errors.ts
-├── tests/                          # 通常テスト・実機 E2E (Vitest)
-├── docs/                           # ドキュメント
+├── schemas/                        # JSON Schemas for review results
+├── tests/                          # Regular tests and live E2E (Vitest)
+├── docs/                           # Documentation
 └── instances.example.json
 ```
 
 ---
 
-## 開発
+## Development
 
 ```bash
-npm install          # 依存パッケージのインストール
-npm run build        # TypeScript → dist/ にコンパイル
-npm test             # 通常テストを実行（実機 E2E は別途 opt-in）
-npm run dev          # ウォッチモード
-npm run type-check   # 型チェックのみ
+npm install          # install dependencies
+npm run build        # compile TypeScript → dist/
+npm test             # run the regular tests (live E2E is a separate opt-in)
+npm run dev          # watch mode
+npm run type-check   # type check only
 npm run lint         # ESLint
 ```
 
-### 実機 E2E の検証範囲
+### What the live E2E tests cover
 
-追加の読み取り専用 E2E（2026-09-26）は、4 スイート・25 ケース中 **21 件成功、4 件スキップ**です。
-スキップは VI／RT／グループの対象レコード不足による詳細取得テストで、成功件数には含めていません。
-Now Assist はメタデータ取得のみで、AI 推論・生成・プレイブック起動は未検証です。
+The additional read-only E2E tests (2026-09-26) finished with **21 passed and 4 skipped** out of 25 cases in 4 suites.
+The skipped cases are detail lookups for which no VI, RT or group record was available, and they are not counted as passed.
+For Now Assist, only metadata retrieval was tested; AI inference, generation and playbook runs are not verified.
 
-MCP登録時点のE2Eコード静的集計記録は **241／503 ツール（約47.9%）**です（今回追加した試験を含む全体対象数の再集計ではありません）。
-ベストプラクティスレビューは、2026-10-18の時点で、実機の取得/集約2件成功・payload解析1件スキップで、詳細は[検証記録](docs/E2E_BEST_PRACTICE_REVIEW_2026-10-18.md)を参照してください。
-v1.18では、BrazilのPDIで読み取り専用のレビューを5回動かし、6件の試験がすべて成功しました（2026-12-17）。解析したのはBusiness Rule 10件で、指摘は0件でした。動いた規則は `AU-BR-001`・`AU-BR-002`・`AU-QRY-001`・`AU-QRY-002` の4つで、Client Scriptの規則は実機では動いていません。詳細は[リリース1.18.0の記録](docs/BEST_PRACTICE_RELEASE_1_18_0_RECORD.md)の§13を参照してください。
-これはコード行・分岐のカバレッジや、全241ツールの実機成功率を示す数値ではありません。
-テスト件数は変更されるため、通常テストの最新件数は `npm test` の実行結果を参照してください。
+A static count of the E2E code, taken when the best-practice review tool was registered, gives **241 of 503 tools (about 47.9%)**. It has not been recounted to include tests added since.
+As of 2026-10-18, the best-practice review had 2 live retrieval/aggregation tests passed and 1 payload-analysis test skipped; see the [record](docs/E2E_BEST_PRACTICE_REVIEW_2026-10-18.md) (Japanese).
+For v1.18, the read-only review ran five times on a Brazil PDI and all six tests passed (2026-12-17). It analyzed 10 Business Rules and reported 0 findings. The rules that ran were `AU-BR-001`, `AU-BR-002`, `AU-QRY-001` and `AU-QRY-002`; no Client Script rule ran in that check. See §13 of the [1.18.0 release record](docs/BEST_PRACTICE_RELEASE_1_18_0_RECORD.md) (Japanese).
+These numbers are not line or branch coverage, and they do not mean that all 241 tools succeeded on a live instance.
+The number of tests changes over time; run `npm test` for the current count of regular tests.
 
-PDI と OAuth を設定したうえで、今回の読み取り専用スイートだけを実行する例:
+To run only these read-only suites after setting up a PDI and OAuth:
 
 ```bash
 RUN_E2E=true WRITE_ENABLED=false SCRIPTING_ENABLED=false \
@@ -905,73 +877,73 @@ RUN_E2E=true WRITE_ENABLED=false SCRIPTING_ENABLED=false \
   tests/e2e/store-read.e2e.test.ts
 ```
 
-Now Assist メタデータのテストは `NOW_ASSIST_ENABLED=true` の場合のみ実行します。
-不足するプラグイン・テストデータは理由付きでスキップし、API／ACL エラーは失敗として扱います。
-詳細は [E2E 検証記録](docs/E2E_READ_COVERAGE_2026-09-26.md) と [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+The Now Assist metadata tests run only with `NOW_ASSIST_ENABLED=true`.
+Missing plugins or test data are skipped with a reason; API and ACL errors count as failures.
+See the [E2E record](docs/E2E_READ_COVERAGE_2026-09-26.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-## よくある質問
+## FAQ
 
-**ServiceNow の API 知識は必要ですか？**  
-いいえ。「P1 インシデントを一覧表示して」のように日本語で話しかけるだけです。API 呼び出しはサーバーが自動で行います。
+**Do I need to know the ServiceNow API?**  
+No. Just ask in your own words, for example "List the P1 incidents". The server makes the API calls.
 
-**本番環境に接続しても大丈夫ですか？**  
-`WRITE_ENABLED=false`（デフォルト）で接続する分には読み取りのみで安全です。書き込みを有効にする前に、必ず開発環境で動作を確認してください。
+**Is it safe to connect to production?**  
+With `WRITE_ENABLED=false` (the default), the server's write tools are disabled and it only reads. Before enabling writes, always check the behavior in a development environment.
 
-**無料で使えますか？**  
-このサーバー自体は MIT ライセンスで無料です。ServiceNow の無料 PDI（Personal Developer Instance）も [developer.servicenow.com](https://developer.servicenow.com) で取得できます。AI クライアント側（Claude Pro 等）の料金は各サービスに従います。
+**Is it free?**  
+The server itself is free under the MIT license. You can also get a free ServiceNow PDI (Personal Developer Instance) at [developer.servicenow.com](https://developer.servicenow.com). Charges for the AI client (such as Claude Pro) depend on that service.
 
-**MCP って何ですか？**  
-Model Context Protocol の略で、AI クライアントが外部ツールを呼び出すための標準規格です。Claude・Cursor などが対応しています。このサーバーは MCP に準拠しているため、対応 AI から自動的に発見・使用されます。
+**What is MCP?**  
+MCP stands for Model Context Protocol, a standard way for AI clients to call external tools. Claude, Cursor and others support it. This server follows MCP, so a compatible AI can discover and use its tools once it is configured.
 
-**複数インスタンスに接続できますか？**  
-はい。`instances.json` で dev / staging / prod を定義しておき、「本番インスタンスに切り替えて」と指示するだけで切り替わります。
+**Can I connect to more than one instance?**  
+Yes. Define dev / staging / prod in `instances.json`, then just say "Switch to the production instance".
 
 ---
 
-## ドキュメント
+## Documentation
 
-| ガイド | 内容 |
+| Guide | Contents |
 |-------|------|
-| [docs/INSTALLATION.md](docs/INSTALLATION.md) | 環境変数リファレンス |
-| [docs/CLIENT_SETUP.md](docs/CLIENT_SETUP.md) | 全 AI クライアントのセットアップ |
-| [docs/SERVICENOW_OAUTH_SETUP.md](docs/SERVICENOW_OAUTH_SETUP.md) | ServiceNow OAuth アプリ作成手順（詳細版） |
-| [docs/TOOL_PACKAGES.md](docs/TOOL_PACKAGES.md) | ロールベースパッケージの詳細 |
-| [docs/TOOLS.md](docs/TOOLS.md) | 全ツールのパラメータ・権限要件 |
-| [docs/MULTI_INSTANCE.md](docs/MULTI_INSTANCE.md) | マルチインスタンス設定 |
-| [docs/NOW_ASSIST.md](docs/NOW_ASSIST.md) | Now Assist / AI 統合 |
-| [docs/ATF.md](docs/ATF.md) | ATF テストガイド |
-| [EXAMPLES.md](EXAMPLES.md) | 120+ 実用例 |
-| [SECURITY.md](SECURITY.md) | セキュリティポリシー・脆弱性報告 |
-| [CHANGELOG.md](CHANGELOG.md) | 変更履歴 |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Installation and environment variable reference |
+| [docs/CLIENT_SETUP.md](docs/CLIENT_SETUP.md) | Setup for Claude, Cursor, OpenAI and Gemini |
+| [docs/SERVICENOW_OAUTH_SETUP.md](docs/SERVICENOW_OAUTH_SETUP.md) | Creating the ServiceNow OAuth application (detailed) |
+| [docs/TOOL_PACKAGES.md](docs/TOOL_PACKAGES.md) | Role-based packages in detail |
+| [docs/TOOLS.md](docs/TOOLS.md) | Parameters and permission requirements of all tools |
+| [docs/MULTI_INSTANCE.md](docs/MULTI_INSTANCE.md) | Multi-instance configuration |
+| [docs/NOW_ASSIST.md](docs/NOW_ASSIST.md) | Now Assist / AI integration |
+| [docs/ATF.md](docs/ATF.md) | ATF testing guide |
+| [EXAMPLES.md](EXAMPLES.md) | 120+ practical examples |
+| [SECURITY.md](SECURITY.md) | Security policy and vulnerability reporting (Japanese) |
+| [CHANGELOG.md](CHANGELOG.md) | Change history |
 
 ---
 
-## コントリビュート
+## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) をお読みの上、Pull Request をお送りください。  
-バグ報告・機能要望 → [Issue を開く](https://github.com/tedorigawa001/ServiceNow-MCP/issues)
-
----
-
-## セキュリティ
-
-脆弱性を発見した場合は **公開 Issue には投稿せず**、[SECURITY.md](SECURITY.md) の責任ある開示プロセスに従ってください。
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before sending a pull request.  
+Bug reports and feature requests → [open an issue](https://github.com/tedorigawa001/ServiceNow-MCP/issues)
 
 ---
 
-## ライセンス
+## Security
 
-[MIT](LICENSE) — 個人・商用利用とも無料。
+If you find a vulnerability, **do not post it in a public issue**. Follow the responsible disclosure process in [SECURITY.md](SECURITY.md).
+
+---
+
+## License
+
+[MIT](LICENSE) — free for personal and commercial use.
 
 ---
 
 <div align="center">
 
-**503 ツール · 47 モジュール · ローカル PC で動作 · 永久オープンソース**
+**503 tools · 47 modules · runs on your own PC · open source forever**
 
-役に立ったら ⭐ スターをお願いします — 他の人が見つけやすくなります。
+If this helped you, please give it a ⭐ star — it helps others find it.
 
 [![GitHub Stars](https://img.shields.io/github/stars/tedorigawa001/ServiceNow-MCP?style=social)](https://github.com/tedorigawa001/ServiceNow-MCP/stargazers)
 
