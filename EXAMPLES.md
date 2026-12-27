@@ -49,7 +49,7 @@ This document provides real-world examples of using the servicenow-mcp server (4
 ### New in v2.4
 - [Slash Command Examples](#slash-command-examples)
 - [@ Mention Examples](#-mention-examples)
-- [HTTP API Examples (Lovable / Bolt / v0)](#http-api-examples)
+- [HTTP Transport Examples](#http-transport-examples)
 - [CLI Wizard Examples](#cli-wizard-examples)
 
 ---
@@ -177,69 +177,40 @@ Type `@` in Claude Desktop or Cursor to pull live data into your AI context.
 
 ---
 
-## HTTP API Examples
+## HTTP Transport Examples
 
-Start the server: `npm run serve` (or `node dist/http-server.js`)
+The server speaks MCP over HTTP at `/mcp`. It has no REST API; in normal use an MCP client makes these calls for you.
 
-Open `http://localhost:3100` for the visual dashboard.
-
-### List all available tools
+### Start the server
 ```bash
-curl http://localhost:3100/api/tools | jq '.tools[].name'
-```
-
-### Call a tool
-```bash
-curl -X POST http://localhost:3100/api/tool \
-  -H "Content-Type: application/json" \
-  -d '{ "tool": "list_incidents", "params": { "limit": 5, "query": "priority=1^active=true" } }'
-```
-
-### With API key authentication
-```bash
-curl -X POST http://localhost:3100/api/tool \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer my-secret-key" \
-  -d '{ "tool": "get_incident", "params": { "number_or_sysid": "INC0010001" } }'
-```
-
-### From a Lovable / Bolt / v0 app (TypeScript)
-```typescript
-// lib/servicenow.ts
-const BASE = import.meta.env.VITE_NOWAIKIT_URL || 'http://localhost:3100';
-const KEY  = import.meta.env.VITE_NOWAIKIT_KEY  || '';
-
-export async function callSN<T>(tool: string, params = {}): Promise<T> {
-  const res = await fetch(`${BASE}/api/tool`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(KEY ? { Authorization: `Bearer ${KEY}` } : {}),
-    },
-    body: JSON.stringify({ tool, params }),
-  });
-  const { result, error } = await res.json() as { result?: T; error?: string };
-  if (error) throw new Error(error);
-  return result as T;
-}
-
-// Usage in a React component:
-const incidents = await callSN('list_incidents', { limit: 10 });
-const change    = await callSN('get_change_request', { number_or_sysid: 'CHG0001234' });
-const schema    = await callSN('get_table_schema',   { table: 'incident' });
-```
-
-### Route to a named instance (multi-instance)
-```bash
-curl -X POST http://localhost:3100/api/tool \
-  -H "Content-Type: application/json" \
-  -d '{ "tool": "list_incidents", "params": { "limit": 5 }, "instance": "prod" }'
+MCP_TRANSPORT=http MCP_HTTP_AUTH_TOKEN=replace-with-a-random-secret node dist/server.js
 ```
 
 ### Health check (no auth required)
 ```bash
-curl http://localhost:3100/api/health
-# → { "status": "ok", "instance": "prod", "toolCount": 400, "ssoEnabled": false, ... }
+curl http://localhost:3000/health
+# → {"status":"ok","server":"servicenow-mcp","tools":503,"sessions":0}
+```
+
+### Check the token and open a session
+```bash
+curl -i -X POST http://localhost:3000/mcp \
+  -H "Authorization: Bearer replace-with-a-random-secret" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}}}'
+```
+
+The response carries an `Mcp-Session-Id` header. Send it with every later request. Without a valid token the server answers 401.
+
+### List all available tools
+```bash
+curl -X POST http://localhost:3000/mcp \
+  -H "Authorization: Bearer replace-with-a-random-secret" \
+  -H "Mcp-Session-Id: <value from the previous response>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 ```
 
 ---
@@ -1500,34 +1471,10 @@ if (parseFloat(cmdbHealth.server_metrics.ip_completeness) < 90) {
 
 | Error Code | Situation | Cause | Solution |
 |-----------|-----------|-------|----------|
-| TABLE_NOT_ALLOWED | Query restricted table | Not in allowlist | Add to ALLOWED_TABLES or set ALLOW_ANY_TABLE=true |
 | WRITE_NOT_ENABLED | Write operation blocked | WRITE_ENABLED=false | Set WRITE_ENABLED=true |
 | VALIDATION_ERROR | Invalid parameter | Malformed sys_id | Verify 32-character hex string |
 | AUTHENTICATION_FAILED | OAuth failure | Invalid credentials | Check CLIENT_ID/SECRET |
 | RATE_LIMITED | Too many requests | Exceeded API limit | Implement retry logic with backoff |
-
----
-
-### Example: Table Not Allowed
-
-**Tool Call:**
-```json
-{
-  "tool": "query_records",
-  "arguments": {
-    "table": "sys_user_password",
-    "query": "active=true"
-  }
-}
-```
-
-**Error Response:**
-```json
-{
-  "error": "Table \"sys_user_password\" is not in allowlist. Enable ALLOW_ANY_TABLE=true or add to ALLOWED_TABLES",
-  "code": "TABLE_NOT_ALLOWED"
-}
-```
 
 ---
 

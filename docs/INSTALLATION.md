@@ -13,11 +13,7 @@ Complete setup instructions for connecting servicenow-mcp to ServiceNow and any 
 - [Option B: Manual Setup](#option-b-manual-setup)
 - [System Prerequisites](#system-prerequisites)
 - [ServiceNow OAuth 2.0 Setup](#servicenow-oauth-20-setup)
-- [Enterprise Configuration](#enterprise-configuration)
-  - [SSO / OIDC](#sso--oidc)
-  - [Audit Logging](#audit-logging)
-  - [Org / Team Policy](#org--team-policy)
-- [HTTP API Server](#http-api-server)
+- [Streamable HTTP MCP transport](#streamable-http-mcp-transport)
 - [Verification and Testing](#verification-and-testing)
 - [Troubleshooting](#troubleshooting)
 - [Environment Variables Reference](#environment-variables-reference)
@@ -94,11 +90,7 @@ npm run build
 
 ### Step 2: Configure
 
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your ServiceNow credentials (minimum required):
+Create a file named `.env` in the repository root with your ServiceNow credentials (minimum required). It is read when the server starts with the repository as its working directory; otherwise set the values in `env` as in Step 3.
 
 ```env
 SERVICENOW_INSTANCE_URL=https://yourcompany.service-now.com
@@ -175,110 +167,9 @@ curl -X POST "https://YOUR-INSTANCE.service-now.com/oauth_token.do" \
 
 ---
 
-## Enterprise Configuration
+## Streamable HTTP MCP transport
 
-### SSO / OIDC
-
-Connect to Okta, Azure AD (Entra), Ping Identity, or any OIDC-compatible IdP. On login, servicenow-mcp exchanges the OIDC ID token for a ServiceNow OAuth token automatically.
-
-Add to `.env`:
-
-```env
-OIDC_ISSUER=https://yourco.okta.com
-OIDC_CLIENT_ID=your-oidc-client-id
-OIDC_CLIENT_SECRET=your-oidc-client-secret
-OIDC_REDIRECT_URI=http://localhost:3100/auth/callback
-```
-
-Start the HTTP server and open `http://localhost:3100/auth/login` — users are redirected to your IdP and then back to the dashboard.
-
-For IdP setup: register servicenow-mcp as an OAuth client with redirect URI `http://localhost:3100/auth/callback` and scopes `openid profile email`.
-
-### Audit Logging
-
-Every tool call, resource read, and prompt resolve is automatically logged.
-
-```env
-AUDIT_ENABLED=true
-
-# JSONL log file (default: ~/.config/servicenow-mcp/audit.jsonl)
-AUDIT_LOG_PATH=/var/log/servicenow-mcp/audit.jsonl
-
-# Webhook for SIEM / Splunk / Datadog integration
-AUDIT_WEBHOOK_URL=https://your-siem.example.com/servicenow-mcp/audit
-
-# Also write to stdout
-AUDIT_LOG_STDOUT=false
-```
-
-Log record format:
-
-```json
-{
-  "ts": "2026-02-22T10:15:30.123Z",
-  "event": "tool_call",
-  "tool": "list_incidents",
-  "instance": "prod",
-  "authMode": "service-account",
-  "user": "admin",
-  "success": true,
-  "durationMs": 342
-}
-```
-
-### Org / Team Policy
-
-Admins can deploy a `servicenow-mcp.org.json` file via MDM, GPO, or configuration management to enforce policy across all team members:
-
-```json
-{
-  "org_name": "Acme Corp",
-  "allowed_instance_urls": ["https://acme.service-now.com"],
-  "locked_tool_package": "service_desk",
-  "max_permission_tier": "write",
-  "require_sso": true,
-  "oidc_issuer": "https://acme.okta.com",
-  "write_enabled": false,
-  "max_records": 50,
-  "audit_enabled": true,
-  "audit_webhook_url": "https://siem.acme.com/servicenow-mcp"
-}
-```
-
-Search order: `SERVICENOW_MCP_ORG_CONFIG` env var → `/etc/servicenow-mcp/org.json` → `./servicenow-mcp.org.json`
-
----
-
-## HTTP API Server
-
-Use `servicenow-mcp serve` to expose all tools as a REST API for web apps:
-
-```bash
-npm run serve
-# or: node dist/http-server.js --port 3100
-
-# With API key auth:
-SERVICENOW_MCP_API_KEY=my-secret-key npm run serve
-```
-
-Open `http://localhost:3100` for the web dashboard.
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/` | Web dashboard |
-| `GET` | `/api/health` | Health + instance info |
-| `GET` | `/api/tools` | List all tools |
-| `POST` | `/api/tool` | `{ "tool": "list_incidents", "params": {} }` |
-| `GET` | `/api/resources` | List @ resources |
-| `GET` | `/api/prompts` | List slash commands |
-| `GET` | `/auth/login` | SSO redirect to IdP |
-| `GET` | `/auth/callback` | OIDC code exchange |
-
-Full app builder guide → [../clients/lovable/SETUP.md](../clients/lovable/SETUP.md)
-
-### Streamable HTTP MCP transport
-
-The MCP transport is separate from the REST API server above. Set a random, high-entropy `MCP_HTTP_AUTH_TOKEN`; without it, every request to `/mcp` is rejected with HTTP 401.
+By default the server uses stdio. To serve MCP over HTTP instead, set a random, high-entropy `MCP_HTTP_AUTH_TOKEN` as well; without it, every request to `/mcp` is rejected with HTTP 401.
 
 ```bash
 MCP_TRANSPORT=http \
@@ -302,7 +193,7 @@ After `npm run setup` completes, restart your AI client and test:
 List my 5 most recent open incidents
 ```
 
-The AI should call `list_incidents` and return results.
+The AI should call `query_records` and return results.
 
 ### Manual verification
 
@@ -351,29 +242,7 @@ Type `@my-incidents` in a message to pull your open incidents into context.
 4. Verify OAuth application is **Active** in ServiceNow
 5. Ensure **Password Grant** is enabled in OAuth application
 
-### Issue 3: "TABLE_NOT_ALLOWED"
-
-**Cause**: Table not in default allowlist
-
-**Solution**:
-
-**Option A**: Allow any table (use with caution)
-```json
-"env": {
-  ...
-  "ALLOW_ANY_TABLE": "true"
-}
-```
-
-**Option B**: Add specific table to allowlist
-```json
-"env": {
-  ...
-  "ALLOWED_TABLES": "incident,change_request,cmdb_ci"
-}
-```
-
-### Issue 4: MCP Server Not Showing in Claude Desktop
+### Issue 3: MCP Server Not Showing in Claude Desktop
 
 **Cause**: Configuration file syntax error or wrong location
 
@@ -384,7 +253,7 @@ Type `@my-incidents` in a message to pull your open incidents into context.
 4. **Restart completely**: Fully quit and relaunch Claude Desktop
 5. **Check logs**: Look for error messages in Claude Desktop console
 
-### Issue 5: "WRITE_NOT_ENABLED" When Creating Records
+### Issue 4: "WRITE_NOT_ENABLED" When Creating Records
 
 **Cause**: Write operations disabled by default (expected behavior)
 
@@ -393,7 +262,7 @@ Type `@my-incidents` in a message to pull your open incidents into context.
 - To enable write operations: Set `WRITE_ENABLED=true` in configuration
 - **Warning**: Only use in dev/test environments, not production
 
-### Issue 6: "Request timeout" or Slow Responses
+### Issue 5: "Request timeout" or Slow Responses
 
 **Cause**: Network latency or complex queries
 
@@ -418,8 +287,6 @@ Type `@my-incidents` in a message to pull your open incidents into context.
 ---
 
 ## Environment Variables Reference
-
-Full reference also in `.env.example`.
 
 ### ServiceNow Connection (required)
 
@@ -459,38 +326,16 @@ Full reference also in `.env.example`.
 | `SN_INSTANCES_CONFIG` | Path to `instances.json` |
 | `SN_INSTANCE_<NAME>_URL` | Instance URL (env-var multi-instance) |
 
-### HTTP API Server
+### Streamable HTTP transport
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HTTP_PORT` | `3100` | HTTP server port |
-| `HTTP_HOST` | `127.0.0.1` | Bind address |
-| `SERVICENOW_MCP_API_KEY` | (none) | Bearer token for API auth |
-| `CORS_ORIGIN` | `*` | Allowed CORS origin |
+| `MCP_TRANSPORT` | `stdio` | Set to `http` for Streamable HTTP |
+| `MCP_HTTP_AUTH_TOKEN` | (required for HTTP) | Bearer token for `/mcp` |
+| `MCP_HTTP_PORT` | `3000` | Port to listen on |
+| `MCP_HTTP_HOST` | `127.0.0.1` | Bind address |
 
-### Audit Logging
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `AUDIT_ENABLED` | `true` | Enable/disable audit logging |
-| `AUDIT_LOG_PATH` | `~/.config/servicenow-mcp/audit.jsonl` | JSONL file path |
-| `AUDIT_WEBHOOK_URL` | (none) | POST audit records to SIEM |
-| `AUDIT_LOG_STDOUT` | `false` | Also write to stdout |
-
-### SSO / OIDC
-
-| Variable | Description |
-|----------|-------------|
-| `OIDC_ISSUER` | IdP issuer URL (Okta, Entra, etc.) |
-| `OIDC_CLIENT_ID` | OAuth client ID registered in IdP |
-| `OIDC_CLIENT_SECRET` | OAuth client secret |
-| `OIDC_REDIRECT_URI` | Callback URL (e.g. `http://localhost:3100/auth/callback`) |
-
-### Org Policy
-
-| Variable | Description |
-|----------|-------------|
-| `SERVICENOW_MCP_ORG_CONFIG` | Path to `servicenow-mcp.org.json` |
+All HTTP settings → [README](../README.md#transports-stdio--http)
 
 ---
 
