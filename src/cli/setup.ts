@@ -41,7 +41,7 @@ const subtle  = chalk.dim;                   // terminal-adaptive secondary text
 const TOTAL_STEPS = 7;
 
 const TOOL_PACKAGES = [
-  { value: 'full',                 name: `${brand('full')}                 ${dim('— all 400+ tools')}` },
+  { value: 'full',                 name: `${brand('full')}                 ${dim('— all 503 tools')}` },
   { value: 'service_desk',        name: `${brand('service_desk')}        ${dim('— help desk agents')}` },
   { value: 'change_coordinator',  name: `${brand('change_coordinator')}  ${dim('— change managers')}` },
   { value: 'knowledge_author',   name: `${brand('knowledge_author')}   ${dim('— KB writers')}` },
@@ -103,7 +103,7 @@ function banner(): void {
   console.log(`  ${logoText()}  ${dim('—')} ${subtle('Setup Wizard')}`);
   console.log('');
   console.log(dim('  Connect ') + teal.bold('Any AI') + dim(' to ServiceNow. Instantly.'));
-  console.log(dim('  400+ tools  ·  All modules  ·  Any AI client'));
+  console.log(dim('  503 tools  ·  All modules  ·  Any AI client'));
   console.log('');
   divider();
   console.log('');

@@ -41,7 +41,7 @@ function cliBanner(): void {
   console.log(teal('  ╚═╗') + navy('║║║') + dim('  ') + navy(' ║ ') + teal('║║║') + navy('╠═╝'));
   console.log(navy('  ╚═╝') + teal('╝╚╝') + dim('  ') + teal(' ╩ ') + navy('╩ ╩') + teal('╩  ') + dim('  ') + teal('✦'));
   console.log('');
-  console.log(`  ${logoText()}  ${dim('—')} ${subtle('400+ ServiceNow MCP tools')}`);
+  console.log(`  ${logoText()}  ${dim('—')} ${subtle('503 ServiceNow MCP tools')}`);
   console.log(dim('  Connect ') + teal.bold('Any AI') + dim(' to ServiceNow. Instantly.'));
   console.log('');
 }
